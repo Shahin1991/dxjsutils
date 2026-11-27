@@ -279,6 +279,14 @@ export const HELP = {
     outputs: 'Counts, reading and speaking time, and Lorem Ipsum text.',
     tips: ['Reading time assumes about 200 words per minute.'],
   },
+  'expense-manager': {
+    summary: 'Track what you spend, split bills with people and groups, and keep count of money you lend and borrow.',
+    howTo: ['Press Add expense for anything you bought. Leave it on "Just me", or choose "Split with others" to share it equally, by exact amounts, by percentage or by shares.', 'Press Lend or borrow when money changes hands as a loan.', 'When someone pays you back, or you pay them, press Settle up next to their balance or Record payment.', 'Create a group for a trip or a shared flat. Add expenses to it and the group page shows who pays whom in the fewest payments.', 'Open Spending to see your own share of expenses by category and by month.'],
+    inputs: 'Expenses, loans and payments, each with an amount, currency, date and the people involved.',
+    outputs: 'Running balances per person and group, a settle-up plan, spending totals, and JSON backup or CSV export files.',
+    example: 'You pay AED 300 for dinner, split equally with Sam and Priya → Sam and Priya each owe you AED 100, and AED 100 counts as your spending.',
+    tips: ['Everyone else is just a name in your own records. The app does not contact anyone or sync between devices.', 'Records are stored on this device only, so download a backup now and then. The header Reset button does not erase them.', 'Each currency keeps its own balance. Amounts are never converted between currencies.', 'Groups are balanced separately from one-to-one balances, so a person can owe you directly and also be in a group with you.', 'Each expense has one payer. If two people paid, add it as two expenses.'],
+  },
   'finance-calculator': {
     summary: 'Work out loan payments, investment growth and returns with a set of standard finance calculators.',
     howTo: ['Pick a calculator from the tabs, e.g. Loan / Mortgage Payment or NPV.', 'Edit the numbers; results update instantly. Use Reset example to start over.', 'For cash-flow tools, type the flows separated by commas or spaces. Money you pay out is negative.', 'Copy the results, or expand the repayment schedule for loans.'],
