@@ -372,3 +372,14 @@
   .em-person-row { grid-template-columns: minmax(0, 1fr) 90px; }
   .em-share-figure { grid-column: 1 / -1; }
 }
+
+/* Due Dates (reuses the Expense Manager list, form and notice styles) */
+.dd-count { font-weight: 500; color: var(--text-muted); font-size: 13px; }
+.tl-btn:not(.secondary) .dd-count { color: inherit; }
+.dd-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 0; padding: 8px 12px; background: var(--bg-tertiary); border-left: 3px solid var(--color-warning, #f5a623); color: var(--text-primary); border-radius: var(--radius); }
+.dd-inline { display: flex; align-items: center; gap: 8px; }
+.dd-inline input { width: 72px !important; flex: 0 0 auto; }
+.dd-inline select { flex: 1 1 auto; min-width: 0; }
+.dd-steps { margin: 0 0 8px; padding-left: 20px; color: var(--text-primary); }
+.dd-steps li { margin: 4px 0; }
+.dd-container .tl-check { display: flex; margin: 4px 0; }
