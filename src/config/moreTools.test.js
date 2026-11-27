@@ -126,7 +126,7 @@ test('text encryption round-trips and detects wrong passphrase', async () => {
   await expect(decryptText('not base64!!', 'p')).rejects.toThrow();
   await expect(decryptText('aGVsbG8=', 'p')).rejects.toThrow(/does not look like/);
   await expect(encryptText('x', '')).rejects.toThrow(/passphrase/);
-});
+}, 30000); // Several rounds of 310,000-iteration PBKDF2: slow by design, and slower while other suites run in parallel.
 
 test('json to typescript', () => {
   const ts = jsonToTs('{"id":1,"name":"a","tags":["x"],"owner":{"email":"e"},"items":[{"a":1},{"a":2,"b":null}],"bad-key":true}');
