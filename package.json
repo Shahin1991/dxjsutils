@@ -39,6 +39,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "electron": "electron .",
+    "smoke": "electron scripts/electron-smoke.js",
     "electron-dev": "concurrently \"npm start\" \"wait-on http://localhost:3000 && npm run electron\"",
     "electron-build": "npm run build && electron-builder",
     "prepare": "husky"
@@ -73,6 +74,8 @@
       "build/**/*",
       "public/electron.js",
       "public/preload.js",
+      "public/security.js",
+      "public/urlPolicy.js",
       "public/Ek_logo.png",
       "node_modules/**/*"
     ],

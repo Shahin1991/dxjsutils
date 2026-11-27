@@ -1,6 +1,23 @@
 // Build the HTML for the sandboxed preview frame. Console output and errors are forwarded to the
 // parent with postMessage, tagged with a per-run token so other frames cannot spoof messages.
-export function buildSrcdoc({ html, css, js }, token, jsLine = 0) {
+//
+// Error line numbers are shown relative to the user's JavaScript. In a normal document (the
+// downloaded file) the browser counts lines from the top of the document, so the offset of the
+// user's script is subtracted. The live preview is written with document.write, where Chromium
+// counts lines from the start of each script, so pass { scriptRelativeLines: true } there.
+export function buildSrcdoc(code, token, { scriptRelativeLines = false } = {}) {
+  // The user's script starts on the last line of the head, after the bridge, CSS and HTML.
+  const offset = scriptRelativeLines ? 0 : head(code, token, 0).split('\n').length - 1;
+  return build(code, token, offset);
+}
+
+function build({ html, css, js }, token, jsLine) {
+  // Keep user code from closing the script tag early.
+  const safeJs = js.replace(/<\/script/gi, '<\\/script');
+  return `${head({ html, css }, token, jsLine)}${safeJs}\n</script></body></html>`;
+}
+
+function head({ html, css }, token, jsLine) {
   const bridge = `
 (function () {
   var T = ${JSON.stringify(token)};
@@ -25,11 +42,5 @@ export function buildSrcdoc({ html, css, js }, token, jsLine = 0) {
     parent.postMessage({ __pg: T, level: 'error', text: 'Unhandled promise rejection: ' + fmt(e.reason) }, '*');
   });
 })();`;
-  // Keep user code from closing the script tag early.
-  const safeJs = js.replace(/<\/script/gi, '<\\/script');
-  const before = `<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/<\/style/gi, '<\\/style')}</style><script>${bridge}</script></head><body>${html}<script>`;
-  // Error line numbers count from the top of this document; pass the offset once so they can be made relative.
-  const offset = before.split('\n').length - 1;
-  if (offset !== jsLine) return buildSrcdoc({ html, css, js }, token, offset);
-  return `${before}${safeJs}\n</script></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css.replace(/<\/style/gi, '<\\/style')}</style><script>${bridge}</script></head><body>${html}<script>`;
 }

@@ -25,17 +25,27 @@ export function CodePlayground() {
     return () => clearTimeout(id);
   }, [code, auto]);
 
+  const srcdoc = useMemo(() => buildSrcdoc(run.code, token, { scriptRelativeLines: true }), [run, token]);
+
+  // The frame loads playground.html, which says it is ready; it is then sent the document to show.
+  // A separate host page is needed because a srcdoc frame would inherit the app's Content Security
+  // Policy, which blocks inline scripts.
   useEffect(() => {
     setLogs([]);
+    let sent = false;
     const onMsg = (e) => {
-      if (e.source !== frameRef.current?.contentWindow || !e.data || e.data.__pg !== token) return;
-      setLogs((l) => [...l.slice(-199), { level: e.data.level, text: String(e.data.text) }]);
+      const frame = frameRef.current?.contentWindow;
+      if (!frame || e.source !== frame || !e.data) return;
+      if (e.data.type === 'pg-ready' && !sent) {
+        sent = true;
+        frame.postMessage({ type: 'pg-run', html: srcdoc }, '*');
+      } else if (e.data.__pg === token) {
+        setLogs((l) => [...l.slice(-199), { level: e.data.level, text: String(e.data.text) }]);
+      }
     };
     window.addEventListener('message', onMsg);
     return () => window.removeEventListener('message', onMsg);
-  }, [token]);
-
-  const srcdoc = useMemo(() => buildSrcdoc(run.code, token), [run, token]);
+  }, [token, srcdoc]);
   const set = (k, v) => setCode((c) => ({ ...c, [k]: v }));
   const onKeyDown = (e) => {
     if (e.key === 'Tab' && !e.shiftKey) {
@@ -72,7 +82,7 @@ export function CodePlayground() {
         </div>
         <div className="pg-right">
           <div className="tl-panel pg-preview-panel">
-            <iframe ref={frameRef} key={token} title="Preview" className="pg-frame" sandbox="allow-scripts allow-modals" srcDoc={srcdoc} />
+            <iframe ref={frameRef} key={token} title="Preview" className="pg-frame" sandbox="allow-scripts allow-modals" src={`${process.env.PUBLIC_URL}/playground.html`} />
           </div>
           <div className="tl-panel pg-console">
             <div className="tl-row"><strong>Console</strong><button type="button" className="tl-btn secondary" onClick={() => setLogs([])}>Clear</button></div>

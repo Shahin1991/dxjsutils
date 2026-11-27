@@ -280,6 +280,15 @@ test('code playground escapes closing tags', () => {
   expect(html).toContain('"tok"');
 });
 
+test('playground error lines: document offset for the download, none for the written preview', () => {
+  const code = { html: '<p>\n\n</p>', css: 'a{}\nb{}', js: 'one();\ntwo();' };
+  const doc = buildSrcdoc(code, 'tok');
+  const offset = Number(doc.match(/var JS_LINE = (\d+);/)[1]);
+  // Line offset + 2 of the document is the user's second line.
+  expect(doc.split('\n')[offset + 1]).toBe('two();');
+  expect(buildSrcdoc(code, 'tok', { scriptRelativeLines: true })).toMatch(/var JS_LINE = 0;/);
+});
+
 test('totp matches RFC 6238 test vectors', async () => {
   const key = new TextEncoder().encode('12345678901234567890');
   expect(await totpLib.totp(key, { time: 59000, digits: 8 })).toBe('94287082');

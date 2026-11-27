@@ -2,6 +2,17 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!--
+      Content Security Policy (https://www.electronjs.org/docs/latest/tutorial/security#7-define-a-content-security-policy).
+      Scripts load only from the app itself, so injected markup (from Markdown, a diagram or a pasted
+      file) cannot run code. The Code Playground runs user code in playground.html, a sandboxed frame
+      with its own rules. Remote https images stay allowed for the Markdown preview.
+      .env sets INLINE_RUNTIME_CHUNK=false so the production build has no inline script.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="dxjsutils - productivity toolbox" />
     <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg" />

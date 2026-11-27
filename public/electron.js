@@ -1,10 +1,16 @@
-const { app, BrowserWindow, Menu, ipcMain, clipboard } = require('electron');
+const { app, BrowserWindow, Menu, clipboard } = require('electron');
 const path = require('path');
 const dns = require('dns').promises;
 const tls = require('tls');
 const http = require('http');
 const https = require('https');
 const isDev = require('electron-is-dev');
+const { appRootFor } = require('./urlPolicy');
+const { hardenApp, handleTrusted } = require('./security');
+
+const APP_ROOT = appRootFor({ isDev, buildDir: path.join(__dirname, '../build') });
+const handle = (channel, handler) => handleTrusted(APP_ROOT, channel, handler);
+hardenApp({ appRoot: APP_ROOT });
 
 let mainWindow = null;
 let mockServer = null;
@@ -27,9 +33,7 @@ function createWindow() {
     Menu.setApplicationMenu(null);
   }
 
-  mainWindow.loadURL(
-    isDev ? 'http://localhost:3000' : `file://${path.join(__dirname, '../build/index.html')}`
-  );
+  mainWindow.loadURL(isDev ? APP_ROOT : new URL('index.html', APP_ROOT).href);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -50,7 +54,7 @@ app.on('window-all-closed', () => {
 
 /* ---------------- Clipboard ---------------- */
 
-ipcMain.handle('clipboard-read', () => clipboard.readText());
+handle('clipboard-read', () => clipboard.readText());
 
 /* ---------------- DNS ---------------- */
 
@@ -65,7 +69,7 @@ const DNS_RESOLVERS = {
   PTR: (h) => dns.resolvePtr(h),
 };
 
-ipcMain.handle('dns-lookup', async (_event, hostname, types) => {
+handle('dns-lookup', async (_event, hostname, types) => {
   const requested = Array.isArray(types) && types.length ? types : Object.keys(DNS_RESOLVERS);
   const results = {};
   await Promise.all(
@@ -87,7 +91,7 @@ ipcMain.handle('dns-lookup', async (_event, hostname, types) => {
 
 /* ---------------- TLS certificate inspection ---------------- */
 
-ipcMain.handle('cert-inspect', (_event, host, port = 443) =>
+handle('cert-inspect', (_event, host, port = 443) =>
   new Promise((resolve) => {
     const socket = tls.connect(
       { host, port: Number(port) || 443, servername: host, rejectUnauthorized: false, timeout: 10000 },
@@ -193,7 +197,7 @@ async function requestWithRedirects(opts, followRedirects) {
   throw new Error('Too many redirects');
 }
 
-ipcMain.handle('http-request', async (_event, opts) => {
+handle('http-request', async (_event, opts) => {
   try {
     const { followRedirects = false, ...rest } = opts || {};
     return await requestWithRedirects(rest, followRedirects);
@@ -204,7 +208,7 @@ ipcMain.handle('http-request', async (_event, opts) => {
 
 /* ---------------- Currency rates ---------------- */
 
-ipcMain.handle('currency-rates', async (_event, from) => {
+handle('currency-rates', async (_event, from) => {
   try {
     const code = String(from || 'usd').toLowerCase();
     const url = `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${code}.json`;
@@ -242,7 +246,7 @@ function stopMockServer() {
   });
 }
 
-ipcMain.handle('mock-server-start', async (_event, port, routes = []) => {
+handle('mock-server-start', async (_event, port, routes = []) => {
   await stopMockServer();
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
@@ -288,4 +292,4 @@ ipcMain.handle('mock-server-start', async (_event, port, routes = []) => {
   });
 });
 
-ipcMain.handle('mock-server-stop', () => stopMockServer());
+handle('mock-server-stop', () => stopMockServer());
