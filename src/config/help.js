@@ -378,7 +378,7 @@ export const HELP = {
     howTo: ['Choose Encrypt, type the text and a passphrase, then press Encrypt.', 'Copy the encrypted Base64 text and send it.', 'To read it, choose Decrypt, paste it and enter the same passphrase.'],
     inputs: 'Text and a passphrase.',
     outputs: 'Encrypted Base64 text, or the original text.',
-    tips: ['Uses AES-256-GCM with a PBKDF2-derived key, via the built-in Web Crypto API.', 'Lost passphrases cannot be recovered. Send the passphrase by a different channel than the message.', 'Text and passphrase are cleared when you leave the tool.'],
+    tips: ['Uses AES-256-GCM with a key derived from the passphrase by PBKDF2-SHA256 (600,000 rounds), via the built-in Web Crypto API.', 'Text encrypted by earlier versions of this tool still decrypts.', 'Lost passphrases cannot be recovered. Send the passphrase by a different channel than the message.', 'Text and passphrase are cleared when you leave the tool.'],
   },
   'http-status-codes': {
     summary: 'Look up what an HTTP status code means, or which MIME type (Content-Type) to use for a file.',
@@ -453,6 +453,14 @@ export const HELP = {
     inputs: 'A payload and a key, or a token and a key.',
     outputs: 'A signed token, or whether a signature is valid plus the token’s expiry status.',
     tips: ['Supports HS256/384/512, RS256/384/512, PS256/384/512 and ES256/384/512.', 'Keys are PEM (PKCS#8 private, SPKI public) or JWK.', 'Secrets and keys are not kept when you leave the tool. Do not paste production signing keys.', 'To just read a token, use JWT Decoder.'],
+  },
+  'file-encryption': {
+    summary: 'Lock any file with a passphrase so only someone with the passphrase can open it, and unlock it again.',
+    howTo: ['Drop the file you want to protect.', 'Type a passphrase twice, then press Encrypt and save. You get a .dxenc file.', 'To open it, drop the .dxenc file here, type the passphrase and press Decrypt and save. The original file name comes back.'],
+    inputs: 'Any file up to 512 MB, or a .dxenc file made by this tool, and a passphrase.',
+    outputs: 'An encrypted .dxenc file, or the original file.',
+    example: 'Passport.pdf → Passport.pdf.dxenc, which is safe to email. The recipient opens it in dxjsutils with the passphrase you tell them by phone.',
+    tips: ['Uses AES-256-GCM with a key derived from the passphrase by PBKDF2-SHA256 (600,000 rounds), via the built-in Web Crypto API.', 'Any change to a .dxenc file, even one byte, makes decryption fail rather than give a damaged file.', 'Lost passphrases cannot be recovered. Send the passphrase by a different channel than the file.', 'The recipient needs dxjsutils to open the file.', 'The file and passphrase are cleared when you leave the tool.'],
   },
   'file-checksum': {
     summary: 'Calculate MD5, SHA-1, SHA-256, SHA-512 and CRC32 checksums of files and compare them with a published value.',

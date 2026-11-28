@@ -76,6 +76,7 @@ const UTILITY_COMPONENTS = {
   "jsonpath-tester": lazy(() => import('./utilities/jsonPathTester/JsonPathTester').then((m) => ({ default: m.JsonPathTester }))),
   "code-playground": lazy(() => import('./utilities/codePlayground/CodePlayground').then((m) => ({ default: m.CodePlayground }))),
   "jwt-encoder": lazy(() => import('./utilities/jwtEncoder/JwtEncoder').then((m) => ({ default: m.JwtEncoder }))),
+  "file-encryption": lazy(() => import('./utilities/fileEncryption/FileEncryption').then((m) => ({ default: m.FileEncryption }))),
   "file-checksum": lazy(() => import('./utilities/fileChecksum/FileChecksum').then((m) => ({ default: m.FileChecksum }))),
   "totp-generator": lazy(() => import('./utilities/totpGenerator/TotpGenerator').then((m) => ({ default: m.TotpGenerator }))),
   "bcrypt-tool": lazy(() => import('./utilities/bcryptTool/BcryptTool').then((m) => ({ default: m.BcryptTool }))),
