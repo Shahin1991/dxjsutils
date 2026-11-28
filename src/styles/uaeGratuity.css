@@ -1,0 +1,13 @@
+/* UAE Gratuity Calculator */
+.ug-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; }
+.ug-field input, .ug-field select { width: 100%; }
+.ug-hint { display: block; font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.ug-total span { font-size: 26px; }
+.ug-table-wrap { overflow-x: auto; }
+.ug-table { font-variant-numeric: tabular-nums; }
+.ug-table th, .ug-table td { white-space: nowrap; }
+.ug-table td:nth-child(n+5), .ug-table thead th:nth-child(n+5), .ug-table tfoot th:nth-child(n+2) { text-align: right; }
+.ug-table tfoot th { border-top: 2px solid var(--border-color); }
+.ug-notes p, .ug-notes ul { color: var(--text-secondary); margin: 8px 0 0; }
+.ug-notes ul { padding-left: 20px; }
+.ug-notes li { margin-top: 4px; }

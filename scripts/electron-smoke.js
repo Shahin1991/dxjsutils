@@ -143,6 +143,7 @@ async function main() {
   await checkBarcodeReader(win);
   await checkExpenseImport(win);
   await checkHijriPrayer(win);
+  await checkGratuity(win);
   fs.rmSync(SAVE_DIR, { recursive: true, force: true });
 
   // A page that is not the app gets nothing from IPC, even with the preload.
@@ -341,6 +342,23 @@ async function checkBarcodeReader(win) {
   const handed = await js(`({ hash: location.hash, value: document.querySelector('#bp-in')?.value || '' })`);
   if (handed.hash === '#/boarding-pass' && handed.value === sample) pass('Barcode Reader hands a boarding pass to the decoder');
   else fail(`Handoff to the decoder: ${JSON.stringify(handed).slice(0, 200)}`);
+}
+
+// UAE Gratuity Calculator: the worked example from the help gives the same figure in the app.
+async function checkGratuity(win) {
+  const js = (code) => win.webContents.executeJavaScript(code);
+  await js(`location.hash = '#/uae-gratuity'; true`);
+  await sleep(800);
+  await js(`(() => {
+    const el = document.querySelector('#ug-end');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '2026-08-31');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`);
+  await sleep(300);
+  const got = await js(`({ amount: document.querySelector('#ug-amount')?.textContent, rows: document.querySelectorAll('.ug-table tbody tr').length, note: /Not legal advice/.test(document.body.innerText) })`);
+  if (got.amount === 'AED 60,041.10' && got.rows === 8 && got.note) pass('UAE Gratuity Calculator gives the worked example, year by year');
+  else fail(`UAE Gratuity Calculator: ${JSON.stringify(got)}`);
 }
 
 // Hijri Dates & Prayer Times: Chromium's Umm al-Qura calendar converts both ways, adhan gives a

@@ -321,6 +321,14 @@ export const HELP = {
     example: '1 Kilometre = 0.6213711922 Mile',
     tips: ['Aviation units are included: nautical miles, knots, hectopascals and inches of mercury.', 'Data size has both decimal (KB, MB) and binary (KiB, MiB) units.'],
   },
+  'uae-gratuity': {
+    summary: 'Estimate the end-of-service gratuity due to a full-time foreign employee in the UAE private sector, with a year-by-year breakdown.',
+    howTo: ['Enter your first day of work and your last working day.', 'Enter your last monthly basic salary, without allowances.', 'Optionally enter your total monthly pay with allowances; it only raises the two-year limit.', 'Enter any days of unpaid absence; they are not counted as service.', 'Read the estimate and the table showing what each year of service adds.'],
+    inputs: 'Start and last working dates, monthly basic salary, optional total monthly pay, unpaid days, and how one day\'s pay is worked out.',
+    outputs: 'The estimated gratuity, the service counted, the days of pay, and a year-by-year table.',
+    example: '1 Mar 2019 to 31 Aug 2026 on AED 10,000 basic → 5 years × 21 days + 2 years × 30 days + about half a year × 30 days = 180.12 days of pay, AED 60,041.10.',
+    tips: ['Not legal advice: an estimate under Article 51 of Federal Decree-Law No. 33 of 2021. Check it with your employer, MOHRE or a lawyer.', 'Nothing is due for less than one year of continuous service. After that, part years are paid in proportion.', 'The law does not say how one day\'s pay is worked out. Monthly basic ÷ 30 is the common practice; you can switch to yearly basic ÷ 365.', 'The total cannot exceed two years\' pay. The law counts allowances in that limit, so enter your total pay if the limit applies.', 'UAE nationals, part-time workers, the DIFC and ADGM free zones, and old open-ended contracts from before 2022 can follow other rules.', 'Salary details are kept in memory only and are gone when the app closes.'],
+  },
   'percentage-calculator': {
     summary: 'Everyday percentage sums, UAE VAT, discounts and profit margins on one screen.',
     howTo: ['Find the card you need, e.g. "Add VAT" or "% change".', 'Edit the numbers; the answer updates as you type.', 'Copy the result with the copy button.'],

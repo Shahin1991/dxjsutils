@@ -47,6 +47,7 @@ export const UTILITIES = [
   { id: "due-dates", name: "Due Dates", icon: "⏳", category: "Productivity", description: "Bills, subscriptions, free trials and renewals in one list, with warnings and calendar export.", version: '1.0.0' },
   { id: "finance-calculator", name: "Finance Calculator", icon: "💰", category: "Productivity", description: "Loan payments, compound interest, NPV, IRR, ROI and more, powered by finance.js.", version: '1.0.0' },
   { id: "unit-converter", name: "Unit Converter", icon: "📏", category: "Productivity", description: "Convert length, weight, temperature, speed, data size, pressure and more.", version: '1.0.0' },
+  { id: "uae-gratuity", name: "UAE Gratuity Calculator", icon: "🏁", category: "Productivity", description: "Estimate end-of-service gratuity under UAE labour law, with a year-by-year breakdown.", version: '1.0.0' },
   { id: "percentage-calculator", name: "Percentage & VAT Calculator", icon: "💯", category: "Productivity", description: "Percentages, % change, add or remove UAE VAT, discounts and margins.", version: '1.0.0' },
   { id: "stopwatch", name: "Stopwatch & Timer", icon: "⏲️", category: "Productivity", description: "Stopwatch with laps and a countdown timer with Pomodoro presets.", version: '1.0.0' },
   { id: "working-days", name: "Working Days Calculator", icon: "🗓️", category: "Productivity", description: "Count business days or add working days, skipping weekends and UAE holidays.", version: '1.0.0' },
