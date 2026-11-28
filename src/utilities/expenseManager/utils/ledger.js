@@ -18,7 +18,7 @@ export const SPLIT_MODES = [
 
 export const emptyState = () => ({ version: VERSION, currency: 'AED', people: [], groups: [], entries: [] });
 
-const newId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+export const newId = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 // Local calendar date. toISOString would give yesterday's date before 4am in Dubai.
 export function today(now = new Date()) {
@@ -167,6 +167,57 @@ export function spendingByCategory(entries, currency, month) {
     if (e.kind === 'expense' && e.currency === currency && e.shares[ME] && e.date.startsWith(month)) bump(out, e.category, e.shares[ME]);
   });
   return Object.entries(out).map(([category, amount]) => ({ category, amount })).sort((a, b) => b.amount - a.amount);
+}
+
+/* ---------- Budgets: a monthly cap per category, in minor units. Optional; older data has none. ---------- */
+
+// { Groceries: 150000 } for one currency.
+export const budgetsFor = (state, currency) => state.budgets?.[currency] || {};
+
+// Replaces one currency's budgets. Categories with no amount (or zero) have no budget.
+export function setBudgets(state, currency, caps) {
+  const clean = Object.fromEntries(Object.entries(caps).filter(([c, n]) => CATEGORIES.includes(c) && Number.isSafeInteger(n) && n > 0));
+  const budgets = { ...(state.budgets || {}) };
+  if (Object.keys(clean).length) budgets[currency] = clean;
+  else delete budgets[currency];
+  const next = { ...state, budgets };
+  if (!Object.keys(budgets).length) delete next.budgets;
+  return next;
+}
+
+// One row per budgeted category for a month, in category order: { category, spent, budget, left }.
+export function budgetProgress(state, currency, month) {
+  const caps = budgetsFor(state, currency);
+  const spent = Object.fromEntries(spendingByCategory(state.entries, currency, month).map((r) => [r.category, r.amount]));
+  return CATEGORIES.filter((c) => caps[c]).map((category) => {
+    const used = spent[category] || 0;
+    return { category, spent: used, budget: caps[category], left: caps[category] - used };
+  });
+}
+
+// Your spending per month and category as CSV for Chart Maker: Month, then one column per category,
+// biggest first. Beyond `maxSeries` columns the smallest are added together.
+export function spendingChartCsv(entries, currency, months, maxSeries = 8) {
+  const byMonth = {};
+  const totalByCat = {};
+  entries.forEach((e) => {
+    const month = e.date.slice(0, 7);
+    if (e.kind !== 'expense' || e.currency !== currency || !e.shares[ME] || !months.includes(month)) return;
+    byMonth[month] = byMonth[month] || {};
+    bump(byMonth[month], e.category, e.shares[ME]);
+    bump(totalByCat, e.category, e.shares[ME]);
+  });
+  let cats = Object.keys(totalByCat).sort((a, b) => totalByCat[b] - totalByCat[a]);
+  const REST = 'Everything else';
+  const rest = cats.length > maxSeries ? cats.slice(maxSeries - 1) : [];
+  if (rest.length) cats = [...cats.slice(0, maxSeries - 1), REST];
+  const value = (month, cat) => {
+    const row = byMonth[month] || {};
+    const n = cat === REST ? rest.reduce((sum, c) => sum + (row[c] || 0), 0) : row[cat] || 0;
+    return moneyToInput(n, currency);
+  };
+  const cell = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  return [['Month', ...cats], ...months.map((m) => [m, ...cats.map((c) => value(m, c))])].map((r) => r.map(cell).join(',')).join('\n');
 }
 
 export function usedCurrencies(state) {
@@ -395,6 +446,14 @@ export function validateState(s) {
     if (!g || !ID.test(g.id) || typeof g.name !== 'string' || !Array.isArray(g.members) || !g.members.includes(ME) || groups.has(g.id) || !g.members.every((m) => people.has(m))) return 'A group in this backup is damaged.';
     groups.set(g.id, new Set(g.members));
   }
+  if (s.budgets !== undefined) {
+    const damaged = 'The budgets in this backup are damaged.';
+    if (!s.budgets || typeof s.budgets !== 'object' || Array.isArray(s.budgets)) return damaged;
+    for (const [cur, caps] of Object.entries(s.budgets)) {
+      if (!CURRENCIES.includes(cur) || !caps || typeof caps !== 'object' || Array.isArray(caps)) return damaged;
+      if (!Object.entries(caps).every(([c, n]) => CATEGORIES.includes(c) && Number.isSafeInteger(n) && n > 0)) return damaged;
+    }
+  }
   const ids = new Set();
   for (const e of s.entries) {
     const bad = (why) => `The entry "${e?.description ?? e?.id ?? '?'}" in this backup is damaged: ${why}.`;
@@ -447,21 +506,41 @@ const csvCell = (v) => {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
-export function entriesToCsv(state) {
+const EXPORT_HEADER = ['Date', 'Type', 'Description', 'Category', 'Group', 'Currency', 'Amount', 'Details', 'Your share', 'Effect on your balance', 'Notes'];
+const TEXT_COLUMNS = new Set([2, 4, 7, 10]);
+const MONEY_COLUMNS = new Set([6, 8, 9]);
+
+// One row per entry, newest first, with amounts in minor units (null where a column does not apply).
+function exportRows(state) {
   const TYPE = { expense: 'Expense', loan: 'Loan', payment: 'Payment' };
-  const rows = sortEntries(state.entries).map((e) => [
+  return sortEntries(state.entries).map((e) => [
     e.date,
     TYPE[e.kind],
-    csvText(e.description),
+    e.description,
     e.category || '',
-    csvText(e.groupId ? groupOf(state, e.groupId)?.name : ''),
+    e.groupId ? groupOf(state, e.groupId)?.name ?? '' : '',
     e.currency,
-    moneyToInput(e.amount, e.currency),
-    csvText(describeEntry(state, e)),
-    e.kind === 'expense' ? moneyToInput(e.shares[ME] || 0, e.currency) : '',
-    moneyToInput(entryImpact(e), e.currency),
-    csvText(e.notes),
+    e.amount,
+    describeEntry(state, e),
+    e.kind === 'expense' ? e.shares[ME] || 0 : null,
+    entryImpact(e),
+    e.notes || '',
   ]);
-  const header = ['Date', 'Type', 'Description', 'Category', 'Group', 'Currency', 'Amount', 'Details', 'Your share', 'Effect on your balance', 'Notes'];
-  return [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+}
+
+export function entriesToCsv(state) {
+  const rows = exportRows(state).map((r) => r.map((v, i) => {
+    if (MONEY_COLUMNS.has(i)) return v === null ? '' : moneyToInput(v, r[5]);
+    return TEXT_COLUMNS.has(i) ? csvText(v) : v;
+  }));
+  return [EXPORT_HEADER, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+}
+
+// The same table for a spreadsheet: real numbers and dates, and text cells stay text (no formula escaping needed).
+export function entriesToSheetRows(state) {
+  const rows = exportRows(state).map((r) => r.map((v, i) => {
+    if (MONEY_COLUMNS.has(i)) return v === null ? null : Number(moneyToInput(v, r[5]));
+    return v;
+  }));
+  return [EXPORT_HEADER, ...rows];
 }

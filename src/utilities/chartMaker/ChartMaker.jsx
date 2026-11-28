@@ -1,10 +1,11 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { utils } from 'xlsx';
 import { FileDrop } from '../../components/FileDrop';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
 import { downloadFile } from '../../utils/clipboard';
 import { svgToPng } from '../../utils/svgExport';
 import { useToolState } from '../../utils/toolState';
+import { peekHandoff, useClearHandoff } from '../../utils/handoff';
 import { readWorkbook } from '../spreadsheetViewer/utils/sheet';
 import { ChartView, DataTable } from './ChartView';
 import { RaceView } from './RaceView';
@@ -58,6 +59,19 @@ export function ChartMaker() {
   const [recording, setRecording] = useState(null); // { progress } while a video is being made
   const cancelRef = useRef(false);
 
+  // Data sent from another tool (Expense Manager's spending) replaces what was here. Its chart
+  // settings are applied once the new data has been read, so they fit its columns.
+  const [incoming] = useState(() => peekHandoff('chart-maker'));
+  useClearHandoff('chart-maker');
+  const [pendingCfg, setPendingCfg] = useState(null);
+  useEffect(() => {
+    if (!incoming) return;
+    setMode('paste');
+    setText(incoming.text);
+    setHeaderRow(true);
+    setPendingCfg(incoming.cfg || {});
+  }, [incoming]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const parsed = useMemo(() => {
     try {
       return readData(mode, file, sheet, text, headerRow);
@@ -73,6 +87,15 @@ export function ChartMaker() {
   const sig = columns.map((c) => `${c.name}:${c.type}`).join('|');
   const cfg = useMemo(() => (stored && stored.sig === sig ? stored : { ...defaultConfig(columns, table), sig }), [stored, sig, columns, table]);
   const update = (patch) => setStored({ ...cfg, ...patch, sig });
+
+  useEffect(() => {
+    if (!pendingCfg || text !== incoming?.text || !columns.length) return;
+    const { allSeries, ...rest } = pendingCfg;
+    const base = defaultConfig(columns, table);
+    const ys = allSeries ? columns.filter((c) => c.type === 'number' && c.index !== base.x).slice(0, MAX_SERIES).map((c) => c.index) : base.ys;
+    setStored({ ...base, ys, slots: Object.fromEntries(ys.map((c, i) => [c, i])), ...rest, sig });
+    setPendingCfg(null);
+  }, [pendingCfg, text, columns, table, sig, incoming]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const model = useMemo(() => (table && columns.length ? buildModel(table, columns, cfg) : null), [table, columns, cfg]);
 

@@ -43,3 +43,24 @@ export function readRecovery() {
     return null;
   }
 }
+
+// Column choices for each bank's statements, by a name the user gives: { "My bank": { columns, dateOrder, spending, currency } }.
+export const PROFILES_KEY = 'expenseManager:importProfiles';
+
+export function loadProfiles() {
+  try {
+    const data = JSON.parse(localStorage.getItem(PROFILES_KEY) || '{}');
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+export function saveProfile(name, profile) {
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify({ ...loadProfiles(), [name]: profile }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}

@@ -1,15 +1,101 @@
-import React, { useMemo } from 'react';
-import { ME, shiftMonth, sortEntries, spendingByCategory, spendingByMonth, today, usedCurrencies } from './utils/ledger';
-import { formatMoney } from './utils/money';
+import React, { useMemo, useState } from 'react';
+import {
+  CATEGORIES, ME, budgetProgress, budgetsFor, setBudgets, shiftMonth, sortEntries, spendingByCategory, spendingByMonth, spendingChartCsv, today, usedCurrencies,
+} from './utils/ledger';
+import { formatMoney, moneyToInput, parseMoney } from './utils/money';
 import { useToolState } from '../../utils/toolState';
-import { EntryList, formatMonth } from './shared';
+import { handoff } from '../../utils/handoff';
+import { EntryList, InlineError, formatMonth } from './shared';
 
 const MONTHS_SHOWN = 12;
 
-function MonthChart({ data, month, currency, onPick }) {
+// The last 12 months, with the chosen month swapped in when it is older.
+function shownMonths(month) {
   const months = Array.from({ length: MONTHS_SHOWN }, (_, i) => shiftMonth(today().slice(0, 7), i - MONTHS_SHOWN + 1));
   if (!months.includes(month)) months.splice(0, 1, month);
-  months.sort();
+  return months.sort();
+}
+
+function BudgetEditor({ state, currency, commit, onDone }) {
+  const caps = budgetsFor(state, currency);
+  const [values, setValues] = useState(() => Object.fromEntries(CATEGORIES.map((c) => [c, caps[c] ? moneyToInput(caps[c], currency) : ''])));
+  const [error, setError] = useState('');
+  const save = (e) => {
+    e.preventDefault();
+    const next = {};
+    for (const c of CATEGORIES) {
+      if (String(values[c]).trim()) {
+        const { value, error: problem } = parseMoney(values[c], currency);
+        if (problem) {
+          setError(`${c}: ${problem}`);
+          return;
+        }
+        next[c] = value;
+      }
+    }
+    commit(setBudgets(state, currency, next), `Budgets in ${currency} saved.`);
+    onDone();
+  };
+  return (
+    <form onSubmit={save} noValidate>
+      <p className="tl-muted em-small">A monthly limit for each category, in {currency}. Leave a category empty for no budget.</p>
+      <div className="em-budget-form">
+        {CATEGORIES.map((c) => (
+          <label key={c} className="em-budget-field">
+            <span>{c}</span>
+            <input type="text" inputMode="decimal" value={values[c]} onChange={(e) => setValues({ ...values, [c]: e.target.value })} placeholder="No budget" />
+          </label>
+        ))}
+      </div>
+      <InlineError>{error}</InlineError>
+      <div className="tl-row tl-gap">
+        <button type="submit" className="tl-btn">Save budgets</button>
+        <button type="button" className="tl-btn secondary" onClick={onDone}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+function Budgets({ state, currency, month, commit }) {
+  const [editing, setEditing] = useState(false);
+  const rows = budgetProgress(state, currency, month);
+  const total = rows.reduce((t, r) => ({ spent: t.spent + r.spent, budget: t.budget + r.budget }), { spent: 0, budget: 0 });
+  const status = (r) => (r.left >= 0 ? `${formatMoney(r.left, currency)} left` : `${formatMoney(-r.left, currency)} over`);
+  return (
+    <div className="tl-panel">
+      <div className="em-head-row">
+        <h3 className="em-heading">Budgets</h3>
+        {!editing && <button type="button" className="tl-btn secondary em-btn-sm" onClick={() => setEditing(true)}>{rows.length ? 'Change budgets' : 'Set budgets'}</button>}
+      </div>
+      {editing && <BudgetEditor state={state} currency={currency} commit={commit} onDone={() => setEditing(false)} />}
+      {!editing && !rows.length && <p className="tl-muted">Set a monthly limit for any category to see how much is left as you spend.</p>}
+      {!editing && rows.length > 0 && (
+        <>
+          <ul className="em-bars">
+            {rows.map((r) => (
+              <li key={r.category} className={`em-bar-row em-budget ${r.left < 0 ? 'over' : ''}`}>
+                <span className="em-bar-name">{r.category}</span>
+                <span className="em-bar-track em-budget-track" role="img" aria-label={`${r.category}: ${formatMoney(r.spent, currency)} of ${formatMoney(r.budget, currency)}, ${status(r)}`}>
+                  <span className="em-bar" style={{ width: `${Math.min((r.spent / r.budget) * 100, 100)}%` }} />
+                </span>
+                <span className="em-bar-value">{formatMoney(r.spent, currency)} of {formatMoney(r.budget, currency)}</span>
+                <span className={`em-budget-status ${r.left < 0 ? 'tl-err' : 'tl-muted'}`}>{status(r)}</span>
+              </li>
+            ))}
+          </ul>
+          {rows.length > 1 && (
+            <p className="tl-muted em-small tl-gap">
+              Budgeted categories together: {formatMoney(total.spent, currency)} of {formatMoney(total.budget, currency)}.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function MonthChart({ data, month, currency, onPick }) {
+  const months = shownMonths(month);
   const max = Math.max(...months.map((m) => data[m] || 0), 1);
   return (
     <>
@@ -63,7 +149,7 @@ function CategoryBars({ rows, currency }) {
   );
 }
 
-export function Spending({ state, actions }) {
+export function Spending({ state, actions, commit }) {
   const currencies = usedCurrencies(state);
   const [chosen, setChosen] = useToolState('spendCurrency', null);
   const [month, setMonth] = useToolState('spendMonth', today().slice(0, 7));
@@ -102,12 +188,24 @@ export function Spending({ state, actions }) {
         </div>
         <p className="tl-muted em-small tl-gap">This counts your own share of each expense, whoever paid. Loans and repayments aren't spending, so they are left out.</p>
       </div>
+      <Budgets state={state} currency={currency} month={month} commit={commit} />
       <div className="tl-panel">
         <h3 className="em-heading">By category</h3>
         {categories.length ? <CategoryBars rows={categories} currency={currency} /> : <p className="tl-muted">No spending in {currency} this month.</p>}
       </div>
       <div className="tl-panel">
-        <h3 className="em-heading">Month by month</h3>
+        <div className="em-head-row">
+          <h3 className="em-heading">Month by month</h3>
+          {Object.keys(byMonth).length > 0 ? (
+            <button
+              type="button"
+              className="tl-btn secondary em-btn-sm"
+              onClick={() => handoff('chart-maker', { text: spendingChartCsv(state.entries, currency, shownMonths(month)), cfg: { chart: 'stacked', title: `Your spending in ${currency}`, allSeries: true } })}
+            >
+              Open in Chart Maker
+            </button>
+          ) : null}
+        </div>
         <MonthChart data={byMonth} month={month} currency={currency} onPick={setMonth} />
       </div>
       {expenses.length > 0 && (

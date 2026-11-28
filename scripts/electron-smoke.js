@@ -141,6 +141,7 @@ async function main() {
   await checkPdfTools(win);
   await checkImageTools(win);
   await checkBarcodeReader(win);
+  await checkExpenseImport(win);
   fs.rmSync(SAVE_DIR, { recursive: true, force: true });
 
   // A page that is not the app gets nothing from IPC, even with the preload.
@@ -339,6 +340,110 @@ async function checkBarcodeReader(win) {
   const handed = await js(`({ hash: location.hash, value: document.querySelector('#bp-in')?.value || '' })`);
   if (handed.hash === '#/boarding-pass' && handed.value === sample) pass('Barcode Reader hands a boarding pass to the decoder');
   else fail(`Handoff to the decoder: ${JSON.stringify(handed).slice(0, 200)}`);
+}
+
+// Expense Manager: a bank statement is imported (incoming money left out), importing it again finds
+// every row already recorded, a budget shows as over, spending opens in Chart Maker as a stacked
+// chart, and the entries export to an Excel file.
+async function checkExpenseImport(win) {
+  const js = (code) => win.webContents.executeJavaScript(code);
+  const clickButton = (re) => js(`(() => { const b = [...document.querySelectorAll('button')].find((x) => ${re}.test(x.textContent)); if (b) b.click(); return !!b; })()`);
+  const waitFor = async (code, ms = 8000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (await js(code)) return true; // eslint-disable-line no-await-in-loop
+      await sleep(100); // eslint-disable-line no-await-in-loop
+    }
+    return false;
+  };
+  const now = new Date();
+  const d = (day) => `${String(day).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+  const csv = [
+    'Account statement', 'Account number,0123456789', '',
+    'Transaction Date,Description,Amount,Balance',
+    `${d(1)},POS PURCHASE CARREFOUR 4521,-245.50,1000`,
+    `${d(2)},SALARY,15000.00,16000`,
+    `${d(3)},"TALABAT, DUBAI",-62.00,15938`,
+    `${d(3)},DEWA BILL,"-1,020.75",14917.25`,
+  ].join('\n');
+  const drop = () => js(`(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([${JSON.stringify(csv)}], 'statement.csv', { type: 'text/csv' }));
+    const input = document.querySelector('.em-import input[type=file]');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+  const ledger = () => js(`JSON.parse(localStorage.getItem('expenseManager') || '{"entries":[]}')`);
+
+  await js(`localStorage.removeItem('expenseManager'); localStorage.removeItem('expenseManager:importProfiles'); location.hash = '#/home'; true`);
+  await sleep(300);
+  await js(`location.hash = '#/expense-manager'; true`);
+  await sleep(800);
+  await clickButton('/^Import statement$/');
+  await waitFor(`!!document.querySelector('.em-import input[type=file]')`);
+  await drop();
+  const ready = await waitFor(`[...document.querySelectorAll('button')].some((b) => b.textContent === 'Import 3 expenses')`);
+  await js(`(() => {
+    const input = document.querySelector('#imp-bank');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'Smoke bank');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`);
+  await clickButton('/^Import 3 expenses$/');
+  await sleep(500);
+  const after = await ledger();
+  const categories = after.entries.map((e) => e.category).sort().join(',');
+  if (ready && after.entries.length === 3 && categories === 'Food & dining,Groceries,Utilities') pass('Expense Manager imports a bank statement and guesses categories');
+  else fail(`Statement import: ready ${ready}, saved ${JSON.stringify(after.entries.map((e) => [e.description, e.category]))}`);
+
+  await clickButton('/^Import statement$/');
+  await waitFor(`!!document.querySelector('.em-import input[type=file]')`);
+  await drop();
+  const again = await waitFor(`[...document.querySelectorAll('button')].some((b) => b.textContent === 'Import 0 expenses') && /3 are already in your records/.test(document.body.innerText) && /saved settings for Smoke bank/.test(document.body.innerText)`);
+  if (again) pass('Importing the same statement again finds every row already recorded, with the saved bank settings');
+  else fail(`Re-import: ${(await js(`document.querySelector('.em-import')?.innerText || ''`)).slice(0, 300)}`);
+  await clickButton('/^Cancel$/');
+  await sleep(300);
+
+  await clickButton('/^Spending$/');
+  await sleep(300);
+  await clickButton('/^Set budgets$/');
+  await sleep(200);
+  await js(`(() => {
+    const input = [...document.querySelectorAll('.em-budget-field')].find((l) => /Food & dining/.test(l.textContent)).querySelector('input');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, '50'); // below the AED 62.00 Talabat order
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+  })()`);
+  await clickButton('/^Save budgets$/');
+  await sleep(300);
+  const budget = await js(`document.querySelector('.em-budget.over')?.innerText || ''`);
+  if (/Food & dining/.test(budget) && /over/.test(budget)) pass('Expense Manager shows a budget that has been overspent');
+  else fail(`Budgets: ${JSON.stringify(budget)}`);
+
+  await clickButton('/^Open in Chart Maker$/');
+  const charted = await waitFor(`location.hash === '#/chart-maker' && /^Month,Utilities,Groceries,Food & dining/.test(document.querySelector('#cmk-text')?.value || '') && [...document.querySelectorAll('button[aria-pressed="true"]')].some((b) => b.textContent === 'Stacked column') && !!document.querySelector('svg[role=img]')`);
+  if (charted) pass('Spending opens in Chart Maker as a stacked column chart');
+  else fail(`Chart Maker handoff: ${JSON.stringify(await js(`({ hash: location.hash, text: (document.querySelector('#cmk-text')?.value || '').slice(0, 80), pressed: [...document.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.textContent) })`))}`);
+
+  await js(`location.hash = '#/expense-manager'; true`);
+  await sleep(800);
+  await clickButton('/^Overview$/');
+  await sleep(300);
+  await clickButton('/^Export Excel$/');
+  const xlsx = () => fs.readdirSync(SAVE_DIR).find((f) => /^expenses-\d{4}-\d{2}-\d{2}\.xlsx$/.test(f));
+  const end = Date.now() + 8000;
+  while (!xlsx() && Date.now() < end) await sleep(100); // eslint-disable-line no-await-in-loop
+  const bytes = xlsx() && fs.readFileSync(path.join(SAVE_DIR, xlsx()));
+  if (bytes && bytes.subarray(0, 2).toString() === 'PK') {
+    const { read, utils } = require('xlsx');
+    const rows = utils.sheet_to_json(read(bytes).Sheets.Entries, { header: 1 });
+    if (rows.length === 4 && rows.slice(1).some((r) => r[6] === 1020.75)) pass('Expense Manager exports entries to Excel with real numbers');
+    else fail(`Excel export rows: ${JSON.stringify(rows.slice(0, 2))}`);
+  } else fail(`Excel export: ${xlsx() || 'no file saved'}`);
+
+  await js(`localStorage.removeItem('expenseManager'); localStorage.removeItem('expenseManager:importProfiles'); true`);
 }
 
 function isAppPage(url) {

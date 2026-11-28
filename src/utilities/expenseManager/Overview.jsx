@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { directBalances, entriesToCsv, myGroupNet, parseBackup, sortEntries, spendingByMonth, today, totals, usedCurrencies } from './utils/ledger';
+import { directBalances, entriesToCsv, entriesToSheetRows, myGroupNet, parseBackup, sortEntries, spendingByMonth, today, totals, usedCurrencies } from './utils/ledger';
 import { formatMoney, moneyToInput } from './utils/money';
 import { downloadFile } from '../../utils/clipboard';
 import { EntryList, InlineError, MoneyLines, balancePhrase } from './shared';
@@ -60,6 +60,22 @@ function Backup({ state, commit }) {
   const [error, setError] = useState('');
   const stamp = today();
 
+  const exportExcel = async () => {
+    setError('');
+    try {
+      const { utils, write } = await import('xlsx');
+      const ws = utils.aoa_to_sheet(entriesToSheetRows(state));
+      ws['!cols'] = [11, 9, 32, 16, 16, 9, 12, 44, 12, 14, 30].map((wch) => ({ wch }));
+      ws['!autofilter'] = { ref: ws['!ref'] };
+      const wb = utils.book_new();
+      utils.book_append_sheet(wb, ws, 'Entries');
+      const bytes = write(wb, { type: 'array', bookType: 'xlsx' });
+      downloadFile(`expenses-${stamp}.xlsx`, new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    } catch (err) {
+      setError(`The Excel file could not be made: ${err.message}`);
+    }
+  };
+
   const choose = async (e) => {
     const [file] = e.target.files;
     e.target.value = '';
@@ -78,6 +94,7 @@ function Backup({ state, commit }) {
         <button type="button" className="tl-btn secondary" onClick={() => downloadFile(`expenses-backup-${stamp}.json`, JSON.stringify(state, null, 2), 'application/json')}>Download backup</button>
         <button type="button" className="tl-btn secondary" onClick={() => inputRef.current.click()}>Restore from backup</button>
         <button type="button" className="tl-btn secondary" disabled={!state.entries.length} onClick={() => downloadFile(`expenses-${stamp}.csv`, entriesToCsv(state), 'text/csv')}>Export CSV</button>
+        <button type="button" className="tl-btn secondary" disabled={!state.entries.length} onClick={exportExcel}>Export Excel</button>
         <input ref={inputRef} type="file" accept=".json,application/json" hidden aria-label="Backup file" onChange={choose} />
       </div>
       <InlineError>{error}</InlineError>

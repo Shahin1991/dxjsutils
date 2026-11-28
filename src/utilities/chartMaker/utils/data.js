@@ -142,7 +142,7 @@ export function toDate(v, order = 'dmy') {
 }
 
 // Slash dates are ambiguous; any first part above 12 settles it as day-first, any second part above 12 as month-first.
-function dateOrder(values) {
+export function dateOrder(values) {
   let dmy = false;
   let mdy = false;
   values.forEach((v) => {

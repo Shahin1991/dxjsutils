@@ -9,7 +9,7 @@ const TITLES = {
   payment: ['Record a payment', 'Edit payment'],
 };
 
-function Segmented({ legend, name, value, options, onChange }) {
+export function Segmented({ legend, name, value, options, onChange }) {
   return (
     <fieldset className="em-seg">
       <legend className="tl-label">{legend}</legend>
@@ -23,7 +23,7 @@ function Segmented({ legend, name, value, options, onChange }) {
   );
 }
 
-function Field({ id, label, wide, children }) {
+export function Field({ id, label, wide, children }) {
   return (
     <div className={wide ? 'em-wide' : ''}>
       <label className="tl-label" htmlFor={id}>{label}</label>

@@ -407,3 +407,19 @@
 /* PDF Tools mode groups */
 .pdf-modes { align-items: center; }
 .pdf-mode-group { min-width: 96px; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+/* Expense Manager: statement import and budgets */
+.em-import-notes { margin: 4px 0 0; padding-left: 18px; }
+.em-import-notes ul { margin: 4px 0; padding-left: 18px; }
+.em-import-table td { vertical-align: middle; }
+.em-import-table select { max-width: 160px; }
+.em-import-desc { white-space: normal !important; min-width: 200px; overflow-wrap: anywhere; }
+.em-import-off td { color: var(--text-muted); }
+.em-budget { grid-template-columns: minmax(90px, 140px) minmax(40px, 1fr) minmax(0, 15em) minmax(0, 9em); }
+.em-budget .em-bar-value { text-align: right; }
+.em-budget-track { background: var(--bg-tertiary); border-radius: 4px; overflow: hidden; }
+.em-budget-track .em-bar { border-radius: 4px; }
+.em-budget.over .em-bar { background: var(--sign-red); }
+.em-budget-status { text-align: right; white-space: nowrap; }
+.em-budget-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; margin: 10px 0; }
+.em-budget-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-primary); }
+.em-budget-field input { width: 100%; }

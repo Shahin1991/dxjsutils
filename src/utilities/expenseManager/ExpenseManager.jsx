@@ -7,6 +7,7 @@ import { Groups } from './Groups';
 import { Overview } from './Overview';
 import { People } from './People';
 import { Spending } from './Spending';
+import { StatementImport } from './StatementImport';
 import { blankForm, entryToForm, removeEntry, saveEntry } from './utils/ledger';
 import { STORAGE_KEY, loadLedger, readRecovery, saveLedger } from './utils/store';
 
@@ -19,7 +20,8 @@ export function ExpenseManager() {
   const [form, setForm] = useToolState('form', null);
   const [person, setPerson] = useToolState('person', null);
   const [group, setGroup] = useToolState('group', null);
-  const [notice, setNotice] = useState(null); // { text, undo? }
+  const [importing, setImporting] = useToolState('importing', false);
+  const [notice, setNotice] = useState(null); // { text, undo?: entry, restore?: state before an import }
   const bodyRef = useRef(null);
   const wasOpen = useRef(false);
 
@@ -34,9 +36,10 @@ export function ExpenseManager() {
 
   // When a form closes, keep keyboard focus in the tool instead of dropping it on the page.
   useEffect(() => {
-    if (wasOpen.current && !form) bodyRef.current?.focus();
-    wasOpen.current = Boolean(form);
-  }, [form]);
+    const open = Boolean(form) || importing;
+    if (wasOpen.current && !open) bodyRef.current?.focus();
+    wasOpen.current = open;
+  }, [form, importing]);
 
   const commit = (next, text) => {
     setSaveFailed(!saveLedger(next));
@@ -65,7 +68,17 @@ export function ExpenseManager() {
     },
   }), [state, setForm, setTab, setPerson, setGroup]);
 
-  const undo = () => commit(saveEntry(state, notice.undo), 'Entry restored.');
+  const undo = () => (notice.restore ? commit(notice.restore, 'The import was undone.') : commit(saveEntry(state, notice.undo), 'Entry restored.'));
+
+  // The whole import can be undone until the next change, like a deleted entry.
+  const imported = (next, count, fileName) => {
+    const before = state;
+    setSaveFailed(!saveLedger(next));
+    setLedger((l) => ({ ...l, state: next }));
+    setNotice({ text: `Imported ${count} ${count === 1 ? 'expense' : 'expenses'} from ${fileName}.`, restore: before });
+    setImporting(false);
+    setTab('activity');
+  };
 
   const save = (entry) => {
     commit(saveEntry(state, entry), `Saved “${entry.description}”.`);
@@ -91,19 +104,20 @@ export function ExpenseManager() {
       {notice && (
         <p className="em-notice" role="status">
           {notice.text}{' '}
-          {notice.undo && <button type="button" className="tl-btn secondary em-btn-sm" onClick={undo}>Undo</button>}
+          {(notice.undo || notice.restore) && <button type="button" className="tl-btn secondary em-btn-sm" onClick={undo}>Undo</button>}
           <button type="button" className="em-link em-dismiss" aria-label="Dismiss message" onClick={() => setNotice(null)}>×</button>
         </p>
       )}
 
-      {form ? (
-        <EntryForm form={form} setForm={setForm} state={state} commit={commit} onSave={save} onCancel={() => setForm(null)} />
-      ) : (
+      {form && <EntryForm form={form} setForm={setForm} state={state} commit={commit} onSave={save} onCancel={() => setForm(null)} />}
+      {!form && importing && <StatementImport state={state} onImport={imported} onCancel={() => setImporting(false)} />}
+      {!form && !importing && (
         <div ref={bodyRef} tabIndex={-1} className="em-body">
           <div className="tl-row tl-gap">
             <button type="button" className="tl-btn" onClick={() => actions.add('expense')}>Add expense</button>
             <button type="button" className="tl-btn secondary" onClick={() => actions.add('loan')}>Lend or borrow</button>
             <button type="button" className="tl-btn secondary" onClick={() => actions.add('payment')}>Record payment</button>
+            <button type="button" className="tl-btn secondary" onClick={() => setImporting(true)}>Import statement</button>
           </div>
           <div className="tl-row fc-tabs em-tabs" role="tablist" aria-label="Expense Manager sections">
             {TABS.map(([id, label]) => (
