@@ -148,10 +148,11 @@ export const HELP = {
   },
   'color-converter': {
     summary: 'Convert colours between HEX, RGB, HSL and HSV and check WCAG contrast.',
-    howTo: ['Enter a colour in any supported format.', 'See the other formats and the contrast ratio against black and white.'],
-    inputs: 'A colour value.',
+    howTo: ['Enter a colour in any supported format, or press Pick from screen and click any pixel, even in another app.', 'See the other formats and the contrast ratio against black and white.', 'Use Pick background to check your colour against a background you can see on screen.'],
+    inputs: 'A colour value, or a pixel picked from the screen.',
     outputs: 'Equivalent values in each format and contrast results.',
     example: '#af0e20  or  rgb(175, 14, 32)',
+    tips: ['Press Esc to cancel picking from the screen.', 'Picking from the screen is available in the desktop app and in Chrome or Edge.'],
   },
   'number-system-converter': {
     summary: 'Convert numbers between binary, octal, decimal, hexadecimal and custom bases.',
@@ -230,11 +231,12 @@ export const HELP = {
     example: 'Search: stash',
   },
   'image-tools': {
-    summary: 'Convert and compress images, and export images to PDF.',
-    howTo: ['Add one or more images.', 'Choose the output format and quality.', 'Convert, then download each file (or the PDF).'],
-    inputs: 'Image files, format and quality.',
-    outputs: 'Converted/compressed images or a PDF.',
-    tips: ['Everything is processed locally; images never leave your device.'],
+    summary: 'Resize, crop, rotate, convert and compress images, and combine them into a PDF.',
+    howTo: ['Add images: drop them, choose them, or paste a screenshot with Ctrl+V (⌘V on a Mac).', 'Optionally resize (fit inside a width and height, or by percentage), turn, mirror or crop.', 'To crop, tick Crop and drag on the picture, or type the numbers. Pick a shape such as 1:1 to keep its proportions.', 'Choose the format and quality, then Convert and save each file, or Save all.'],
+    inputs: 'Image files, and the size, turn, crop, format and quality options.',
+    outputs: 'Converted images, or one PDF with a page per image.',
+    example: 'Resize "Fit inside 1920 × 1080" → a 4000×3000 photo becomes 1440×1080',
+    tips: ['Resizing, turning and mirroring apply to every image; cropping needs a single image.', '"Fit inside" never enlarges unless you tick Enlarge smaller images.', 'Photos are turned the right way up using their camera orientation.', 'Converted images carry no camera or location metadata.', 'Everything is processed locally; images never leave your device.'],
   },
   'qr-code-generator': {
     summary: 'Create QR codes for URLs, text or Wi-Fi networks.',

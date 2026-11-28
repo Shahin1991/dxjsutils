@@ -6,7 +6,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, nativeImage } = require('electron');
 const { appRootFor } = require('../public/urlPolicy');
 const { hardenApp, handleTrusted } = require('../public/security');
 const { registerFileSave } = require('../public/fileSave');
@@ -139,6 +139,7 @@ async function main() {
 
   // PDF Tools: pdf.js text extraction and page images, and a split saved into one folder.
   await checkPdfTools(win);
+  await checkImageTools(win);
   fs.rmSync(SAVE_DIR, { recursive: true, force: true });
 
   // A page that is not the app gets nothing from IPC, even with the preload.
@@ -233,6 +234,58 @@ async function checkPdfTools(win) {
   while (parts().length < 3 && Date.now() < end2) await sleep(100); // eslint-disable-line no-await-in-loop
   if (parts().length === 3) pass('PDF Tools splits a PDF into a folder');
   else fail(`PDF split saved ${JSON.stringify(parts())}`);
+}
+
+// A 40×20 picture with a different colour in each quarter, turned right and mirrored left–right,
+// must come out 20×40 with the quarters where the eye expects them.
+async function checkImageTools(win) {
+  const js = (code) => win.webContents.executeJavaScript(code);
+  await js(`location.hash = '#/image-tools'; true`);
+  await sleep(800);
+  await js(`(async () => {
+    const c = document.createElement('canvas');
+    c.width = 40; c.height = 20;
+    const x = c.getContext('2d');
+    [['#ff0000', 0, 0], ['#00ff00', 20, 0], ['#0000ff', 0, 10], ['#ffffff', 20, 10]].forEach(([col, px, py]) => { x.fillStyle = col; x.fillRect(px, py, 20, 10); });
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    const dt = new DataTransfer();
+    dt.items.add(new File([blob], 'quarters.png', { type: 'image/png' }));
+    const input = document.querySelector('input[type=file]');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+  await sleep(500);
+  await js(`(() => {
+    const select = [...document.querySelectorAll('select')].find((s) => [...s.options].some((o) => o.value === 'image/png'));
+    Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, 'image/png');
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('button[aria-label="Rotate right"]').click();
+    [...document.querySelectorAll('label')].find((l) => /Mirror left/.test(l.textContent)).querySelector('input').click();
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Convert').click();
+    return true;
+  })()`);
+  const end = Date.now() + 5000;
+  while (Date.now() < end && !(await js(`!!document.querySelector('.it-table')`))) await sleep(100); // eslint-disable-line no-await-in-loop
+  await js(`[...document.querySelectorAll('.it-table button')].find((b) => b.textContent === 'Save')?.click(); true`);
+  const file = path.join(SAVE_DIR, 'quarters.png');
+  const end2 = Date.now() + 5000;
+  while (Date.now() < end2 && !fs.existsSync(file)) await sleep(100); // eslint-disable-line no-await-in-loop
+  if (!fs.existsSync(file)) {
+    fail('Image Tools did not save the converted picture');
+    return;
+  }
+  const img = nativeImage.createFromPath(file);
+  const { width, height } = img.getSize();
+  const bgra = img.toBitmap();
+  const at = (x, y) => {
+    const i = (y * width + x) * 4;
+    return [bgra[i + 2], bgra[i + 1], bgra[i]].map((v) => (v > 127 ? 1 : 0)).join('');
+  };
+  const corners = { topLeft: at(2, 2), topRight: at(width - 3, 2), bottomLeft: at(2, height - 3), bottomRight: at(width - 3, height - 3) };
+  const expected = { topLeft: '100', topRight: '001', bottomLeft: '010', bottomRight: '111' };
+  if (width === 20 && height === 40 && JSON.stringify(corners) === JSON.stringify(expected)) pass('Image Tools turns right and mirrors the picture correctly');
+  else fail(`Image Tools gave ${width}×${height} with corners ${JSON.stringify(corners)}, expected 20×40 ${JSON.stringify(expected)}`);
 }
 
 function isAppPage(url) {

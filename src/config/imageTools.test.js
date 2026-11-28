@@ -1,0 +1,46 @@
+const { clampCrop, cropFromDrag, rotatedSize, resizedSize, drawPlan } = require('../utilities/imageTools/utils/transform');
+
+test('crop rectangles stay inside the image', () => {
+  expect(clampCrop({ x: -10, y: 5, w: 500, h: 50 }, 400, 300)).toEqual({ x: 0, y: 5, w: 400, h: 50 });
+  expect(clampCrop({ x: 390, y: 290, w: 0, h: 0 }, 400, 300)).toEqual({ x: 390, y: 290, w: 1, h: 1 });
+  expect(clampCrop({ x: 999, y: 999, w: 10, h: 10 }, 400, 300)).toEqual({ x: 399, y: 299, w: 1, h: 1 });
+});
+
+test('dragging gives a rectangle in any direction, optionally locked to a shape', () => {
+  expect(cropFromDrag({ x: 10, y: 20 }, { x: 110, y: 70 }, null, 400, 300)).toEqual({ x: 10, y: 20, w: 100, h: 50 });
+  expect(cropFromDrag({ x: 110, y: 70 }, { x: 10, y: 20 }, null, 400, 300)).toEqual({ x: 10, y: 20, w: 100, h: 50 });
+  // Square: the shorter side grows to match.
+  expect(cropFromDrag({ x: 10, y: 20 }, { x: 110, y: 70 }, 1, 400, 300)).toEqual({ x: 10, y: 20, w: 100, h: 100 });
+  // 16:9 near the bottom edge shrinks to fit rather than spilling out.
+  const r = cropFromDrag({ x: 0, y: 250 }, { x: 400, y: 300 }, 16 / 9, 400, 300);
+  expect(r.y + r.h).toBeLessThanOrEqual(300);
+  expect(r.w / r.h).toBeCloseTo(16 / 9, 1);
+});
+
+test('resize: fit inside a box, by percentage, never enlarging unless asked', () => {
+  expect(resizedSize(4000, 3000, { mode: 'fit', maxW: 1920, maxH: 1080 })).toEqual({ w: 1440, h: 1080 });
+  expect(resizedSize(800, 600, { mode: 'fit', maxW: 1920, maxH: 1080 })).toEqual({ w: 800, h: 600 });
+  expect(resizedSize(800, 600, { mode: 'fit', maxW: 1920, maxH: 1080, enlarge: true })).toEqual({ w: 1440, h: 1080 });
+  expect(resizedSize(800, 600, { mode: 'fit', maxW: 400, maxH: '' })).toEqual({ w: 400, h: 300 });
+  expect(resizedSize(801, 601, { mode: 'percent', percent: 50 })).toEqual({ w: 401, h: 301 });
+  expect(resizedSize(10, 10, { mode: 'none' })).toEqual({ w: 10, h: 10 });
+  expect(() => resizedSize(10, 10, { mode: 'fit', maxW: '', maxH: '' })).toThrow(/width or a height/);
+  expect(() => resizedSize(10, 10, { mode: 'percent', percent: 0 })).toThrow(/above 0/);
+  expect(() => resizedSize(10000, 10000, { mode: 'percent', percent: 200 })).toThrow(/largest side/);
+});
+
+test('draw plan: crop, then turn, then resize the turned picture', () => {
+  expect(rotatedSize(400, 300, 90)).toEqual({ w: 300, h: 400 });
+  expect(rotatedSize(400, 300, 180)).toEqual({ w: 400, h: 300 });
+
+  const plain = drawPlan(400, 300);
+  expect(plain).toEqual({ canvas: { w: 400, h: 300 }, source: { x: 0, y: 0, w: 400, h: 300 }, angle: 0, scaleX: 1, scaleY: 1, draw: { w: 400, h: 300 } });
+
+  // Crop 200×100, turn right (now 100×200), fit inside 50×50 → 25×50 canvas, drawn as 50×25 before turning.
+  const p = drawPlan(400, 300, { crop: { x: 10, y: 10, w: 200, h: 100 }, rotate: 90, flipH: true, resize: { mode: 'fit', maxW: 50, maxH: 50 } });
+  expect(p.canvas).toEqual({ w: 25, h: 50 });
+  expect(p.source).toEqual({ x: 10, y: 10, w: 200, h: 100 });
+  expect(p.draw).toEqual({ w: 50, h: 25 });
+  expect(p).toMatchObject({ angle: 90, scaleX: -1, scaleY: 1 });
+  expect(drawPlan(10, 10, { rotate: -90 }).angle).toBe(270);
+});

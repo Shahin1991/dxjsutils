@@ -3,6 +3,19 @@ import { contrast, fmt, hexToRgb, hslToRgb, hsvToRgb, parseFn, rgbToHex } from '
 
 const KEYS = ['hex', 'rgb', 'hsl', 'hsv'];
 
+// EyeDropper samples any pixel on screen, including other apps. Chromium only (Electron and
+// Chrome/Edge); the button is hidden elsewhere. It must start from a click.
+const canPick = typeof window !== 'undefined' && 'EyeDropper' in window;
+
+async function pickFromScreen() {
+  try {
+    const { sRGBHex } = await new window.EyeDropper().open();
+    return hexToRgb(sRGBHex);
+  } catch (e) {
+    return null; // Escape pressed, or the picker was refused
+  }
+}
+
 export function ColorConverter() {
   const [rgb, setRgb] = useState({ r: 175, g: 14, b: 32 });
   const [fields, setFields] = useState(() => fmt({ r: 175, g: 14, b: 32 }));
@@ -57,6 +70,13 @@ export function ColorConverter() {
             <label className="co-label" htmlFor="co-picker">Picker</label>
             <input id="co-picker" type="color" value={hex} onChange={(e) => apply(hexToRgb(e.target.value))} />
           </div>
+          {canPick && (
+            <div>
+              <span className="co-label">Screen</span>
+              <button type="button" className="tl-btn secondary" title="Pick a colour from anywhere on your screen (Esc cancels)"
+                onClick={async () => { const c = await pickFromScreen(); if (c) apply(c); }}>🎯 Pick from screen</button>
+            </div>
+          )}
         </div>
       </div>
       <div className="co-panel">
@@ -72,6 +92,10 @@ export function ColorConverter() {
         <strong>WCAG contrast</strong>
         <div className="co-row co-gap">
           <label>Compare with <input type="color" value={otherRgb ? other : '#ffffff'} onChange={(e) => setOther(e.target.value)} /></label>
+          {canPick && (
+            <button type="button" className="tl-btn secondary" title="Pick the background colour from your screen (Esc cancels)"
+              onClick={async () => { const c = await pickFromScreen(); if (c) setOther(rgbToHex(c)); }}>🎯 Pick background</button>
+          )}
         </div>
         <table className="co-table">
           <thead><tr><th>Background</th><th>Ratio</th><th>AA</th><th>AA large</th><th>AAA</th></tr></thead>
