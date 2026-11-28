@@ -4,9 +4,9 @@ import { useToolState } from '../../utils/toolState';
 import { ItemForm } from './ItemForm';
 import { Settings } from './Settings';
 import { AllItems, Costs, Upcoming } from './Views';
-import { buildIcs, fingerprint } from './utils/ics';
+import { buildIcs, coveredUntil, fingerprint } from './utils/ics';
 import { blankForm, itemToForm, markDone, markNotified, reminderText, removeItem, resolveTrial, saveItem, upcomingGroups } from './utils/items';
-import { status, today } from './utils/schedule';
+import { shiftDays, status, today } from './utils/schedule';
 import { STORAGE_KEY, askToPersist, loadState, readRecovery, saveState } from './utils/store';
 
 const TABS = [['upcoming', 'Upcoming'], ['all', 'All items'], ['costs', 'Costs'], ['settings', 'Reminders & backup']];
@@ -70,7 +70,13 @@ export function DueDates() {
     setStore((s) => ({ ...s, state: next }));
   }, [state, now]);
 
-  const stale = useMemo(() => Boolean(state.lastExport) && state.lastExport.fingerprint !== fingerprint(state), [state]);
+  // Why the exported calendar needs exporting again: 'changed', 'runningOut' (expanded dates end soon) or null.
+  const stale = useMemo(() => {
+    const e = state.lastExport;
+    if (!e) return null;
+    if (e.fingerprint !== fingerprint(state)) return 'changed';
+    return e.coveredUntil && e.coveredUntil <= shiftDays(now, 30) ? 'runningOut' : null;
+  }, [state, now]);
 
   const actions = useMemo(() => {
     const update = (next, text) => commit((s) => saveItem(s, next), text, state);
@@ -85,8 +91,8 @@ export function DueDates() {
       archive: (item, archived) => update({ ...item, archived }, archived ? `Archived ${item.name}.` : `Restored ${item.name}.`),
       remove: (item) => commit((s) => removeItem(s, item.id), `Deleted ${item.name}.`, state),
       exportCalendar: () => {
-        downloadFile('due-dates.ics', buildIcs(state), 'text/calendar');
-        commit((s) => ({ ...s, lastExport: { at: new Date().toISOString(), fingerprint: fingerprint(s) } }), 'Calendar file downloaded. Open it with your calendar app to import it.');
+        downloadFile('due-dates.ics', buildIcs(state, now), 'text/calendar');
+        commit((s) => ({ ...s, lastExport: { at: new Date().toISOString(), fingerprint: fingerprint(s), coveredUntil: coveredUntil(s, now) } }), 'Calendar file downloaded. Open it with your calendar app to import it.');
       },
     };
   }, [state, now, setForm]); // eslint-disable-line react-hooks/exhaustive-deps

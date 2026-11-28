@@ -1,5 +1,5 @@
 import { moneyToInput } from '../../expenseManager/utils/money';
-import { actionDate, shiftDays } from './schedule';
+import { actionDate, indexAfter, occurrence, shiftDays } from './schedule';
 
 // iCalendar (RFC 5545) export, so the user's own calendar app does the reminding when dxjsutils is closed.
 
@@ -34,22 +34,46 @@ export function foldLine(line) {
   return out.join('\r\n');
 }
 
-// Repeats as an RRULE. Days 29–31 use "that day, or the last day of a shorter month", because the RFC
-// says impossible dates such as 31 February are skipped, which would silently drop short months.
+// Repeats as an RRULE. The app puts a 31st-of-the-month date on the last day of shorter months, and
+// 29 February on 28 February in other years: BYMONTHDAY=-1 ("last day") says exactly that. Plain
+// BYMONTHDAY=31 would skip short months, because the RFC drops impossible dates, and BYSETPOS (the
+// textbook fix for the 29th and 30th) is ignored by some calendar apps, which then show the event on
+// several days a month. So the 29th and 30th are written as separate events instead (see expandedDates).
 export function rrule(schedule) {
   const { unit, every, start, end } = schedule;
-  if (unit === 'once') return null;
+  if (unit === 'once' || needsExpansion(schedule)) return null;
   const parts = [`FREQ=${{ day: 'DAILY', week: 'WEEKLY', month: 'MONTHLY', year: 'YEARLY' }[unit]}`];
   if (every > 1) parts.push(`INTERVAL=${every}`);
   const [, month, day] = start.split('-').map(Number);
-  if (unit === 'month' && day > 28) {
-    const days = [];
-    for (let d = 28; d <= day; d += 1) days.push(d);
-    parts.push(`BYMONTHDAY=${days.join(',')}`, 'BYSETPOS=-1');
-  }
-  if (unit === 'year' && month === 2 && day === 29) parts.push('BYMONTH=2', 'BYMONTHDAY=28,29', 'BYSETPOS=-1');
+  if (unit === 'month' && day === 31) parts.push('BYMONTHDAY=-1');
+  if (unit === 'year' && month === 2 && day === 29) parts.push('BYMONTH=2', 'BYMONTHDAY=-1');
   if (end) parts.push(`UNTIL=${icsDate(end)}`);
   return parts.join(';');
+}
+
+export const EXPANDED_COUNT = 24;
+export const needsExpansion = ({ unit, start }) => unit === 'month' && ['29', '30'].includes(start.slice(8));
+
+// The next dates of a 29th/30th monthly item, from today on. Null for items that use an RRULE.
+export function expandedDates(item, now) {
+  if (!needsExpansion(item.schedule)) return null;
+  const dates = [];
+  for (let k = indexAfter(item.schedule, shiftDays(now, -1)); dates.length < EXPANDED_COUNT; k += 1) {
+    const d = occurrence(item.schedule, k);
+    if (item.schedule.end && d > item.schedule.end) break;
+    dates.push(d);
+  }
+  return dates;
+}
+
+// The last date the exported file covers for expanded items, so the app can ask for a fresh export in time.
+export function coveredUntil(state, now) {
+  const ends = state.items
+    .filter((i) => !i.archived)
+    .map((i) => expandedDates(i, now))
+    .filter((d) => d && d.length === EXPANDED_COUNT)
+    .map((d) => d[d.length - 1]);
+  return ends.length ? ends.sort()[0] : null;
 }
 
 // An all-day event starts at midnight, so 09:00 on the day is +9h and 09:00 n days before is -(n-1)d 15h.
@@ -71,15 +95,11 @@ function alarm(trigger, text) {
   return ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(text)}`, `TRIGGER:${trigger}`, 'END:VALARM'];
 }
 
-function event(item, stamp) {
-  // The event sits on the day to act: for a free trial that's the day before the first charge.
-  // It starts at the first date, not the next unpaid one, so marking something paid never changes the file.
-  const date = actionDate(item, item.schedule.start);
+function event(item, stamp, date, uid, rule) {
   const title = summary(item);
-  const rule = rrule(item.schedule);
   const lines = [
     'BEGIN:VEVENT',
-    `UID:${item.id}@dxjsutils`,
+    `UID:${uid}@dxjsutils`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${icsDate(date)}`,
     `DTEND;VALUE=DATE:${icsDate(shiftDays(date, 1))}`,
@@ -93,20 +113,29 @@ function event(item, stamp) {
   return lines;
 }
 
+// One repeating event per item, starting at its first date (so marking something paid never changes the
+// file), on the day to act: for a free trial that's the day before the first charge.
+function itemEvents(item, stamp, now) {
+  const dates = expandedDates(item, now);
+  if (dates) return dates.flatMap((d) => event(item, stamp, d, `${item.id}-${icsDate(d)}`, null));
+  return event(item, stamp, actionDate(item, item.schedule.start), item.id, rrule(item.schedule));
+}
+
 const utcStamp = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 // The whole calendar: every item that isn't archived.
-export function buildIcs(state, at = new Date()) {
+export function buildIcs(state, now, at = new Date()) {
   const stamp = utcStamp(at);
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dxjsutils//Due Dates//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Due dates'];
-  state.items.filter((i) => !i.archived).forEach((item) => lines.push(...event(item, stamp)));
+  state.items.filter((i) => !i.archived).forEach((item) => lines.push(...itemEvents(item, stamp, now)));
   lines.push('END:VCALENDAR');
   return `${lines.map(foldLine).join('\r\n')}\r\n`;
 }
 
-// Changes whenever the exported calendar would change, so the app can say "your calendar is out of date".
+// Changes when an item is added, edited, archived or deleted, but not when one is paid, so the app can
+// say "your calendar is out of date" only when it really is.
 export function fingerprint(state) {
-  const text = buildIcs(state, new Date(0));
+  const text = JSON.stringify(state.items.filter((i) => !i.archived).map((i) => [i.id, i.name, i.kind, i.amount, i.currency, i.schedule, i.leadDays, i.notes]));
   let h = 5381;
   for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return h.toString(36);

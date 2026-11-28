@@ -11,7 +11,7 @@ Usefulness and ease are scored 1–5. Score = usefulness × ease. Effort: S ≈ 
 | # | Idea | New or extension | Usefulness | Ease | Score | Effort | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | [Scam Link & Message Checker](01-scam-link-checker.md) | New | 5 | 4 | 20 | S | Idea |
-| 2 | [Due-Date Tracker](02-due-date-tracker.md) | New | 5 | 4 | 20 | M | **Designed** |
+| 2 | [Due-Date Tracker](02-due-date-tracker.md) | New | 5 | 4 | 20 | M | **Built** |
 | 3 | [Unit Price Comparer](03-unit-price-comparer.md) | New | 4 | 5 | 20 | S | Idea |
 | 4 | [Read Aloud](04-read-aloud.md) | New | 4 | 5 | 20 | S | Idea |
 | 5 | [Debt Payoff Planner](05-debt-payoff-planner.md) | Extends Finance Calculator | 4 | 4 | 16 | S–M | Idea |

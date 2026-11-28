@@ -1,7 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { DueDates } from '../utilities/dueDates/DueDates';
-import { alarmTrigger, buildIcs, escapeText, fingerprint, foldLine, rrule } from '../utilities/dueDates/utils/ics';
+import { EXPANDED_COUNT, alarmTrigger, buildIcs, coveredUntil, escapeText, expandedDates, fingerprint, foldLine, rrule } from '../utilities/dueDates/utils/ics';
 import {
   blankForm, changeKind, costSummary, describeWhen, emptyState, formToItem, itemToForm, markDone, parseBackup, resolveTrial, saveItem, upcomingGroups, validateState,
 } from '../utilities/dueDates/utils/items';
@@ -190,11 +190,30 @@ describe('calendar file', () => {
 
   test('repeat rules keep month ends and leap days', () => {
     expect(rrule({ start: '2026-01-15', unit: 'month', every: 1, end: null })).toBe('FREQ=MONTHLY');
-    expect(rrule({ start: '2026-01-31', unit: 'month', every: 1, end: null })).toBe('FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1');
-    expect(rrule({ start: '2026-01-30', unit: 'month', every: 2, end: '2026-12-31' })).toBe('FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=28,29,30;BYSETPOS=-1;UNTIL=20261231');
-    expect(rrule({ start: '2024-02-29', unit: 'year', every: 1, end: null })).toBe('FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=28,29;BYSETPOS=-1');
+    expect(rrule({ start: '2026-01-31', unit: 'month', every: 1, end: null })).toBe('FREQ=MONTHLY;BYMONTHDAY=-1');
+    expect(rrule({ start: '2026-01-31', unit: 'month', every: 2, end: '2026-12-31' })).toBe('FREQ=MONTHLY;INTERVAL=2;BYMONTHDAY=-1;UNTIL=20261231');
+    expect(rrule({ start: '2024-02-29', unit: 'year', every: 1, end: null })).toBe('FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1');
+    expect(rrule({ start: '2026-03-30', unit: 'year', every: 1, end: null })).toBe('FREQ=YEARLY');
+    // No BYSETPOS anywhere: some calendar apps ignore it and show the event on several days a month.
+    expect(rrule({ start: '2026-01-30', unit: 'month', every: 1, end: null })).toBeNull();
     expect(rrule({ start: '2026-01-01', unit: 'week', every: 2, end: null })).toBe('FREQ=WEEKLY;INTERVAL=2');
     expect(rrule({ start: '2026-01-01', unit: 'once', every: 1, end: null })).toBeNull();
+  });
+
+  test('monthly items on the 29th or 30th are written out date by date', () => {
+    const item = make({ name: 'Salary loan', start: '2026-01-30' });
+    const dates = expandedDates(item, '2026-11-28');
+    expect(dates).toHaveLength(EXPANDED_COUNT);
+    expect(dates.slice(0, 4)).toEqual(['2026-11-30', '2026-12-30', '2027-01-30', '2027-02-28']);
+    expect(expandedDates(make({ start: '2026-01-30', end: '2027-01-31' }), '2026-11-28')).toEqual(['2026-11-30', '2026-12-30', '2027-01-30']);
+    expect(expandedDates(make({ start: '2026-01-31' }), '2026-11-28')).toBeNull();
+
+    const state = saveItem(saveItem(emptyState(), item), make({ name: 'Short', start: '2026-01-29', end: '2027-03-01' }));
+    expect(coveredUntil(state, '2026-11-28')).toBe(dates[EXPANDED_COUNT - 1]); // only items that keep going count
+    const ics = buildIcs(state, '2026-11-28');
+    expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(EXPANDED_COUNT + 4);
+    expect(ics).toContain(`UID:${item.id}-20270228@dxjsutils`);
+    expect(ics).not.toContain('RRULE');
   });
 
   test('alarms fire at 9 am', () => {
@@ -208,7 +227,7 @@ describe('calendar file', () => {
     const rent = make({ name: 'Rent, flat 4', amount: '7500', leadDays: '3' });
     const trial = make({ kind: 'trial', name: 'Music', start: '2026-12-10', leadDays: '0' });
     state = saveItem(saveItem(saveItem(state, rent), trial), { ...make({ name: 'Old' }), archived: true });
-    const ics = buildIcs(state, new Date(Date.UTC(2026, 10, 27, 9, 0, 0)));
+    const ics = buildIcs(state, '2026-11-27', new Date(Date.UTC(2026, 10, 27, 9, 0, 0)));
     expect(ics.split('\r\n').every((l) => !l.includes('\n'))).toBe(true);
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(2);

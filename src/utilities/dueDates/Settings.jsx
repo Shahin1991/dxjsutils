@@ -15,13 +15,14 @@ function CalendarPanel({ state, stale, exportCalendar }) {
       <h3 className="em-heading">Reminders in your calendar</h3>
       <p className="tl-muted">
         dxjsutils can't remind you while it is closed. Download a calendar file and open it in your calendar app: each item becomes an all-day event
-        with a 9 am reminder on the day and another one when its warning starts.
+        with a 9 am reminder on the day and another one when its warning starts. Monthly items due on the 29th or 30th get their next 24 dates,
+        and this page tells you when to export again.
       </p>
       <div className="tl-row">
         <button type="button" className="tl-btn" disabled={!active} onClick={exportCalendar}>Download calendar file</button>
         {state.lastExport && (
           <span className={stale ? 'tl-warn' : 'tl-muted'}>
-            Last exported {formatDate(today(new Date(state.lastExport.at)))}. {stale ? 'You have changed items since, so export again.' : 'Up to date.'}
+            Last exported {formatDate(today(new Date(state.lastExport.at)))}. {{ changed: 'You have changed items since, so export again.', runningOut: 'Some reminders end within 30 days, so export again.' }[stale] || 'Up to date.'}
           </span>
         )}
       </div>

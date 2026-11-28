@@ -226,7 +226,8 @@ export function validateState(s) {
     return 'The settings in this backup are damaged.';
   }
   if (!Array.isArray(s.items)) return 'This is not a Due Dates backup.';
-  if (!(s.lastExport === null || (s.lastExport && typeof s.lastExport.at === 'string' && typeof s.lastExport.fingerprint === 'string'))) return 'This is not a Due Dates backup.';
+  const e = s.lastExport;
+  if (!(e === null || (e && typeof e.at === 'string' && typeof e.fingerprint === 'string' && (e.coveredUntil == null || isDate(e.coveredUntil))))) return 'This is not a Due Dates backup.';
   const ids = new Set();
   for (const i of s.items) {
     const problem = itemProblem(i) || (ids.has(i.id) ? 'duplicate id' : null);
