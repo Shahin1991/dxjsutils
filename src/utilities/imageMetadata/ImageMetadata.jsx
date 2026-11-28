@@ -55,14 +55,14 @@ export function ImageMetadata() {
       const name = item.file.name.replace(/(\.[^.]+)?$/, (ext) => `-clean${ext || ''}`);
       const stripped = !item.info.unsupported && stripMetadata(item.bytes);
       if (stripped) {
-        downloadFile(name, new Blob([stripped], { type: item.file.type }));
-        setDone(`Saved ${name} (${formatBytes(stripped.length)}, was ${formatBytes(item.bytes.length)}). Image quality is unchanged.`);
+        const saved = await downloadFile(name, new Blob([stripped], { type: item.file.type }));
+        if (saved.ok) setDone(`Saved ${saved.name} (${formatBytes(stripped.length)}, was ${formatBytes(item.bytes.length)}). Image quality is unchanged.`);
       } else {
         const blob = await reencode(item.file);
         const ext = blob.type === 'image/webp' ? '.webp' : '.png';
         const n = item.file.name.replace(/\.[^.]+$/, '') + `-clean${ext}`;
-        downloadFile(n, blob);
-        setDone(`Saved ${n}. This format was re-drawn, which removes all metadata.`);
+        const saved = await downloadFile(n, blob);
+        if (saved.ok) setDone(`Saved ${saved.name}. This format was re-drawn, which removes all metadata.`);
       }
     } catch (e) {
       setError(e.message);

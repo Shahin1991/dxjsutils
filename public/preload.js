@@ -5,6 +5,8 @@ let mockRequestListener = null;
 contextBridge.exposeInMainWorld('electron', {
   isElectron: true,
   readClipboard: () => ipcRenderer.invoke('clipboard-read'),
+  saveFile: (name, bytes) => ipcRenderer.invoke('file-save', name, bytes),
+  showSavedFile: (filePath) => ipcRenderer.invoke('file-show', filePath),
   dnsLookup: (hostname, types) => ipcRenderer.invoke('dns-lookup', hostname, types),
   certInspect: (host, port) => ipcRenderer.invoke('cert-inspect', host, port),
   httpRequest: (opts) => ipcRenderer.invoke('http-request', opts),

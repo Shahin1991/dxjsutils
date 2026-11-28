@@ -1,3 +1,5 @@
+import { saveFile } from './files';
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -17,12 +19,8 @@ export async function copyText(text) {
   }
 }
 
+// Kept under its old name so every tool's export button uses the shared save layer. Returns the
+// saveFile result: check result.ok before telling the user a file was saved.
 export function downloadFile(filename, content, mime = 'text/plain') {
-  const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return saveFile(filename, content, mime);
 }

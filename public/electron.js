@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, clipboard } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, shell } = require('electron');
 const path = require('path');
 const dns = require('dns').promises;
 const tls = require('tls');
@@ -6,6 +6,7 @@ const http = require('http');
 const https = require('https');
 const isDev = require('electron-is-dev');
 const { appRootFor } = require('./urlPolicy');
+const { registerFileSave } = require('./fileSave');
 const { hardenApp, handleTrusted } = require('./security');
 
 const APP_ROOT = appRootFor({ isDev, buildDir: path.join(__dirname, '../build') });
@@ -55,6 +56,10 @@ app.on('window-all-closed', () => {
 /* ---------------- Clipboard ---------------- */
 
 handle('clipboard-read', () => clipboard.readText());
+
+/* ---------------- Saving files ---------------- */
+
+registerFileSave(handle, { dialog, shell, defaultDir: () => app.getPath('downloads') });
 
 /* ---------------- DNS ---------------- */
 

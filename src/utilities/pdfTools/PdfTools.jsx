@@ -77,8 +77,8 @@ export function PdfTools() {
           name = `${baseName(file.name)}-rotated.pdf`;
         }
       }
-      downloadFile(name, new Blob([out], { type: 'application/pdf' }));
-      setMsg({ ok: `Saved ${name} (${formatBytes(out.length)})` });
+      const saved = await downloadFile(name, new Blob([out], { type: 'application/pdf' }));
+      if (saved.ok) setMsg({ ok: `Saved ${saved.name} (${formatBytes(out.length)})` });
     } catch (e) {
       setMsg({ error: e.message });
     } finally {

@@ -76,6 +76,8 @@
       "public/preload.js",
       "public/security.js",
       "public/urlPolicy.js",
+      "public/fileNames.js",
+      "public/fileSave.js",
       "public/Ek_logo.png",
       "node_modules/**/*"
     ],

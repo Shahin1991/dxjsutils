@@ -274,8 +274,8 @@ export function PdfSign() {
       const changed = fields.filter((f) => f.dirty);
       const out = await applyToPdf(file.bytes, { items: prepared, fields: changed, flatten });
       const name = `${file.name.replace(/\.pdf$/i, '')}-signed.pdf`;
-      downloadFile(name, new Blob([out], { type: 'application/pdf' }));
-      setMsg({ ok: `Saved ${name}` });
+      const saved = await downloadFile(name, new Blob([out], { type: 'application/pdf' }));
+      if (saved.ok) setMsg({ ok: `Saved ${saved.name}` });
     } catch (e) {
       setMsg({ error: e.message });
     } finally {

@@ -6,6 +6,7 @@ import { AVAILABLE_UTILITIES } from './config/utilities';
 import { HelpCenter, HelpDrawer } from './components/HelpPanel';
 import { InstructionBanner } from './components/InstructionBanner';
 import { CommandPalette } from './components/CommandPalette';
+import { SaveNotice } from './components/SaveNotice';
 import { readJSON, writeJSON } from './utils/storage';
 import { ToolIdContext, clearToolState } from './utils/toolState';
 
@@ -326,6 +327,7 @@ function App() {
         <HelpDrawer utility={current} onClose={() => setHelpOpen(false)} onOpenCenter={goHelp} />
       ) : null)}
       {paletteOpen && <CommandPalette onSelect={selectUtility} onClose={() => setPaletteOpen(false)} favorites={favorites} recents={recents} />}
+      <SaveNotice />
     </div>
   );
 }
