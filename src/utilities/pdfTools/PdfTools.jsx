@@ -4,15 +4,27 @@ import { downloadFile } from '../../utils/clipboard';
 import { useToolState } from '../../utils/toolState';
 import { extractPages, mergePdfs, pdfInfo, removePages, rotatePages } from './utils/pdf';
 import { formatBytes, parsePageRanges } from './utils/pages';
+import { ImagesMode, MetadataMode, NumbersMode, SplitMode, TextMode, WatermarkMode, baseName } from './Modes';
 
-const MODES = [
-  ['merge', 'Merge PDFs'],
-  ['extract', 'Extract / reorder pages'],
-  ['remove', 'Remove pages'],
-  ['rotate', 'Rotate pages'],
+const MODE_GROUPS = [
+  ['Pages', [
+    ['merge', 'Merge PDFs'],
+    ['split', 'Split'],
+    ['extract', 'Extract / reorder pages'],
+    ['remove', 'Remove pages'],
+    ['rotate', 'Rotate pages'],
+  ]],
+  ['Add & export', [
+    ['numbers', 'Page numbers'],
+    ['watermark', 'Watermark'],
+    ['metadata', 'Properties'],
+    ['images', 'To images'],
+    ['text', 'Extract text'],
+  ]],
 ];
 
-const baseName = (name) => name.replace(/\.pdf$/i, '');
+// Modes with their own options screen (Modes.jsx).
+const PANELS = { split: SplitMode, numbers: NumbersMode, watermark: WatermarkMode, metadata: MetadataMode, images: ImagesMode, text: TextMode };
 
 export function PdfTools() {
   const [mode, setMode] = useToolState('mode', 'merge');
@@ -87,17 +99,35 @@ export function PdfTools() {
   };
 
   const ready = mode === 'merge' ? files.length >= 2 : Boolean(file);
+  const Panel = PANELS[mode];
+
+  // For the Modes.jsx panels: busy state, errors, and the success message work() resolves to.
+  const runPanel = async (work) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const ok = await work();
+      if (ok) setMsg({ ok });
+    } catch (e) {
+      setMsg({ error: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="tl-container">
       <h2 className="tl-title">📄 PDF Tools</h2>
-      <p className="tl-desc">Merge PDFs, pull out or reorder pages, remove pages and rotate them. Files never leave your device.</p>
+      <p className="tl-desc">Merge, split, reorder, remove and rotate pages; add page numbers or a watermark; edit or remove document properties; turn pages into images; and copy out the text. Files never leave your device.</p>
       <div className="tl-panel">
-        <div className="tl-row">
-          {MODES.map(([id, label]) => (
-            <button key={id} type="button" className={`tl-btn ${mode === id ? '' : 'secondary'}`} onClick={() => changeMode(id)}>{label}</button>
-          ))}
-        </div>
+        {MODE_GROUPS.map(([group, modes]) => (
+          <div key={group} className="tl-row pdf-modes" role="group" aria-label={group}>
+            <span className="pdf-mode-group">{group}</span>
+            {modes.map(([id, label]) => (
+              <button key={id} type="button" className={`tl-btn ${mode === id ? '' : 'secondary'}`} aria-pressed={mode === id} onClick={() => changeMode(id)}>{label}</button>
+            ))}
+          </div>
+        ))}
         <FileDrop key={mode} accept=".pdf,application/pdf" multiple={!single} onFiles={add} hint={single ? 'Drop a PDF here or' : 'Drop PDFs here (in any order) or'} />
         {files.length > 0 && (
           <table className="tl-table">
@@ -119,7 +149,8 @@ export function PdfTools() {
             </tbody>
           </table>
         )}
-        {single && file && (
+        {Panel && file && <Panel key={file.id} file={file} run={runPanel} busy={busy} />}
+        {single && !Panel && file && (
           <div className="tl-row tl-gap">
             <label className="tl-check">
               {mode === 'extract' ? 'Pages to keep, in order' : mode === 'remove' ? 'Pages to remove' : 'Pages to rotate'}
@@ -135,12 +166,14 @@ export function PdfTools() {
             <span className="tl-muted">of {file.pages}</span>
           </div>
         )}
-        <div className="tl-row tl-gap">
-          <button type="button" className="tl-btn" disabled={!ready || busy} onClick={run}>
-            {busy ? 'Working…' : mode === 'merge' ? `Merge ${files.length || ''} PDFs & download` : 'Apply & download'}
-          </button>
-          {mode === 'merge' && files.length < 2 && <span className="tl-muted">Add at least two PDFs.</span>}
-        </div>
+        {!Panel && (
+          <div className="tl-row tl-gap">
+            <button type="button" className="tl-btn" disabled={!ready || busy} onClick={run}>
+              {busy ? 'Working…' : mode === 'merge' ? `Merge ${files.length || ''} PDFs & save` : 'Apply & save'}
+            </button>
+            {mode === 'merge' && files.length < 2 && <span className="tl-muted">Add at least two PDFs.</span>}
+          </div>
+        )}
         {msg?.error && <div className="tl-err">⚠ {msg.error}</div>}
         {msg?.ok && <div className="tl-ok">✓ {msg.ok}</div>}
       </div>

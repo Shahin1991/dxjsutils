@@ -28,4 +28,15 @@ function filtersFor(name) {
   return [{ name: `${ext.toUpperCase()} file`, extensions: [ext] }, all];
 }
 
-module.exports = { safeFileName, filtersFor };
+// "report.pdf" → "report (2).pdf" until `taken` says the name is free.
+function uniqueName(name, taken) {
+  if (!taken(name)) return name;
+  const ext = path.extname(name);
+  const stem = ext ? name.slice(0, -ext.length) : name;
+  for (let n = 2; ; n += 1) {
+    const candidate = `${stem} (${n})${ext}`;
+    if (!taken(candidate)) return candidate;
+  }
+}
+
+module.exports = { safeFileName, filtersFor, uniqueName };

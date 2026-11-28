@@ -56,7 +56,7 @@ export const UTILITIES = [
   { id: "hmac-generator", name: "HMAC Generator", icon: "🔏", category: "Encoding & Security", description: "Sign messages with HMAC-SHA256/512/1/MD5 and verify signatures.", version: '1.0.0' },
   { id: "text-encryption", name: "Text Encryption", icon: "🛡️", category: "Encoding & Security", description: "Encrypt and decrypt text with a passphrase (AES-256-GCM).", version: '1.0.0' },
   { id: "http-status-codes", name: "HTTP Status Codes & MIME Types", icon: "🚦", category: "Reference", description: "Searchable reference of HTTP status codes and common MIME types.", version: '1.0.0' },
-  { id: "pdf-tools", name: "PDF Tools", icon: "📄", category: "Media", description: "Merge PDFs, extract, reorder, remove and rotate pages.", version: '1.0.0' },
+  { id: "pdf-tools", name: "PDF Tools", icon: "📄", category: "Media", description: "Merge, split, reorder and rotate pages, add page numbers or a watermark, edit properties, export images or text.", version: '1.0.0' },
   { id: "spreadsheet-viewer", name: "Spreadsheet Viewer", icon: "📗", category: "Productivity", description: "Open Excel, ODS and CSV files; convert sheets to CSV, JSON or XLSX.", version: '1.0.0' },
   { id: "meeting-planner", name: "Meeting Planner", icon: "🤝", category: "Productivity", description: "Find meeting times that suit everyone across time zones.", version: '1.0.0' },
   { id: "mind-map", name: "Mind Map", icon: "🧠", category: "Productivity", description: "Brainstorm visually with a keyboard-friendly mind map; export PNG, SVG or Markdown.", version: '1.0.0' },

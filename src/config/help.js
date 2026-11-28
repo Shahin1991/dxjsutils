@@ -388,12 +388,12 @@ export const HELP = {
     example: '429 → Too Many Requests: rate limit exceeded, check Retry-After',
   },
   'pdf-tools': {
-    summary: 'Merge PDFs, extract or reorder pages, remove pages and rotate pages, all on your device.',
-    howTo: ['Pick a task: Merge, Extract / reorder, Remove or Rotate.', 'Drop your PDF (or several to merge). Use ↑ ↓ to set the merge order.', 'For page tasks, type pages like 1-3, 5, 8- and press Apply & download.'],
-    inputs: 'One or more PDF files and a page list.',
-    outputs: 'A new PDF file that downloads.',
-    example: 'Extract "3, 1, 2" → a PDF with pages 3, 1 and 2 in that order',
-    tips: ['"8-" means page 8 to the end. "5-1" gives pages 5 to 1 in reverse.', 'Password-protected PDFs must be unlocked first.', 'Your files are never uploaded.'],
+    summary: 'Merge, split, reorder, remove and rotate PDF pages; add page numbers or a watermark; edit or remove document properties; turn pages into images; and copy out the text. All on your device.',
+    howTo: ['Pick a task. Merge takes several PDFs; every other task takes one.', 'Drop your PDF (or several to merge). Use ↑ ↓ to set the merge order.', 'For page tasks, type pages like 1-3, 5, 8-. "1-" means every page.', 'Split saves several files: in the desktop app you choose a folder once.', 'Properties shows the title, author and other details stored in the file; edit them, or remove them all before sharing.'],
+    inputs: 'One or more PDF files, a page list, and the options for the task.',
+    outputs: 'A new PDF, several PDFs (split), PNG or JPEG images, or plain text.',
+    example: 'Split "1-3, 4-10, 11-" → three PDFs: pages 1–3, 4–10 and 11 to the end',
+    tips: ['"8-" means page 8 to the end. "5-1" gives pages 5 to 1 in reverse.', 'Page numbers and watermarks use a built-in font that covers Western European letters only.', 'Extract text finds nothing in scanned PDFs, because their pages are pictures.', 'Files saved into a folder never overwrite files already there; a number is added instead.', 'Password-protected PDFs must be unlocked first.', 'Your files are never uploaded.'],
   },
   'spreadsheet-viewer': {
     summary: 'Open Excel (.xlsx, .xls), OpenDocument (.ods) and CSV files in a table, and convert sheets between formats.',

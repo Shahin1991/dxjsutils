@@ -3,6 +3,12 @@ import { FILE_SAVED_EVENT, showSavedFile } from '../utils/files';
 
 const HIDE_AFTER_MS = 8000;
 
+// A multi-file save names its folder; a single save names its file path.
+function folderOf(notice) {
+  if (notice.dir) return notice.dir;
+  return notice.path ? notice.path.slice(0, -notice.name.length - 1) || '/' : null;
+}
+
 // Says where a file went after any tool saves one, with "Show in folder" in the desktop app.
 // Errors stay until dismissed; other notices hide after a few seconds.
 export function SaveNotice() {
@@ -27,7 +33,7 @@ export function SaveNotice() {
           <span className="save-notice-text">
             {notice.status === 'error'
               ? <>Couldn't save <strong>{notice.name}</strong>: {notice.message}</>
-              : <>Saved <strong>{notice.name}</strong>{notice.path ? <span className="save-notice-path"> in {notice.path.slice(0, -notice.name.length - 1) || '/'}</span> : null}</>}
+              : <>Saved <strong>{notice.name}</strong>{folderOf(notice) ? <span className="save-notice-path"> in {folderOf(notice)}</span> : null}</>}
           </span>
           {notice.path && <button type="button" className="save-notice-btn" onClick={() => showSavedFile(notice.path)}>Show in folder</button>}
           <button type="button" className="save-notice-close" onClick={() => setNotice(null)} aria-label="Dismiss">×</button>

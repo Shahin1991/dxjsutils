@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('electron', {
   isElectron: true,
   readClipboard: () => ipcRenderer.invoke('clipboard-read'),
   saveFile: (name, bytes) => ipcRenderer.invoke('file-save', name, bytes),
+  saveFilesToFolder: (files) => ipcRenderer.invoke('files-save-folder', files),
   showSavedFile: (filePath) => ipcRenderer.invoke('file-show', filePath),
   dnsLookup: (hostname, types) => ipcRenderer.invoke('dns-lookup', hostname, types),
   certInspect: (host, port) => ipcRenderer.invoke('cert-inspect', host, port),

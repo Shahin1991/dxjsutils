@@ -21,14 +21,17 @@ hardenApp({ appRoot: APP_ROOT, openExternal: async (url) => { opened.push(url); 
 const SAVE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'dxjsutils-smoke-'));
 const shown = [];
 registerFileSave((channel, fn) => handleTrusted(APP_ROOT, channel, fn), {
-  dialog: { showSaveDialog: async (_win, opts) => ({ canceled: false, filePath: path.join(SAVE_DIR, path.basename(opts.defaultPath)) }) },
+  dialog: {
+    showSaveDialog: async (_win, opts) => ({ canceled: false, filePath: path.join(SAVE_DIR, path.basename(opts.defaultPath)) }),
+    showOpenDialog: async () => ({ canceled: false, filePaths: [SAVE_DIR] }),
+  },
   shell: { showItemInFolder: (p) => shown.push(p) },
   defaultDir: () => SAVE_DIR,
 });
 
 // Stand-ins for every other IPC channel the preload uses, behind the same sender check as electron.js.
 const channels = [...fs.readFileSync(path.join(__dirname, '../public/preload.js'), 'utf8').matchAll(/invoke\('([^']+)'/g)].map((m) => m[1]);
-new Set(channels.filter((c) => !c.startsWith('file-'))).forEach((channel) => handleTrusted(APP_ROOT, channel, () => (channel === 'clipboard-read' ? '' : { error: 'Not available in the smoke check' })));
+new Set(channels.filter((c) => !/^files?-/.test(c))).forEach((channel) => handleTrusted(APP_ROOT, channel, () => (channel === 'clipboard-read' ? '' : { error: 'Not available in the smoke check' })));
 
 const ids = [...fs.readFileSync(path.join(ROOT_DIR, 'src/config/utilities.js'), 'utf8').matchAll(/\{ id: "([^"]+)"/g)].map((m) => m[1]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -133,6 +136,9 @@ async function main() {
   const other = await win.webContents.executeJavaScript(`window.electron.showSavedFile('/etc/hosts')`);
   if (shown.includes(savedPath) && other === false) pass('Show in folder reveals saved files only');
   else fail(`Show in folder: revealed ${JSON.stringify(shown)}, other path answer ${other}`);
+
+  // PDF Tools: pdf.js text extraction and page images, and a split saved into one folder.
+  await checkPdfTools(win);
   fs.rmSync(SAVE_DIR, { recursive: true, force: true });
 
   // A page that is not the app gets nothing from IPC, even with the preload.
@@ -158,9 +164,86 @@ async function main() {
   app.exit(failures.length ? 1 : 0);
 }
 
+async function samplePdfBase64() {
+  const { PDFDocument, StandardFonts } = require('pdf-lib');
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (let i = 1; i <= 3; i += 1) {
+    const page = doc.addPage([400, 300]);
+    page.drawText(`Smoke page ${i}`, { x: 40, y: 240, size: 18, font });
+    page.drawText('second line', { x: 40, y: 210, size: 18, font });
+  }
+  return Buffer.from(await doc.save()).toString('base64');
+}
+
+async function checkPdfTools(win) {
+  const js = (code) => win.webContents.executeJavaScript(code);
+  // The first matching button, or with last: true the last one (an action button can share its
+  // mode button's label, e.g. "Extract text").
+  const clickButton = (re, { last = false } = {}) => js(`(() => { const all = [...document.querySelectorAll('button')].filter((x) => ${re}.test(x.textContent)); const b = ${last} ? all.pop() : all[0]; if (b) b.click(); return !!b; })()`);
+  const waitFor = async (code, ms = 8000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      // eslint-disable-next-line no-await-in-loop
+      if (await js(code)) return true;
+      // eslint-disable-next-line no-await-in-loop
+      await sleep(100);
+    }
+    return false;
+  };
+  const b64 = await samplePdfBase64();
+  const drop = () => js(`(() => {
+    const bytes = Uint8Array.from(atob('${b64}'), (c) => c.charCodeAt(0));
+    const dt = new DataTransfer();
+    dt.items.add(new File([bytes], 'smoke.pdf', { type: 'application/pdf' }));
+    const input = document.querySelector('input[type=file]');
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+
+  await js(`location.hash = '#/pdf-tools'; true`);
+  await sleep(800);
+  await clickButton('/^Extract text$/');
+  await drop();
+  await waitFor(`!!document.querySelector('table.tl-table')`);
+  await clickButton('/^Extract text$/', { last: true }); // the action button, now that a file is loaded
+  const textOk = await waitFor(`(document.querySelector('textarea[aria-label="Extracted text"]')?.value || '').includes('Smoke page 3')`);
+  const text = await js(`document.querySelector('textarea[aria-label="Extracted text"]')?.value || ''`);
+  if (textOk && /Smoke page 1\nsecond line/.test(text)) pass('PDF Tools extracts text with pdf.js');
+  else fail(`PDF text extraction gave ${JSON.stringify(text.slice(0, 120))}`);
+
+  await clickButton('/^To images$/');
+  await drop();
+  await waitFor(`!!document.querySelector('table.tl-table')`);
+  await clickButton('/Make images & save/');
+  const pngs = () => fs.readdirSync(SAVE_DIR).filter((f) => /^smoke-page-\d\.png$/.test(f));
+  const end = Date.now() + 10000;
+  while (pngs().length < 3 && Date.now() < end) await sleep(100); // eslint-disable-line no-await-in-loop
+  const png = pngs()[0] && fs.readFileSync(path.join(SAVE_DIR, pngs()[0]));
+  if (pngs().length === 3 && png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === Math.floor(400 * 150 / 72)) pass('PDF Tools renders pages to images and saves them into one folder');
+  else fail(`PDF to images saved ${JSON.stringify(pngs())}`);
+
+  await clickButton('/^Split$/');
+  await drop();
+  await waitFor(`!!document.querySelector('table.tl-table')`);
+  await clickButton('/Split into 3 files/');
+  const parts = () => fs.readdirSync(SAVE_DIR).filter((f) => /^smoke-part-0\d\.pdf$/.test(f));
+  const end2 = Date.now() + 8000;
+  while (parts().length < 3 && Date.now() < end2) await sleep(100); // eslint-disable-line no-await-in-loop
+  if (parts().length === 3) pass('PDF Tools splits a PDF into a folder');
+  else fail(`PDF split saved ${JSON.stringify(parts())}`);
+}
+
 function isAppPage(url) {
   return url.startsWith(APP_ROOT);
 }
+
+// Never hang: a stuck check fails the run instead.
+setTimeout(() => {
+  console.log('  ✕ smoke check timed out after 4 minutes');
+  app.exit(1);
+}, 4 * 60 * 1000).unref();
 
 main().catch((err) => {
   console.error(err);

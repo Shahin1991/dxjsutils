@@ -1,5 +1,5 @@
-const { safeFileName, filtersFor } = require('../../public/fileNames');
-const { saveFile, FILE_SAVED_EVENT } = require('../utils/files');
+const { safeFileName, filtersFor, uniqueName } = require('../../public/fileNames');
+const { saveFile, saveFiles, FILE_SAVED_EVENT } = require('../utils/files');
 const { downloadFile } = require('../utils/clipboard');
 
 // jsdom's Blob has no arrayBuffer(); Electron and browsers do.
@@ -20,6 +20,7 @@ beforeEach(() => {
   window.addEventListener(FILE_SAVED_EVENT, onSaved);
   delete window.electron;
   delete window.showSaveFilePicker;
+  delete window.showDirectoryPicker;
   URL.createObjectURL = jest.fn(() => 'blob:x');
   URL.revokeObjectURL = jest.fn();
 });
@@ -125,4 +126,42 @@ test('SaveNotice shows where a file went, with Show in folder on the desktop', (
   expect(el.querySelector('.save-notice-btn')).toBeNull();
   act(() => el.querySelector('.save-notice-close').click());
   expect(el.textContent).toBe('');
+});
+
+test('uniqueName adds a number until the name is free', () => {
+  const taken = new Set(['a.pdf', 'a (2).pdf', 'notes']);
+  expect(uniqueName('b.pdf', (n) => taken.has(n))).toBe('b.pdf');
+  expect(uniqueName('a.pdf', (n) => taken.has(n))).toBe('a (3).pdf');
+  expect(uniqueName('notes', (n) => taken.has(n))).toBe('notes (2)');
+});
+
+test('saveFiles: desktop sends every file in one call and announces the folder', async () => {
+  const ipc = jest.fn(async (files) => ({ dir: '/Users/me/Out', paths: files.map((f) => `/Users/me/Out/${f.name}`) }));
+  window.electron = { saveFilesToFolder: ipc };
+  const res = await saveFiles([{ name: 'a-part-01.pdf', content: 'one' }, { name: 'a-part-02.pdf', content: new Blob(['two']) }]);
+  expect(res).toEqual({ ok: true, status: 'saved', name: '2 files', count: 2, dir: '/Users/me/Out', path: '/Users/me/Out/a-part-01.pdf' });
+  expect(ipc.mock.calls[0][0].map((f) => [f.name, Buffer.from(f.bytes).toString()])).toEqual([['a-part-01.pdf', 'one'], ['a-part-02.pdf', 'two']]);
+  expect(events).toEqual([res]);
+
+  window.electron = { saveFilesToFolder: async () => ({ canceled: true }) };
+  expect(await saveFiles([{ name: 'x', content: 'x' }])).toMatchObject({ ok: false, status: 'canceled', name: '1 file' });
+});
+
+test('saveFiles: browser folder picker never overwrites, and falls back to downloads', async () => {
+  const written = {};
+  const existing = ['a.png'];
+  window.showDirectoryPicker = jest.fn(async () => ({
+    name: 'Pictures',
+    async *keys() { yield* existing; },
+    getFileHandle: async (name) => ({ createWritable: async () => ({ write: async (b) => { written[name] = b; }, close: async () => {} }) }),
+  }));
+  const res = await saveFiles([{ name: 'a.png', content: '1' }, { name: 'A.png', content: '2' }, { name: 'b.png', content: '3' }]);
+  expect(Object.keys(written)).toEqual(['a (2).png', 'A (3).png', 'b.png']);
+  expect(res).toMatchObject({ ok: true, status: 'saved', dir: 'Pictures', count: 3 });
+
+  delete window.showDirectoryPicker;
+  const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  expect(await saveFiles([{ name: 'a', content: '1' }, { name: 'b', content: '2' }])).toMatchObject({ status: 'downloaded', count: 2 });
+  expect(click).toHaveBeenCalledTimes(2);
+  click.mockRestore();
 });
