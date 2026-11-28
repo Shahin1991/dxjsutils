@@ -15,6 +15,7 @@
   --bg-tertiary: #2b2f33;
   --bg-card: #25292c;
   --bg-input: #17191b;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23eeefe9' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
   --bg-input-focus: #1b1e20;
   --bg-stat: #2b2f33;
   --bg-stat-hover: #33383c;
@@ -46,6 +47,7 @@
   --bg-tertiary: #ced2d1;
   --bg-card: #f7f8f7;
   --bg-input: #ffffff;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2316191a' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
   --bg-input-focus: #ffffff;
   --bg-stat: #eceeed;
   --bg-stat-hover: #e2e4e3;
@@ -133,8 +135,18 @@ input:focus,
 select:focus,
 textarea:focus {
   outline: none;
-  background: var(--bg-input-focus);
+  background-color: var(--bg-input-focus);
   border-color: var(--color-primary);
+}
+
+/* Drop-downs draw their own chevron so it keeps the same inset as the text.
+   The :not()s skip list boxes and outrank per-tool padding/background rules. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 32px;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
 }
 
 .loading {
