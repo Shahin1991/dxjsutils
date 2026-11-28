@@ -83,6 +83,7 @@ const UTILITY_COMPONENTS = {
   "totp-generator": lazy(() => import('./utilities/totpGenerator/TotpGenerator').then((m) => ({ default: m.TotpGenerator }))),
   "bcrypt-tool": lazy(() => import('./utilities/bcryptTool/BcryptTool').then((m) => ({ default: m.BcryptTool }))),
   "metar-decoder": lazy(() => import('./utilities/metarDecoder/MetarDecoder').then((m) => ({ default: m.MetarDecoder }))),
+  "barcode-reader": lazy(() => import('./utilities/barcodeReader/BarcodeReader').then((m) => ({ default: m.BarcodeReader }))),
   "boarding-pass": lazy(() => import('./utilities/boardingPass/BoardingPass').then((m) => ({ default: m.BoardingPass }))),
   "pdf-sign": lazy(() => import('./utilities/pdfSign/PdfSign').then((m) => ({ default: m.PdfSign }))),
   "image-metadata": lazy(() => import('./utilities/imageMetadata/ImageMetadata').then((m) => ({ default: m.ImageMetadata }))),

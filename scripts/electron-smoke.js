@@ -140,6 +140,7 @@ async function main() {
   // PDF Tools: pdf.js text extraction and page images, and a split saved into one folder.
   await checkPdfTools(win);
   await checkImageTools(win);
+  await checkBarcodeReader(win);
   fs.rmSync(SAVE_DIR, { recursive: true, force: true });
 
   // A page that is not the app gets nothing from IPC, even with the preload.
@@ -286,6 +287,58 @@ async function checkImageTools(win) {
   const expected = { topLeft: '100', topRight: '001', bottomLeft: '010', bottomRight: '111' };
   if (width === 20 && height === 40 && JSON.stringify(corners) === JSON.stringify(expected)) pass('Image Tools turns right and mirrors the picture correctly');
   else fail(`Image Tools gave ${width}×${height} with corners ${JSON.stringify(corners)}, expected 20×40 ${JSON.stringify(expected)}`);
+}
+
+// Barcode & QR Reader: the zxing WebAssembly loads from the build under the policy, reads a QR code
+// from a PNG and from a PDF page, and hands a boarding pass to the decoder.
+async function checkBarcodeReader(win) {
+  const js = (code) => win.webContents.executeJavaScript(code);
+  const sample = fs.readFileSync(path.join(ROOT_DIR, 'src/utilities/boardingPass/BoardingPass.jsx'), 'utf8').match(/export const SAMPLE = '([^']+)'/)[1]
+    .replace('SMITH/JOHN MR       ', 'DOE/JANE MS         '); // differs from the decoder's own sample, so the handoff shows
+  const png = await require('qrcode').toBuffer(sample, { type: 'png', margin: 4, scale: 6 });
+  const { PDFDocument } = require('pdf-lib');
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 842]);
+  const image = await doc.embedPng(png);
+  page.drawImage(image, { x: 150, y: 400, width: 300, height: 300 });
+  const pdf = Buffer.from(await doc.save());
+
+  const read = async (bytes, name, type) => {
+    await js(`location.hash = '#/barcode-reader'; true`);
+    await sleep(800);
+    await js(`(() => {
+      const bytes = Uint8Array.from(atob('${bytes.toString('base64')}'), (c) => c.charCodeAt(0));
+      const dt = new DataTransfer();
+      dt.items.add(new File([bytes], '${name}', { type: '${type}' }));
+      const input = document.querySelector('input[type=file]');
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    const end = Date.now() + 15000;
+    let text = '';
+    while (Date.now() < end) {
+      // eslint-disable-next-line no-await-in-loop
+      text = await js(`document.body.innerText`);
+      if (/Found \d+ code|No codes found|⚠/.test(text)) break;
+      await sleep(100); // eslint-disable-line no-await-in-loop
+    }
+    return { found: /Found 1 code\./.test(text), decoded: await js(`[...document.querySelectorAll('.br-code pre')].map((p) => p.textContent)`), text };
+  };
+
+  const fromPng = await read(png, 'pass.png', 'image/png');
+  if (fromPng.found && fromPng.decoded[0] === sample && /QR code/.test(fromPng.text)) pass('Barcode Reader reads a QR code from a picture with zxing WebAssembly');
+  else fail(`Barcode Reader (PNG) gave ${JSON.stringify(fromPng.decoded)}: ${fromPng.text.slice(-200)}`);
+
+  const fromPdf = await read(pdf, 'pass.pdf', 'application/pdf');
+  if (fromPdf.found && fromPdf.decoded[0] === sample && /pass\.pdf, page 1/.test(fromPdf.text)) pass('Barcode Reader reads a QR code from a PDF page');
+  else fail(`Barcode Reader (PDF) gave ${JSON.stringify(fromPdf.decoded)}: ${fromPdf.text.slice(-200)}`);
+
+  await js(`[...document.querySelectorAll('button')].find((b) => /Open in Boarding Pass Decoder/.test(b.textContent))?.click(); true`);
+  await sleep(1000);
+  const handed = await js(`({ hash: location.hash, value: document.querySelector('#bp-in')?.value || '' })`);
+  if (handed.hash === '#/boarding-pass' && handed.value === sample) pass('Barcode Reader hands a boarding pass to the decoder');
+  else fail(`Handoff to the decoder: ${JSON.stringify(handed).slice(0, 200)}`);
 }
 
 function isAppPage(url) {

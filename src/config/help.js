@@ -501,9 +501,16 @@ export const HELP = {
     example: 'METAR OMDB 170600Z 32012KT 6000 HZ FEW035 33/18 Q1008 NOSIG',
     tips: ['Handles ICAO and US formats (statute miles, inHg).', 'Groups it does not recognise are listed under "Not decoded".', 'For information and training only; use official briefing sources for flight planning.'],
   },
+  'barcode-reader': {
+    summary: 'Read QR codes, boarding-pass barcodes (PDF417, Aztec), Data Matrix and ordinary product barcodes from screenshots, photos and PDFs.',
+    howTo: ['Drop images or PDFs, or paste a screenshot with Ctrl+V (⌘V on a Mac).', 'Each code found is listed with its type and text; copy the text with one click.', 'Links, Wi-Fi details and boarding passes are explained, and a boarding pass can be opened straight in the Boarding Pass Decoder.'],
+    inputs: 'PNG, JPEG, WebP, GIF or BMP images, or PDFs (the first 20 pages).',
+    outputs: 'The text inside each code, with its format.',
+    tips: ['Everything is read on your device; nothing is uploaded.', 'Several codes in one picture are all found.', 'If nothing is found, crop closer to the code or use a sharper picture. Photos of screens taken at an angle are hard to read.', 'Check where a link goes before opening it: anyone can print a QR code.'],
+  },
   'boarding-pass': {
     summary: 'Decode the data inside a boarding pass barcode (IATA BCBP): passenger, PNR, flights, seats and frequent-flyer details.',
-    howTo: ['Scan the barcode on a boarding pass with any barcode-scanner app.', 'Paste the text exactly as scanned, spaces included.', 'Read the decoded passenger and flight-leg details.'],
+    howTo: ['Open a screenshot or PDF of the boarding pass in the Barcode & QR Reader and choose Open in Boarding Pass Decoder, or scan the barcode with any barcode-scanner app.', 'If you scanned it elsewhere, paste the text exactly as scanned, spaces included.', 'Read the decoded passenger and flight-leg details.'],
     inputs: 'BCBP barcode text.',
     outputs: 'Each field with its meaning and raw value.',
     tips: ['Boarding passes contain personal data: this tool does not keep it after you leave.', 'Dates in the barcode are day-of-year, so the year is estimated.', 'The digital signature (security data) is shown but cannot be verified here.'],

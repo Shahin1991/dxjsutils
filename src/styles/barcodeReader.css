@@ -1,0 +1,3 @@
+/* Barcode & QR Reader: one block per code found, separated by a rule. */
+.br-code { padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border-color); }
+.br-code .tl-out { max-height: 240px; overflow: auto; }

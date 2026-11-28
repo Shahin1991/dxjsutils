@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
 import { decodeBcbp } from './utils/bcbp';
+import { peekHandoff, useClearHandoff } from '../../utils/handoff';
 
 export const SAMPLE = 'M1SMITH/JOHN MR       EABC123 DXBLHRXX 0001 290Y034A0047 13B>60B0WW6289BXX 2A176212345678900XX XX XX123456789      30KN';
 
@@ -17,8 +18,10 @@ function Fields({ rows }) {
 }
 
 export function BoardingPass() {
-  // Boarding pass data is personal, so it is not kept between tool switches.
-  const [input, setInput] = useState(SAMPLE);
+  // Boarding pass data is personal, so it is not kept between tool switches. Text sent from the
+  // Barcode & QR Reader arrives once, through the handoff.
+  const [input, setInput] = useState(() => peekHandoff('boarding-pass')?.text ?? SAMPLE);
+  useClearHandoff('boarding-pass');
 
   const result = useMemo(() => {
     if (!input.trim()) return null;
@@ -38,7 +41,7 @@ export function BoardingPass() {
         <label className="tl-label" htmlFor="bp-in">Barcode text</label>
         <ClearableTextarea id="bp-in" className="tl-textarea bp-input" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
         <p className="tl-muted tl-gap">
-          Scan the PDF417, Aztec or QR code on a boarding pass with any barcode-scanner app and paste the text here. Spaces matter: paste it exactly.
+          Open a screenshot or PDF of the boarding pass in the Barcode &amp; QR Reader and choose Open in Boarding Pass Decoder, or scan the code with any barcode-scanner app and paste the text here. Spaces matter: paste it exactly.
           The sample is made up.
         </p>
       </div>

@@ -60,7 +60,9 @@ test('index.html declares a Content Security Policy without inline or eval scrip
   const html = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8');
   const csp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
   const scriptSrc = csp.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src'));
-  expect(scriptSrc).toBe("script-src 'self'");
+  // 'wasm-unsafe-eval' lets the app compile its own WebAssembly (the barcode reader); it does not
+  // allow eval() or inline scripts.
+  expect(scriptSrc).toBe("script-src 'self' 'wasm-unsafe-eval'");
   expect(csp).toMatch(/object-src 'none'/);
   expect(fs.readFileSync(path.join(__dirname, '../../.env'), 'utf8')).toMatch(/^INLINE_RUNTIME_CHUNK=false$/m);
 });
