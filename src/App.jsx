@@ -7,6 +7,7 @@ import { HelpCenter, HelpDrawer } from './components/HelpPanel';
 import { InstructionBanner } from './components/InstructionBanner';
 import { CommandPalette } from './components/CommandPalette';
 import { SaveNotice } from './components/SaveNotice';
+import { BackupReminder } from './components/BackupReminder';
 import { readJSON, writeJSON } from './utils/storage';
 import { ToolIdContext, clearToolState } from './utils/toolState';
 
@@ -76,6 +77,7 @@ const UTILITY_COMPONENTS = {
   "jsonpath-tester": lazy(() => import('./utilities/jsonPathTester/JsonPathTester').then((m) => ({ default: m.JsonPathTester }))),
   "code-playground": lazy(() => import('./utilities/codePlayground/CodePlayground').then((m) => ({ default: m.CodePlayground }))),
   "jwt-encoder": lazy(() => import('./utilities/jwtEncoder/JwtEncoder').then((m) => ({ default: m.JwtEncoder }))),
+  "backup-restore": lazy(() => import('./utilities/backupRestore/BackupRestore').then((m) => ({ default: m.BackupRestore }))),
   "file-encryption": lazy(() => import('./utilities/fileEncryption/FileEncryption').then((m) => ({ default: m.FileEncryption }))),
   "file-checksum": lazy(() => import('./utilities/fileChecksum/FileChecksum').then((m) => ({ default: m.FileChecksum }))),
   "totp-generator": lazy(() => import('./utilities/totpGenerator/TotpGenerator').then((m) => ({ default: m.TotpGenerator }))),
@@ -268,7 +270,12 @@ function App() {
       </div>
     );
   } else {
-    content = <Welcome onSelect={selectUtility} favorites={favorites} />;
+    content = (
+      <>
+        <BackupReminder onBackUp={() => selectUtility('backup-restore')} />
+        <Welcome onSelect={selectUtility} favorites={favorites} />
+      </>
+    );
   }
 
   return (

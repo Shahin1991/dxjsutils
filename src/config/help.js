@@ -454,6 +454,14 @@ export const HELP = {
     outputs: 'A signed token, or whether a signature is valid plus the token’s expiry status.',
     tips: ['Supports HS256/384/512, RS256/384/512, PS256/384/512 and ES256/384/512.', 'Keys are PEM (PKCS#8 private, SPKI public) or JWK.', 'Secrets and keys are not kept when you leave the tool. Do not paste production signing keys.', 'To just read a token, use JWT Decoder.'],
   },
+  'backup-restore': {
+    summary: 'Save one backup file of everything the app stores on this device (expenses, due dates, calendar notes, links, mind maps and settings), and restore it later.',
+    howTo: ['Press Save backup and choose where to keep the file. Tick "Protect the backup with a passphrase" to encrypt it.', 'To restore, drop the backup file here. Enter the passphrase if it is protected.', 'Untick anything you do not want back, then press Restore. The app reloads with the restored data.', 'Changed your mind? Press Undo that restore.'],
+    inputs: 'A backup file (.json, or .dxenc when protected) made by this tool.',
+    outputs: 'A backup file, or your data restored on this device.',
+    example: 'New laptop: save a backup on the old one, copy the file across, then drop it into Backup & Restore on the new one.',
+    tips: ['The home screen reminds you when 30 days have passed since your last backup and you have records saved.', 'Expense Manager and Due Dates data is checked before it is restored. Damaged entries are skipped, not written.', 'Restoring replaces what is on this device only for the items you tick, and keeps the old values so you can undo.', 'Downloaded currency rates are not backed up; the converter fetches them again.', 'Unprotected backups are plain JSON, so anyone with the file can read your records. Use a passphrase if the file leaves your computer.'],
+  },
   'file-encryption': {
     summary: 'Lock any file with a passphrase so only someone with the passphrase can open it, and unlock it again.',
     howTo: ['Drop the file you want to protect.', 'Type a passphrase twice, then press Encrypt and save. You get a .dxenc file.', 'To open it, drop the .dxenc file here, type the passphrase and press Decrypt and save. The original file name comes back.'],

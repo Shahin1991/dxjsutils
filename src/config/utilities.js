@@ -65,6 +65,7 @@ export const UTILITIES = [
   { id: "jsonpath-tester", name: "JSONPath & XPath Tester", icon: "🎯", category: "Developer Tools", description: "Run JSONPath queries on JSON or XPath on XML.", version: '1.0.0' },
   { id: "code-playground", name: "Code Playground", icon: "🧑‍💻", category: "Developer Tools", description: "HTML, CSS and JavaScript with a live sandboxed preview and console.", version: '1.0.0' },
   { id: "jwt-encoder", name: "JWT Encoder & Verifier", icon: "🔐", category: "Encoding & Security", description: "Sign test JWTs and verify signatures (HS, RS, PS, ES).", version: '1.0.0' },
+  { id: "backup-restore", name: "Backup & Restore", icon: "💾", category: "Productivity", description: "Save a backup of everything stored in the app, and restore it on this or another computer.", version: '1.0.0' },
   { id: "file-encryption", name: "File Encryption", icon: "🗝️", category: "Encoding & Security", description: "Lock any file with a passphrase (AES-256-GCM) and unlock it again.", version: '1.0.0' },
   { id: "file-checksum", name: "File Checksum", icon: "🧾", category: "Encoding & Security", description: "MD5, SHA-1/256/512 and CRC32 of files, with match check.", version: '1.0.0' },
   { id: "totp-generator", name: "2FA Code Generator", icon: "🔢", category: "Encoding & Security", description: "Time-based one-time codes (TOTP) for testing login flows.", version: '1.0.0' },

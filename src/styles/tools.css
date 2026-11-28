@@ -383,3 +383,23 @@
 .dd-steps { margin: 0 0 8px; padding-left: 20px; color: var(--text-primary); }
 .dd-steps li { margin: 4px 0; }
 .dd-container .tl-check { display: flex; margin: 4px 0; }
+
+/* Backup & Restore */
+.br-heading { margin: 0 0 6px; font-size: 1.05rem; }
+.br-list { margin: 6px 0 0; padding-left: 20px; }
+.br-list li { margin: 2px 0; }
+
+/* Home-screen backup reminder (components/BackupReminder.jsx): warning-colour edge, as it asks for attention. */
+.backup-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius);
+}
+.backup-reminder > span { flex: 1 1 320px; }
