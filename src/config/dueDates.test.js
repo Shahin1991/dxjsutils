@@ -342,7 +342,7 @@ describe('Due Dates screen', () => {
     expect(el.textContent).toMatch(/Download calendar file/);
   });
 
-  test('export marks the calendar up to date, and an edit makes it stale', () => {
+  test('only a saved calendar file counts as exported, and an edit makes it stale', async () => {
     const state = saveItem(emptyState(), make({ name: 'Rent', start: shiftDays(today(), 10) }));
     act(() => root.unmount());
     saveState(state);
@@ -351,13 +351,26 @@ describe('Due Dates screen', () => {
       root.render(React.createElement(DueDates));
     });
     expect(el.textContent).toMatch(/can only remind you while it is open/);
+
+    // Cancelling the browser's Save dialog changes nothing.
+    window.showSaveFilePicker = jest.fn(() => Promise.reject(Object.assign(new Error('cancel'), { name: 'AbortError' })));
+    await act(async () => button('Export to calendar').click());
+    expect(window.showSaveFilePicker).toHaveBeenCalled();
+    expect(saved().lastExport).toBeNull();
+    expect(el.textContent).toMatch(/can only remind you while it is open/);
+    expect(el.textContent).not.toMatch(/Calendar file/);
+    delete window.showSaveFilePicker;
+
+    // Without a Save dialog it falls back to a download, which counts.
     const realCreate = URL.createObjectURL;
+    const realRevoke = URL.revokeObjectURL;
     URL.createObjectURL = () => 'blob:x';
     URL.revokeObjectURL = () => {};
     const clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    click('Export to calendar');
+    await act(async () => button('Export to calendar').click());
     expect(clickSpy).toHaveBeenCalled();
     expect(saved().lastExport.fingerprint).toBe(fingerprint(saved()));
+    expect(el.textContent).toMatch(/Calendar file downloaded/);
     expect(el.textContent).not.toMatch(/can only remind you/);
 
     click('Edit Rent');
@@ -366,5 +379,6 @@ describe('Due Dates screen', () => {
     expect(el.textContent).toMatch(/your calendar is out of date/);
     clickSpy.mockRestore();
     URL.createObjectURL = realCreate;
+    URL.revokeObjectURL = realRevoke;
   });
 });

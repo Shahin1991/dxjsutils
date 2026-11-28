@@ -90,9 +90,15 @@ export function DueDates() {
       resolveTrial: (item, kept) => update(resolveTrial(item, kept, now), kept ? `${item.name} is now a monthly subscription. Check its amount and date.` : `Archived ${item.name}.`),
       archive: (item, archived) => update({ ...item, archived }, archived ? `Archived ${item.name}.` : `Restored ${item.name}.`),
       remove: (item) => commit((s) => removeItem(s, item.id), `Deleted ${item.name}.`, state),
-      exportCalendar: () => {
-        downloadFile('due-dates.ics', buildIcs(state, now), 'text/calendar');
-        commit((s) => ({ ...s, lastExport: { at: new Date().toISOString(), fingerprint: fingerprint(s), coveredUntil: coveredUntil(s, now) } }), 'Calendar file downloaded. Open it with your calendar app to import it.');
+      // Only a file that was really saved counts as exported. A cancelled Save dialog changes nothing,
+      // and the app's save notice already reports errors.
+      exportCalendar: async () => {
+        const res = await downloadFile('due-dates.ics', buildIcs(state, now), 'text/calendar');
+        if (!res?.ok) return;
+        commit(
+          (s) => ({ ...s, lastExport: { at: new Date().toISOString(), fingerprint: fingerprint(s), coveredUntil: coveredUntil(s, now) } }),
+          `Calendar file ${res.status === 'saved' ? 'saved' : 'downloaded'}. Open it with your calendar app to import it.`,
+        );
       },
     };
   }, [state, now, setForm]); // eslint-disable-line react-hooks/exhaustive-deps

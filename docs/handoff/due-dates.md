@@ -1,7 +1,7 @@
 # Handoff: Due Dates utility
 
 **Last updated:** 2026-11-28
-**Commits:** `a9324f3` (tool added), `7771f30` (calendar export fix), both on `main`
+**Commits:** `a9324f3` (tool added), `7771f30` (calendar export fix), plus the cancelled-save fix, all on `main`
 **Design and evidence:** [`ideas/02-due-date-tracker.md`](../../ideas/02-due-date-tracker.md). Research behind it: [`docs/research/useful-everyday-utilities.md`](../research/useful-everyday-utilities.md)
 
 ## What it is
@@ -55,11 +55,11 @@ If you change any of these, check Due Dates too.
 - **Alarms are at 9 am.** All-day events start at midnight, so the trigger is `PT9H` on the day and `-P(n-1)DT15H` for n days before.
 - **No reminders while closed.** A web page can't notify once it's closed, so the calendar file is the reliable route. Notifications only fire while the app is open, at most once per item per day (`lastNotified`).
 
-## Known issue to fix
+## Fixed: cancelled Save dialog
 
-Commit `1ab0c9d` ("Save files through the native Save dialog") made `downloadFile` return the `saveFile` result, which can say the user cancelled. `actions.exportCalendar` in `DueDates.jsx` doesn't check it yet. If the Save dialog is cancelled, it still records `lastExport` and says "Calendar file downloaded".
+Commit `1ab0c9d` ("Save files through the native Save dialog") made `downloadFile` return the `saveFile` result, which can say the user cancelled. `actions.exportCalendar` in `DueDates.jsx` now awaits that result. It records `lastExport` and shows "Calendar file saved/downloaded" only when `result.ok` is true; a cancel or an error changes nothing, and the app's save notice reports errors.
 
-**Fix:** await the result, and only commit `lastExport` and show the notice when `result.ok`. The backup download in `Settings.jsx` may need the same check. Re-run `src/config/dueDates.test.js` afterwards; its export test stubs `URL.createObjectURL` and `HTMLAnchorElement.prototype.click`, which may need to follow the new save path.
+The backup and recovery downloads change no state, so they don't need the check. The UI test covers both a cancelled browser Save dialog and the download fallback.
 
 ## Still open
 
