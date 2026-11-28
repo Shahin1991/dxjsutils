@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { addMonths, endOfMonth, format, getISOWeek, startOfMonth } from 'date-fns';
 import { holidayFor } from '../../utils/uaeHolidays';
+import { MONTHS as HIJRI_MONTHS, formatHijri, hijriMonthsSpan, toHijri } from '../../utils/hijri';
 
 const NOTES_KEY = 'calendarNotes';
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -55,7 +56,10 @@ export function Calendar() {
         <div className="cal-row">
           <button type="button" className="cal-btn secondary" onClick={() => setMonth((m) => addMonths(m, -12))}>«</button>
           <button type="button" className="cal-btn secondary" onClick={() => setMonth((m) => addMonths(m, -1))}>‹</button>
-          <strong className="cal-month">{format(month, 'MMMM yyyy')}</strong>
+          <div className="cal-month">
+            <strong>{format(month, 'MMMM yyyy')}</strong>
+            <span className="cal-hijri-span">{hijriMonthsSpan(startOfMonth(month), endOfMonth(month))}</span>
+          </div>
           <button type="button" className="cal-btn secondary" onClick={() => setMonth((m) => addMonths(m, 1))}>›</button>
           <button type="button" className="cal-btn secondary" onClick={() => setMonth((m) => addMonths(m, 12))}>»</button>
           <button
@@ -88,12 +92,15 @@ export function Calendar() {
                     if (!d) return <td key={j} className="cal-empty" />;
                     const key = format(d, 'yyyy-MM-dd');
                     const h = holidayFor(d);
+                    const hj = toHijri(d);
                     const cls = ['cal-day', j >= 5 ? 'weekend' : '', h ? 'holiday' : '', key === today ? 'today' : '', key === selected ? 'selected' : '']
                       .filter(Boolean)
                       .join(' ');
                     return (
-                      <td key={j} className={cls} onClick={() => setSelected(key)} title={h || ''}>
+                      <td key={j} className={cls} onClick={() => setSelected(key)} title={[h, formatHijri(hj)].filter(Boolean).join(' · ')}>
                         <span className="cal-num">{d.getDate()}</span>
+                        <span className="cal-hj">{hj.day}</span>
+                        {(hj.day === 1 || d.getDate() === 1) && <span className="cal-hj-month">{HIJRI_MONTHS[hj.month - 1]}</span>}
                         {h && <span className="cal-hol">{h}</span>}
                         {notes[key] && <span className="cal-dot">●</span>}
                       </td>
@@ -108,6 +115,7 @@ export function Calendar() {
       <div className="cal-panel">
         <strong>{format(selDate, 'EEEE, d MMMM yyyy')}</strong>
         {selHoliday && <span className="cal-ok"> — {selHoliday}</span>}
+        <div className="cal-hijri-sel">{formatHijri(toHijri(selDate))} (Umm al-Qura; may differ by a day from the UAE moon sighting)</div>
         <textarea
           className="cal-textarea"
           placeholder="Add a note for this day…"

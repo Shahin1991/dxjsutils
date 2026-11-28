@@ -28,6 +28,7 @@ const LABELS = {
   expenseManager: 'Expense Manager records',
   'expenseManager:unreadable': 'Expense Manager: set-aside unreadable data',
   'expenseManager:importProfiles': 'Expense Manager: bank statement settings',
+  'hijriPrayer:settings': 'Hijri Dates & Prayer Times: place and method',
   dueDates: 'Due Dates items and settings',
   'dueDates:unreadable': 'Due Dates: set-aside unreadable data',
   calendarNotes: 'Calendar notes',

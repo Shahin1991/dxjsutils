@@ -11,10 +11,10 @@ export const HELP = {
   },
   calendar: {
     summary: 'Month calendar with UAE weekends, public holidays, week numbers and personal notes.',
-    howTo: ['Use the arrows to move between months.', 'Click a day to add or edit a note for it.', 'Holidays and weekends are highlighted automatically.'],
+    howTo: ['Use the arrows to move between months.', 'Click a day to add or edit a note for it.', 'Holidays and weekends are highlighted automatically.', 'Each day also shows its Hijri day, with the Hijri month named where it begins.'],
     inputs: 'A month to view and optional notes per day.',
-    outputs: 'A month grid with holidays, week numbers and your notes.',
-    tips: ['Notes are stored in this app on your device only (browser local storage).'],
+    outputs: 'A month grid with holidays, Hijri dates, week numbers and your notes.',
+    tips: ['Notes are stored in this app on your device only (browser local storage).', 'Hijri dates follow the Umm al-Qura calendar and can differ by a day from the UAE moon sighting. Hijri Dates & Prayer Times converts any date.'],
   },
   'useful-links': {
     summary: 'A personal bookmark list for the URLs you use often.',
@@ -296,6 +296,14 @@ export const HELP = {
     outputs: 'A list sorted by what needs doing first, yearly cost totals, a calendar (.ics) file with reminders, and a JSON backup.',
     example: 'Phone plan, AED 199, every month from 1 Dec, warn 3 days before → shows under Due soon from 28 Nov, and the calendar reminds you at 9 am on 28 Nov and on 1 Dec.',
     tips: ['dxjsutils can only notify you while it is open. Use the calendar file for reminders when it is closed, and export it again after you change items.', 'A bill due on the 31st is due on the last day of shorter months.', 'Turn on "pay by" dates to see the working day before a due date that falls on a weekend or UAE public holiday.', 'Items are stored on this device only, so download a backup now and then. The header Reset button does not erase them.', 'Totals are kept per currency and never converted.'],
+  },
+  'hijri-prayer-times': {
+    summary: "See today's Hijri date, convert dates between the Hijri and Gregorian calendars, and get prayer times for any emirate or anywhere else.",
+    howTo: ['Today shows the Hijri date in English and Arabic.', 'Under Convert a date, pick a Gregorian date to see it in Hijri, or enter a Hijri day, month and year to see the Gregorian date.', 'Under Prayer times, choose your emirate. For anywhere else choose Somewhere else and enter its latitude, longitude and time zone.', 'The next prayer is highlighted with a countdown. Use ‹ and › to see other days.', 'Open Timetable to see the whole month, and press Download CSV to save it.'],
+    inputs: 'A Gregorian or Hijri date; a place, calculation method and Asr time for prayer times.',
+    outputs: 'The converted date, the day’s prayer times with the Qibla direction, and a month timetable as CSV.',
+    example: '28 November 2026 → 18 Jumada al-Akhirah 1448 AH. Dubai that day: Fajr 05:24, Dhuhr 12:10, Maghrib 17:31.',
+    tips: ['Hijri dates follow the Umm al-Qura calendar. The UAE starts Ramadan and the Eids when the new moon is sighted, so those can be a day different.', 'A Hijri day begins at sunset, but the date shown changes at midnight, like the Gregorian date.', 'The UAE method uses 18.2° for Fajr and Isha with small safety margins. Mosque timetables can differ by a minute or two.', 'Choose Hanafi under Asr time for the later Asr.', 'Dates from 1343 to 1500 AH (1924 to 2077) are supported.', 'Your place and method are kept on this device and included in backups.'],
   },
   'finance-calculator': {
     summary: 'Work out loan payments, investment growth and returns with a set of standard finance calculators.',

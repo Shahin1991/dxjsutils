@@ -9,6 +9,7 @@
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource/atkinson-hyperlegible-mono": "^5.3.0",
+    "adhan": "4.4.6",
     "bcryptjs": "^3.0.3",
     "crypto-js": "^4.2.0",
     "date-fns": "^3.6.0",

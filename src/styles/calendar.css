@@ -14,3 +14,8 @@
 .cal-hol { display: block; font-size: 10px; color: var(--color-success); line-height: 1.2; }
 .cal-dot { position: absolute; right: 6px; bottom: 4px; font-size: 8px; color: var(--color-warning); }
 .cal-textarea { margin-top: 10px; width: 100%; min-height: 80px; resize: vertical; }
+.cal-month { display: flex; flex-direction: column; align-items: center; }
+.cal-hijri-span { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+.cal-hj { float: right; font-size: 11px; color: var(--text-muted); line-height: 1.6; }
+.cal-hj-month { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.2; }
+.cal-hijri-sel { font-size: 13px; color: var(--text-muted); margin-top: 4px; }

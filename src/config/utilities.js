@@ -43,6 +43,7 @@ export const UTILITIES = [
   { id: "password-generator", name: "Password Generator", icon: "🔑", category: "Encoding & Security", description: "Generate strong random passwords with a strength meter.", version: '1.0.0' },
   { id: "text-stats", name: "Word Counter & Lorem Ipsum", icon: "📊", category: "Productivity", description: "Count words and characters, and generate placeholder text.", version: '1.0.0' },
   { id: "expense-manager", name: "Expense Manager", icon: "💸", category: "Productivity", description: "Track spending, split bills with people and groups, and keep count of money lent and borrowed.", version: '1.0.0' },
+  { id: "hijri-prayer-times", name: "Hijri Dates & Prayer Times", icon: "🕌", category: "Productivity", description: "Today's Hijri date, Hijri ⇄ Gregorian conversion, and prayer times for the UAE and elsewhere.", version: '1.0.0' },
   { id: "due-dates", name: "Due Dates", icon: "⏳", category: "Productivity", description: "Bills, subscriptions, free trials and renewals in one list, with warnings and calendar export.", version: '1.0.0' },
   { id: "finance-calculator", name: "Finance Calculator", icon: "💰", category: "Productivity", description: "Loan payments, compound interest, NPV, IRR, ROI and more, powered by finance.js.", version: '1.0.0' },
   { id: "unit-converter", name: "Unit Converter", icon: "📏", category: "Productivity", description: "Convert length, weight, temperature, speed, data size, pressure and more.", version: '1.0.0' },

@@ -142,6 +142,7 @@ async function main() {
   await checkImageTools(win);
   await checkBarcodeReader(win);
   await checkExpenseImport(win);
+  await checkHijriPrayer(win);
   fs.rmSync(SAVE_DIR, { recursive: true, force: true });
 
   // A page that is not the app gets nothing from IPC, even with the preload.
@@ -340,6 +341,49 @@ async function checkBarcodeReader(win) {
   const handed = await js(`({ hash: location.hash, value: document.querySelector('#bp-in')?.value || '' })`);
   if (handed.hash === '#/boarding-pass' && handed.value === sample) pass('Barcode Reader hands a boarding pass to the decoder');
   else fail(`Handoff to the decoder: ${JSON.stringify(handed).slice(0, 200)}`);
+}
+
+// Hijri Dates & Prayer Times: Chromium's Umm al-Qura calendar converts both ways, adhan gives a
+// day of times with the next prayer marked, the month timetable saves as CSV, and the Calendar
+// shows Hijri days.
+async function checkHijriPrayer(win) {
+  const js = (code) => win.webContents.executeJavaScript(code);
+  await js(`location.hash = '#/hijri-prayer-times'; true`);
+  await sleep(1000);
+  await js(`(() => {
+    const set = (el, v) => {
+      const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+      el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
+    };
+    set(document.querySelector('#hp-greg'), '2026-11-28');
+    set(document.querySelector('[aria-label="Hijri day"]'), '1');
+    set(document.querySelector('[aria-label="Hijri month"]'), '9');
+    set(document.querySelector('[aria-label="Hijri year"]'), '1447');
+    return true;
+  })()`);
+  await sleep(300);
+  const conv = await js(`({ g: document.querySelector('#hp-greg-out')?.textContent, h: document.querySelector('#hp-hijri-out')?.textContent })`);
+  if (conv.g === '18 Jumada al-Akhirah 1448 AH' && conv.h === 'Wednesday, 18 February 2026') pass('Hijri dates convert both ways with the Umm al-Qura calendar');
+  else fail(`Hijri conversion gave ${JSON.stringify(conv)}`);
+
+  const times = await js(`({ rows: [...document.querySelectorAll('.hp-time .hp-clock')].map((c) => c.textContent), next: document.querySelectorAll('.hp-next').length })`);
+  if (times.rows.length === 6 && times.rows.every((t) => /^\d\d:\d\d$/.test(t)) && times.next <= 1) pass('Prayer times are calculated with adhan');
+  else fail(`Prayer times: ${JSON.stringify(times)}`);
+
+  await js(`[...document.querySelectorAll('button')].find((b) => /Download CSV/.test(b.textContent)).click(); true`);
+  await sleep(800);
+  const csv = fs.readdirSync(SAVE_DIR).find((f) => /^prayer-times-dubai-\d{4}-\d\d\.csv$/.test(f));
+  const lines = csv ? fs.readFileSync(path.join(SAVE_DIR, csv), 'utf8').split('\r\n') : [];
+  if (lines[0] === 'Date,Hijri date,Fajr,Sunrise,Dhuhr,Asr,Maghrib,Isha' && lines.length >= 29 && / AH,\d\d:\d\d/.test(lines[1])) pass('The prayer timetable saves as CSV');
+  else fail(`Prayer timetable CSV: ${csv || 'not saved'} ${JSON.stringify(lines.slice(0, 2))}`);
+
+  await js(`location.hash = '#/calendar'; true`);
+  await sleep(800);
+  const cal = await js(`({ days: document.querySelectorAll('.cal-hj').length, span: document.querySelector('.cal-hijri-span')?.textContent || '' })`);
+  if (cal.days >= 28 && / AH$/.test(cal.span)) pass('The Calendar shows Hijri dates');
+  else fail(`Calendar Hijri dates: ${JSON.stringify(cal)}`);
+  await js(`localStorage.removeItem('hijriPrayer:settings'); true`);
 }
 
 // Expense Manager: a bank statement is imported (incoming money left out), importing it again finds

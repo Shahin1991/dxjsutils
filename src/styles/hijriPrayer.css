@@ -1,0 +1,27 @@
+/* Hijri Dates & Prayer Times */
+.hp-big { font-size: 26px; font-weight: 700; color: var(--text-primary); }
+.hp-ar { font-size: 20px; color: var(--text-secondary); margin: 2px 0 4px; text-align: left; }
+.hp-result { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+.hp-result .hp-ar { flex-basis: 100%; font-weight: 400; }
+.hp-hijri-inputs { display: flex; gap: 8px; flex-wrap: wrap; }
+.hp-day { width: 5em; }
+.hp-year { width: 6.5em; }
+.hp-coord { width: 9em; }
+.hp-daynav { margin-top: 14px; }
+.hp-dayname { display: flex; flex-direction: column; min-width: 16em; text-align: center; }
+
+/* One row per time. The next prayer is the "you are here" location sign. */
+.hp-times { list-style: none; margin: 4px 0 0; padding: 0; max-width: 520px; font-variant-numeric: tabular-nums; }
+.hp-time { display: grid; grid-template-columns: 8em 5em 1fr; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border-color-light); }
+.hp-name { font-weight: 600; }
+.hp-clock { font-family: var(--font-mono); font-size: 18px; }
+.hp-sunrise { color: var(--text-muted); }
+.hp-sunrise .hp-name { font-weight: 400; }
+.hp-next { background: var(--sign-black); color: var(--sign-yellow); box-shadow: inset 0 0 0 2px var(--sign-yellow); border-radius: var(--radius); border-bottom-color: transparent; }
+.hp-in { font-size: 13px; }
+
+.hp-month summary { cursor: pointer; }
+.hp-table-wrap { overflow-x: auto; }
+.hp-table { font-variant-numeric: tabular-nums; }
+.hp-table th, .hp-table td { white-space: nowrap; }
+.hp-row-current td { font-weight: 700; background: var(--bg-table-hover); }
