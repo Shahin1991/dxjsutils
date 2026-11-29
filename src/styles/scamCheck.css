@@ -1,0 +1,18 @@
+/* Scam Link Checker */
+.sc-input { min-height: 110px; }
+.sc-summary { margin: 16px 0 0; padding: 10px 14px; border-left: 4px solid var(--color-secondary); background: var(--bg-card); font-weight: 700; }
+.sc-summary-warn { border-left-color: var(--color-warning); }
+.sc-flagged { border-left: 4px solid var(--color-warning); }
+/* Location sign: this is the place the link takes you. */
+.sc-domain { display: inline-block; max-width: 100%; margin-top: 2px; padding: 6px 14px; background: var(--sign-black); color: var(--sign-yellow); border: 3px solid var(--sign-yellow); border-radius: var(--radius); font-family: var(--font-mono); font-size: 28px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.sc-kind { margin-top: 4px; font-size: 12px; }
+.sc-written { display: block; font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; color: var(--text-secondary); }
+.sc-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sc-list li strong { display: block; color: var(--color-warning); }
+.sc-list li span { color: var(--text-secondary); }
+.sc-none { margin: 12px 0 0; color: var(--text-secondary); }
+.sc-advice ol { margin: 8px 0; padding-left: 20px; }
+.sc-advice li { margin-top: 6px; }
+.sc-foot { font-size: 12px; margin-top: 16px; }
+.sc-advice a, .sc-foot a { color: var(--color-secondary); }
+@media (max-width: 768px) { .sc-domain { font-size: 21px; } }
