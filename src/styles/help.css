@@ -214,6 +214,16 @@
   opacity: 0.5;
 }
 
+.copy-btn.icon-only {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
 /* Typewriter instruction banner shown above each tool */
 .instr {
   position: relative;

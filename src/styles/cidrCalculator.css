@@ -1,2 +1,7 @@
 .ci-wide { width: 100%; max-width: 360px; font-size: 18px; font-family: var(--font-mono); }
 .ci-gap { margin-top: 8px; }
+/* The copy button sits in the card's top-right corner so long values can use the width below. */
+.ci-grid .ci-stat { position: relative; min-width: 0; }
+.ci-stat b { padding-right: 32px; }
+.ci-stat code { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+.ci-stat .copy-btn { position: absolute; top: 6px; right: 6px; }

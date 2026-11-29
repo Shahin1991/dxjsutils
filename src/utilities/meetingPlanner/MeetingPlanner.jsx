@@ -84,7 +84,7 @@ export function MeetingPlanner() {
                       {c.day !== row.cells[0].day && <span className="mp-day"> {c.weekday}</span>}
                     </td>
                   ))}
-                  <td><CopyButton text={summary(row)} label="" className="mp-copy" /></td>
+                  <td><CopyButton text={summary(row)} label="" title="Copy this time" className="mp-copy" /></td>
                 </tr>
               ))}
             </tbody>

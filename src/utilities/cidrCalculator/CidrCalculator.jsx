@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 
 const toIp = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
+// Lets a dotted value wrap between octets rather than mid-number.
+const breakAtDots = (v) => String(v).split('.').map((part, i) => <React.Fragment key={i}>{i > 0 && <>.<wbr /></>}{part}</React.Fragment>);
 const toBin = (n) => [24, 16, 8, 0].map((s) => ((n >>> s) & 255).toString(2).padStart(8, '0')).join('.');
 
 function calc(input) {
@@ -65,7 +67,7 @@ export function CidrCalculator() {
       </div>
       {result.data && (
         <div className="ci-panel ci-grid">
-          {Object.entries(result.data).map(([k, v]) => <div key={k} className="ci-stat"><b>{k}</b><code>{v}</code><CopyButton text={String(v)} label="" /></div>)}
+          {Object.entries(result.data).map(([k, v]) => <div key={k} className="ci-stat"><b>{k}</b><code>{breakAtDots(v)}</code><CopyButton text={String(v)} label="" title={`Copy ${k}`} /></div>)}
         </div>
       )}
     </div>
