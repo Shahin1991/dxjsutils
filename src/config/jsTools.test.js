@@ -433,3 +433,24 @@ test('mind map keyboard: Tab adds a child, typing names it, Enter commits', () =
   key(stage, 'z', { ctrlKey: true, shiftKey: true });
   expect([...el.querySelectorAll('.mm-node')].map((n) => n.textContent)).toContain('Budget');
 });
+
+test('pdf sign: text colour and font choices reach the PDF', async () => {
+  const { PDFDocument } = require('pdf-lib');
+  const { applyToPdf } = require('../utilities/pdfSign/utils/sign');
+  const { hexToRgb01, textFont } = require('../utilities/pdfSign/utils/styles');
+  expect(hexToRgb01('#ff8000')).toEqual({ r: 1, g: 128 / 255, b: 0 });
+  expect(hexToRgb01('nonsense')).toEqual({ r: 0, g: 0, b: 0 });
+  expect(textFont('mono').std).toBe('Courier');
+  expect(textFont('missing').std).toBe('Helvetica');
+  const doc = await PDFDocument.create();
+  doc.addPage([600, 800]);
+  const out = await applyToPdf(await doc.save(), {
+    items: [
+      { page: 0, kind: 'text', text: 'Red serif', x: 0.1, y: 0.1, size: 0.02, color: '#b00020', font: 'serif' },
+      { page: 0, kind: 'text', text: 'Mono', x: 0.1, y: 0.2, size: 0.02, color: '#0a6b2d', font: 'mono' },
+    ],
+  });
+  const text = Buffer.from(await (await PDFDocument.load(out)).save({ useObjectStreams: false })).toString('latin1');
+  expect(text).toMatch(/Times-Roman/);
+  expect(text).toMatch(/Courier/);
+});

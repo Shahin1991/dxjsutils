@@ -60,3 +60,16 @@ export async function imageFileToPng(file) {
     URL.revokeObjectURL(url);
   }
 }
+
+// Paint every visible pixel of a canvas one colour (keeps the shape and softness of the strokes).
+export function recolored(canvas, color) {
+  const out = document.createElement('canvas');
+  out.width = canvas.width;
+  out.height = canvas.height;
+  const ctx = out.getContext('2d');
+  ctx.drawImage(canvas, 0, 0);
+  ctx.globalCompositeOperation = 'source-in';
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, out.width, out.height);
+  return out;
+}

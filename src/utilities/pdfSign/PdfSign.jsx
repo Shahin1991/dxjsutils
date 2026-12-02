@@ -2,15 +2,31 @@ import React, { useEffect, useRef, useState } from 'react';
 import { FileDrop } from '../../components/FileDrop';
 import { downloadFile } from '../../utils/clipboard';
 import { applyToPdf, readForm } from './utils/sign';
-import { imageFileToPng, textPng, trimmedPng } from './utils/ink';
+import { imageFileToPng, recolored, textPng, trimmedPng } from './utils/ink';
+import { INK_COLORS, TEXT_FONTS, fontCss, installedSignatureFonts, textFont } from './utils/styles';
 
-const SIG_FONT = '"Segoe Script", "Snell Roundhand", "Brush Script MT", "Lucida Handwriting", cursive';
-const TEXT_FONT = 'Helvetica, Arial, sans-serif';
+const DEFAULT_INK = INK_COLORS[0][1];
+
+// Swatches plus a free colour picker.
+function ColorPicker({ value, onChange, label = 'Colour' }) {
+  return (
+    <div className="ps-colors" role="group" aria-label={label}>
+      {INK_COLORS.map(([name, hex]) => (
+        <button key={hex} type="button" className={`ps-swatch ${value === hex ? 'on' : ''}`} style={{ background: hex }} title={name} aria-label={name} aria-pressed={value === hex} onClick={() => onChange(hex)} />
+      ))}
+      <input type="color" value={value} onChange={(e) => onChange(e.target.value)} aria-label="Pick another colour" title="Other colour" />
+    </div>
+  );
+}
 let nextId = 1;
 
 function SignaturePad({ onUse }) {
   const [tab, setTab] = useState('draw');
   const [typed, setTyped] = useState('');
+  const [color, setColor] = useState(DEFAULT_INK);
+  const [fonts] = useState(installedSignatureFonts);
+  const [fontId, setFontId] = useState(() => fonts[0].id);
+  const font = fonts.find((f) => f.id === fontId) || fonts[0];
   const [error, setError] = useState('');
   const canvasRef = useRef(null);
   const drawing = useRef(null);
@@ -27,9 +43,14 @@ function SignaturePad({ onUse }) {
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#0b1f5c';
+    ctx.strokeStyle = color;
     setHasInk(false);
-  }, [tab]);
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // New colour: applies to what is drawn next, and to the whole signature when it is used.
+  useEffect(() => {
+    if (tab === 'draw') canvasRef.current.getContext('2d').strokeStyle = color;
+  }, [color, tab]);
 
   const point = (e) => {
     const r = canvasRef.current.getBoundingClientRect();
@@ -63,8 +84,8 @@ function SignaturePad({ onUse }) {
     setError('');
     try {
       let sig;
-      if (tab === 'draw') sig = trimmedPng(canvasRef.current, 6);
-      else if (tab === 'type') sig = textPng(typed.trim(), `96px ${SIG_FONT}`, '#0b1f5c');
+      if (tab === 'draw') sig = trimmedPng(recolored(canvasRef.current, color), 6);
+      else if (tab === 'type') sig = textPng(typed.trim(), fontCss(font, 96), color);
       else sig = await imageFileToPng(fileList[0]);
       if (!sig) throw new Error('Draw your signature first');
       onUse(sig);
@@ -80,6 +101,7 @@ function SignaturePad({ onUse }) {
           <button key={id} type="button" className={`tl-btn ${tab === id ? '' : 'secondary'}`} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
+      {tab !== 'upload' && <ColorPicker value={color} onChange={setColor} label="Signature colour" />}
       {tab === 'draw' && (
         <>
           <canvas ref={canvasRef} className="ps-pad" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
@@ -92,7 +114,15 @@ function SignaturePad({ onUse }) {
       )}
       {tab === 'type' && (
         <>
-          <input type="text" className="ps-typed" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Your name" style={{ fontFamily: SIG_FONT }} aria-label="Type your name" />
+          <input type="text" className="ps-typed" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Your name" style={{ font: fontCss(font, 30), color }} aria-label="Type your name" />
+          <div className="ps-fonts" role="radiogroup" aria-label="Signature style">
+            {fonts.map((f) => (
+              <button key={f.id} type="button" role="radio" aria-checked={f.id === font.id} className={`ps-font ${f.id === font.id ? 'on' : ''}`} style={{ font: fontCss(f, 22), color }} onClick={() => setFontId(f.id)} title={f.label}>
+                {typed.trim() || 'Your name'}
+              </button>
+            ))}
+          </div>
+          <p className="tl-muted">Styles come from the fonts installed on this device.</p>
           <div className="tl-row tl-gap"><button type="button" className="tl-btn" onClick={() => use()} disabled={!typed.trim()}>Use this signature</button></div>
         </>
       )}
@@ -155,7 +185,7 @@ function PageView({ pdf, index, items, selected, onSelect, onMove }) {
             tabIndex={0}
             aria-label={it.kind === 'text' ? `Text: ${it.text}` : 'Signature'}
             className={`ps-item ${selected === it.id ? 'selected' : ''}`}
-            style={{ left: `${it.x * 100}%`, top: `${it.y * 100}%`, ...(it.kind === 'text' ? { fontSize: it.size * size.height, fontFamily: TEXT_FONT } : { width: `${it.w * 100}%`, height: `${it.h * 100}%` }) }}
+            style={{ left: `${it.x * 100}%`, top: `${it.y * 100}%`, ...(it.kind === 'text' ? { fontSize: it.size * size.height, fontFamily: textFont(it.font).css, color: it.color } : { width: `${it.w * 100}%`, height: `${it.h * 100}%` }) }}
             onPointerDown={(e) => startDrag(e, it)}
             onPointerMove={moveDrag}
             onPointerUp={() => { drag.current = null; }}
@@ -179,6 +209,7 @@ export function PdfSign() {
   const [selected, setSelected] = useState(null);
   const [signature, setSignature] = useState(null);
   const [text, setText] = useState('');
+  const [textStyle, setTextStyle] = useState({ color: '#000000', font: 'sans' });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
 
@@ -223,7 +254,7 @@ export function PdfSign() {
   };
   const addText = (t) => {
     if (!t.trim()) return;
-    add({ kind: 'text', text: t, size: 0.016 });
+    add({ kind: 'text', text: t, size: 0.016, color: textStyle.color, font: textStyle.font });
   };
 
   const update = (id, patch) => setItems((cur) => cur.map((it) => (it.id === id ? { ...it, ...patch } : it)));
@@ -267,7 +298,7 @@ export function PdfSign() {
     try {
       const prepared = items.map((it) => {
         if (it.kind !== 'text') return it;
-        const png = textPng(it.text, `64px ${TEXT_FONT}`);
+        const png = textPng(it.text, `64px ${textFont(it.font).css}`, it.color);
         const h = it.size * 0.78;
         return { ...it, fallbackSrc: png.src, h, w: h * png.aspect * (1 / pageAspect()) };
       });
@@ -318,6 +349,12 @@ export function PdfSign() {
                 <button type="button" className="tl-btn" onClick={() => addText(text)} disabled={!text.trim()}>+ Add</button>
               </div>
               <div className="tl-row">
+                <ColorPicker value={textStyle.color} onChange={(color) => setTextStyle((t) => ({ ...t, color }))} label="Text colour" />
+                <select value={textStyle.font} onChange={(e) => setTextStyle((t) => ({ ...t, font: e.target.value }))} aria-label="Text font">
+                  {TEXT_FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                </select>
+              </div>
+              <div className="tl-row">
                 <button type="button" className="tl-btn secondary" onClick={() => addText(today)}>+ Today’s date</button>
                 <button type="button" className="tl-btn secondary" onClick={() => addText('✓')}>+ ✓</button>
                 <button type="button" className="tl-btn secondary" onClick={() => addText('X')}>+ X</button>
@@ -331,6 +368,14 @@ export function PdfSign() {
                   <input type="range" min={sel.kind === 'text' ? 0.006 : 0.08} max={sel.kind === 'text' ? 0.06 : 0.7} step="0.001"
                     value={sel.kind === 'text' ? sel.size : sel.w} onChange={(e) => resize(Number(e.target.value))} aria-label="Size" />
                 </label>
+                {sel.kind === 'text' && (
+                  <div className="tl-row">
+                    <ColorPicker value={sel.color} onChange={(color) => update(sel.id, { color })} label="Selected text colour" />
+                    <select value={sel.font} onChange={(e) => update(sel.id, { font: e.target.value })} aria-label="Selected text font">
+                      {TEXT_FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                    </select>
+                  </div>
+                )}
                 <div className="tl-row tl-gap"><button type="button" className="tl-btn secondary" onClick={() => remove(sel.id)}>🗑 Remove</button></div>
                 <p className="tl-muted">Drag to move. Arrow keys nudge (Shift for bigger steps), Delete removes.</p>
               </div>

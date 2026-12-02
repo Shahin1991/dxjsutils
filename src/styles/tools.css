@@ -423,3 +423,10 @@
 .em-budget-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px 14px; margin: 10px 0; }
 .em-budget-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-primary); }
 .em-budget-field input { width: 100%; }
+.ps-colors { display: flex; align-items: center; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+.ps-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; outline: 1px solid rgba(128,128,128,.5); cursor: pointer; padding: 0; }
+.ps-swatch.on { border-color: var(--bg, #fff); outline: 2px solid currentColor; }
+.ps-colors input[type=color] { width: 30px; height: 26px; padding: 0; border: none; background: none; cursor: pointer; }
+.ps-fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 8px; }
+.ps-font { padding: 6px 8px; text-align: left; background: transparent; border: 1px solid rgba(128,128,128,.5); border-radius: 6px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ps-font.on { outline: 2px solid currentColor; }

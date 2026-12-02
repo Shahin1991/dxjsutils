@@ -1,5 +1,6 @@
 import { PDFCheckBox, PDFDocument, PDFDropdown, PDFOptionList, PDFRadioGroup, PDFTextField, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { displaySize, displayToUser } from './place';
+import { hexToRgb01, textFont } from './styles';
 
 // Fraction of the font size from the top of a line box to the baseline (close for Helvetica/Arial).
 export const BASELINE = 0.8;
@@ -34,7 +35,7 @@ function pageBox(page) {
 const dataUrlBytes = (url) => Uint8Array.from(atob(url.split(',')[1]), (c) => c.charCodeAt(0));
 
 // items: { page, kind: 'image'|'text', x, y, w, h (fractions of the displayed page), src (PNG data URL),
-//          text, size (font size as a fraction of page height), fallbackSrc (PNG of the text) }
+//          text, size, color (#rrggbb), font ('sans'|'serif'|'mono') (font size as a fraction of page height), fallbackSrc (PNG of the text) }
 export async function applyToPdf(bytes, { items = [], fields = [], flatten = false } = {}) {
   const doc = await load(bytes);
   if (fields.length) {
@@ -47,7 +48,12 @@ export async function applyToPdf(bytes, { items = [], fields = [], flatten = fal
     });
     if (flatten) form.flatten();
   }
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const fonts = new Map();
+  const fontFor = async (id) => {
+    const std = textFont(id).std;
+    if (!fonts.has(std)) fonts.set(std, await doc.embedFont(StandardFonts[std]));
+    return fonts.get(std);
+  };
   const images = new Map();
   const embed = async (src) => {
     if (!images.has(src)) images.set(src, await doc.embedPng(dataUrlBytes(src)));
@@ -63,7 +69,9 @@ export async function applyToPdf(bytes, { items = [], fields = [], flatten = fal
       const size = it.size * DH;
       const at = displayToUser(it.x * DW, it.y * DH + size * BASELINE, box);
       try {
-        page.drawText(it.text, { x: at.x, y: at.y, size, font, color: rgb(0, 0, 0), rotate });
+        const c = hexToRgb01(it.color);
+        // eslint-disable-next-line no-await-in-loop
+        page.drawText(it.text, { x: at.x, y: at.y, size, font: await fontFor(it.font), color: rgb(c.r, c.g, c.b), rotate });
         continue; // eslint-disable-line no-continue
       } catch (e) {
         // Characters Helvetica cannot encode (e.g. Arabic): fall back to an image of the text.
