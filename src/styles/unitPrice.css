@@ -1,0 +1,10 @@
+/* Unit Price Comparer */
+.up-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 14px; align-items: end; }
+.up-fields input:not([type="checkbox"]), .up-fields select { width: 100%; min-height: 44px; }
+.up-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.up-result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 12px; }
+.up-price { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.up-price small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.up-best { border-color: var(--color-success); box-shadow: inset 4px 0 0 var(--color-success); }
+.up-tag { color: var(--color-success); }
+@media (max-width: 600px) { .up-fields { grid-template-columns: repeat(2, 1fr); } }

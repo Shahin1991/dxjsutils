@@ -85,6 +85,7 @@ const UTILITY_COMPONENTS = {
   "bcrypt-tool": lazy(() => import('./utilities/bcryptTool/BcryptTool').then((m) => ({ default: m.BcryptTool }))),
   "metar-decoder": lazy(() => import('./utilities/metarDecoder/MetarDecoder').then((m) => ({ default: m.MetarDecoder }))),
   "scam-check": lazy(() => import('./utilities/scamCheck/ScamCheck').then((m) => ({ default: m.ScamCheck }))),
+  "unit-price": lazy(() => import('./utilities/unitPrice/UnitPrice').then((m) => ({ default: m.UnitPrice }))),
   "uae-gratuity": lazy(() => import('./utilities/uaeGratuity/UaeGratuity').then((m) => ({ default: m.UaeGratuity }))),
   "hijri-prayer-times": lazy(() => import('./utilities/hijriPrayer/HijriPrayer').then((m) => ({ default: m.HijriPrayer }))),
   "barcode-reader": lazy(() => import('./utilities/barcodeReader/BarcodeReader').then((m) => ({ default: m.BarcodeReader }))),

@@ -531,6 +531,14 @@ export const HELP = {
     outputs: 'Each field with its meaning and raw value.',
     tips: ['Boarding passes contain personal data: this tool does not keep it after you leave.', 'Dates in the barcode are day-of-year, so the year is estimated.', 'The digital signature (security data) is shown but cannot be verified here.'],
   },
+  'unit-price': {
+    summary: 'Find out which pack or offer is really cheaper by comparing the price per 100 g, 100 ml or item.',
+    howTo: ['Pick Weight, Volume or Count.', 'For each offer, type the price and the size of one pack, and pick the unit.', 'For "3 for 10", type 10 as the price and 3 as the packs. For a discount, type the percentage off, or tick Buy one, get one free.', 'The cheapest offer is marked, with how much cheaper it is than the next one.'],
+    inputs: 'Prices (all in the same currency), pack sizes and units.',
+    outputs: 'The price per 100 g, 100 ml or item for each offer, and which is cheapest.',
+    example: '500 g for 2.50 and 1.2 kg for 5.40 → 0.50 and 0.45 per 100 g, so the larger pack is cheaper',
+    tips: ['Nothing is saved or sent anywhere. Your entries are cleared when you reload.', 'Compare the same kind of thing only: weight with weight, volume with volume.', 'Offers whose prices agree to 3 decimals are both marked cheapest.', 'The cheapest per unit is not always the best buy: check you will use it all before it goes off.'],
+  },
   'scam-check': {
     summary: 'Check a suspicious text, email or link: see which website each link points to and the warning signs, without opening it.',
     howTo: ['Copy the message or link (press and hold it; do not tap it) and paste it into the box.', 'Read the large website name under each link: that is the website the address points to.', 'Read each warning, then follow "What to do instead".'],
