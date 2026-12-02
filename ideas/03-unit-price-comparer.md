@@ -1,6 +1,6 @@
 # Unit Price Comparer
 
-**Status:** Idea · **Effort:** S · **Score:** 20 (usefulness 4 × ease 5) · **Type:** New utility
+**Status:** Built 2026-12-02 · **Effort:** S · **Score:** 20 (usefulness 4 × ease 5) · **Type:** New utility
 
 ## Problem and evidence
 
