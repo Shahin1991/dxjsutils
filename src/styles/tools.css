@@ -434,3 +434,12 @@
 .pr-box { position: absolute; background: #000; outline: 1px solid rgba(255,255,255,.6); cursor: pointer; }
 .pr-box.selected { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .pr-box.live { background: rgba(0,0,0,.45); pointer-events: none; }
+.pdf-org { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 8px; }
+.pdf-org-card { border: 1px solid rgba(128,128,128,.4); border-radius: 8px; padding: 8px; cursor: grab; display: flex; flex-direction: column; gap: 6px; }
+.pdf-org-card.over { outline: 2px dashed var(--color-primary); }
+.pdf-org-card.dragging { opacity: .4; }
+.pdf-org-thumb { height: 170px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,.12); overflow: hidden; }
+.pdf-org-thumb img { object-fit: contain; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.pdf-org-label { text-align: center; font-size: .85em; }
+.pdf-org-btns { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
+.pdf-org-btns .tl-btn { padding: 2px 7px; min-width: 0; }

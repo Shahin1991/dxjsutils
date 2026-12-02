@@ -1,9 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
+import '@fontsource/dancing-script/400.css';
+import '@fontsource/great-vibes/400.css';
+import '@fontsource/allura/400.css';
+import '@fontsource/sacramento/400.css';
+import '@fontsource/mrs-saint-delafield/400.css';
+import '@fontsource/homemade-apple/400.css';
+import '@fontsource/caveat/400.css';
+import '@fontsource/reenie-beanie/400.css';
 import { FileDrop } from '../../components/FileDrop';
 import { downloadFile } from '../../utils/clipboard';
 import { applyToPdf, readForm } from './utils/sign';
 import { imageFileToPng, recolored, textPng, trimmedPng } from './utils/ink';
-import { INK_COLORS, TEXT_FONTS, fontCss, installedSignatureFonts, textFont } from './utils/styles';
+import { INK_COLORS, TEXT_FONTS, fontCss, installedSignatureFonts, loadFont, textFont } from './utils/styles';
 
 const DEFAULT_INK = INK_COLORS[0][1];
 
@@ -85,7 +93,7 @@ function SignaturePad({ onUse }) {
     try {
       let sig;
       if (tab === 'draw') sig = trimmedPng(recolored(canvasRef.current, color), 6);
-      else if (tab === 'type') sig = textPng(typed.trim(), fontCss(font, 96), color);
+      else if (tab === 'type') { await loadFont(font, typed.trim()); sig = textPng(typed.trim(), fontCss(font, 96), color); }
       else sig = await imageFileToPng(fileList[0]);
       if (!sig) throw new Error('Draw your signature first');
       onUse(sig);
@@ -122,7 +130,7 @@ function SignaturePad({ onUse }) {
               </button>
             ))}
           </div>
-          <p className="tl-muted">Styles come from the fonts installed on this device.</p>
+          <p className="tl-muted">Includes open-licence fonts bundled with the app, plus any handwriting fonts installed on this device.</p>
           <div className="tl-row tl-gap"><button type="button" className="tl-btn" onClick={() => use()} disabled={!typed.trim()}>Use this signature</button></div>
         </>
       )}

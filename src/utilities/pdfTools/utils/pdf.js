@@ -158,3 +158,27 @@ export async function writeMetadata(bytes, fields, { strip = false } = {}) {
   doc.setModificationDate(new Date());
   return doc.save();
 }
+
+// Build a PDF from a plan: [{ index, rotate }] in the new page order (0-based source page,
+// extra clockwise turn in degrees). A page may appear twice (duplicate); leave one out to delete it.
+export async function organisePdf(bytes, plan) {
+  if (!plan.length) throw new Error('You cannot remove every page');
+  const src = await load(bytes);
+  const out = await PDFDocument.create();
+  const copies = await out.copyPages(src, plan.map((p) => p.index));
+  copies.forEach((page, i) => {
+    const turn = ((plan[i].rotate || 0) % 360 + 360) % 360;
+    if (turn) page.setRotation(degrees((page.getRotation().angle + turn) % 360));
+    out.addPage(page);
+  });
+  return out.save();
+}
+
+// Move item `from` so it ends up at position `to` (both 0-based); returns a new array.
+export function moveItem(list, from, to) {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+  const next = [...list];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}

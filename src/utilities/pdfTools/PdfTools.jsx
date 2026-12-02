@@ -4,11 +4,13 @@ import { downloadFile } from '../../utils/clipboard';
 import { useToolState } from '../../utils/toolState';
 import { extractPages, mergePdfs, pdfInfo, removePages, rotatePages } from './utils/pdf';
 import { formatBytes, parsePageRanges } from './utils/pages';
+import { OrganiseMode } from './Organise';
 import { ImagesMode, MetadataMode, NumbersMode, SplitMode, TextMode, WatermarkMode, baseName } from './Modes';
 
 const MODE_GROUPS = [
   ['Pages', [
     ['merge', 'Merge PDFs'],
+    ['organise', 'Organise pages (visual)'],
     ['split', 'Split'],
     ['extract', 'Extract / reorder pages'],
     ['remove', 'Remove pages'],
@@ -24,7 +26,7 @@ const MODE_GROUPS = [
 ];
 
 // Modes with their own options screen (Modes.jsx).
-const PANELS = { split: SplitMode, numbers: NumbersMode, watermark: WatermarkMode, metadata: MetadataMode, images: ImagesMode, text: TextMode };
+const PANELS = { organise: OrganiseMode, split: SplitMode, numbers: NumbersMode, watermark: WatermarkMode, metadata: MetadataMode, images: ImagesMode, text: TextMode };
 
 export function PdfTools() {
   const [mode, setMode] = useToolState('mode', 'merge');

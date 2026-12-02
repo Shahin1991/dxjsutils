@@ -102,3 +102,20 @@ test('properties can be read, edited and removed completely', async () => {
   expect(doc.catalog.get(PDFName.of('Metadata'))).toBeUndefined();
   expect(await pdf.readMetadata(stripped)).toMatchObject({ title: '', author: '', producer: '', created: '' });
 });
+
+test('organise: reorder, turn, duplicate and drop pages', async () => {
+  const { PDFDocument } = require('pdf-lib');
+  const { organisePdf, moveItem } = require('../utilities/pdfTools/utils/pdf');
+  const doc = await PDFDocument.create();
+  [100, 200, 300].forEach((w) => doc.addPage([w, 50]));
+  const bytes = await doc.save();
+  const out = await PDFDocument.load(await organisePdf(bytes, [{ index: 2, rotate: 0 }, { index: 0, rotate: 90 }, { index: 0, rotate: 0 }]));
+  expect(out.getPageCount()).toBe(3);
+  expect(out.getPage(0).getWidth()).toBe(300);
+  expect(out.getPage(1).getRotation().angle).toBe(90);
+  expect(out.getPage(2).getRotation().angle).toBe(0);
+  await expect(organisePdf(bytes, [])).rejects.toThrow(/every page/);
+  expect(moveItem(['a', 'b', 'c'], 0, 2)).toEqual(['b', 'c', 'a']);
+  expect(moveItem(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
+  expect(moveItem(['a', 'b'], 0, 5)).toEqual(['a', 'b']);
+});

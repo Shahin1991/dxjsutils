@@ -68,3 +68,31 @@ export async function extractText(bytes, onProgress) {
   }
   return pages;
 }
+
+// Small pictures of every page, in order, for the page organiser. onThumb(index, blobUrl) is called
+// as each is ready; the caller owns (and must revoke) the URLs. Stops early if isCancelled() is true.
+export async function renderThumbs(bytes, onThumb, isCancelled = () => false, width = 180) {
+  const doc = await open(bytes);
+  try {
+    for (let n = 1; n <= doc.numPages && !isCancelled(); n += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      const page = await doc.getPage(n);
+      const base = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({ scale: width / base.width });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // eslint-disable-next-line no-await-in-loop
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      // eslint-disable-next-line no-await-in-loop
+      const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.8));
+      if (blob && !isCancelled()) onThumb(n - 1, URL.createObjectURL(blob), canvas.width / canvas.height);
+      page.cleanup();
+    }
+  } finally {
+    doc.destroy();
+  }
+}
