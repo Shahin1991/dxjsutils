@@ -311,7 +311,7 @@ export const HELP = {
     inputs: 'Amounts, rates in percent, years and cash flows.',
     outputs: 'The calculated figures, plus a month-by-month schedule for loans.',
     example: 'Loan 250,000 at 6.5% over 25 years → about 1,688 a month',
-    tips: ['Rates are annual percentages: type 6.5 for 6.5%.', 'Included: loan, compound interest, future/present value, NPV, IRR, XIRR, ROI, payback, CAGR, Rule of 72, inflation-adjusted return, WACC and leverage ratio.', 'For information only. A lender may show slightly different figures.'],
+    tips: ['Rates are annual percentages: type 6.5 for 6.5%.', 'Flat Rate ↔ Reducing Rate: a flat rate charges interest on the whole loan for the whole term, so the same payment equals a much higher rate on the falling balance. Compare lenders on the reducing-balance rate. Fees are not included.', 'Included: loan, flat/reducing rate, compound interest, future/present value, NPV, IRR, XIRR, ROI, payback, CAGR, Rule of 72, inflation-adjusted return, WACC and leverage ratio.', 'For information only. A lender may show slightly different figures.'],
   },
   'unit-converter': {
     summary: 'Convert between units of length, weight, temperature, area, volume, speed, time, data size, pressure and energy.',

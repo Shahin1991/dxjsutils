@@ -53,6 +53,21 @@ export function amortizationSchedule(principal, annualRatePct, payments) {
   return { payment: pay, rows };
 }
 
+
+// The yearly rate (monthly compounding, on the falling balance) at which `payments` equal monthly payments repay `principal`.
+function reducingRateFor(principal, monthlyPayment, payments) {
+  if (monthlyPayment * payments <= principal) return 0;
+  let low = 0;
+  let high = 1; // 100% a month: far above any real loan
+  for (let i = 0; i < 100; i += 1) {
+    const mid = (low + high) / 2;
+    const pay = (principal * mid) / (1 - (1 + mid) ** -payments);
+    if (pay > monthlyPayment) high = mid;
+    else low = mid;
+  }
+  return ((low + high) / 2) * 12 * 100;
+}
+
 // ---- calculators ----------------------------------------------------------
 // Each field: { key, label, def, hint?, kind?: 'number' | 'list' | 'dated' | 'select', options? }
 // compute(values) -> { rows: [{ label, value, unit?: 'money' | 'pct' | 'num' | 'years' | 'x' , note? }], table? }
@@ -85,6 +100,43 @@ export const CALCULATORS = [
           { label: 'Total paid', value: total, unit: 'money' },
           { label: 'Total interest', value: total - principal, unit: 'money' },
           { label: 'Number of payments', value: months, unit: 'num' },
+        ],
+        table: { columns: ['Month', 'Payment', 'Principal', 'Interest', 'Balance'], rows: sched.rows.map((r) => [r.period, r.payment, r.principal, r.interest, r.balance]) },
+      };
+    },
+  },
+  {
+    id: 'flat-rate',
+    name: 'Flat Rate ↔ Reducing Rate',
+    description: 'A "flat" rate charges interest on the full loan for the whole term. This shows the higher rate it equals on the falling balance, which is the rate to compare between lenders.',
+    fields: [
+      { key: 'amount', label: 'Loan amount', def: '100000' },
+      { key: 'rate', label: 'Rate (% a year)', def: '5' },
+      { key: 'term', label: 'Term', def: '5' },
+      { key: 'unit', label: 'Term unit', kind: 'select', def: 'years', options: [['years', 'Years'], ['months', 'Months']] },
+      { key: 'direction', label: 'The rate above is', kind: 'select', def: 'flat', options: [['flat', 'A flat rate'], ['reducing', 'A reducing-balance rate']] },
+    ],
+    compute: (v) => {
+      const principal = positive(N(v, 'amount', 'Loan amount'), 'Loan amount');
+      const rate = N(v, 'rate', 'Rate');
+      if (rate < 0) throw new Error('Rate cannot be negative');
+      const term = positive(N(v, 'term', 'Term'), 'Term');
+      const months = v.unit === 'months' ? term : term * 12;
+      if (!Number.isInteger(months)) throw new Error('Term must be a whole number of months');
+      const years = months / 12;
+      const flat = v.direction === 'flat';
+      const monthly = flat ? (principal + principal * (rate / 100) * years) / months : amortizationSchedule(principal, rate, months).payment;
+      const reducing = flat ? reducingRateFor(principal, monthly, months) : rate;
+      const total = monthly * months;
+      const sched = amortizationSchedule(principal, reducing, months);
+      return {
+        rows: [
+          { label: 'Monthly payment', value: monthly, unit: 'money' },
+          { label: 'Total interest', value: total - principal, unit: 'money' },
+          flat
+            ? { label: 'Equivalent reducing-balance rate', value: reducing, unit: 'pct' }
+            : { label: 'Equivalent flat rate', value: ((total - principal) / principal / years) * 100, unit: 'pct' },
+          { label: 'Not included', value: 'Fees such as processing and insurance. Ask the lender for the full cost.', unit: 'text' },
         ],
         table: { columns: ['Month', 'Payment', 'Principal', 'Interest', 'Balance'], rows: sched.rows.map((r) => [r.period, r.payment, r.principal, r.interest, r.balance]) },
       };
