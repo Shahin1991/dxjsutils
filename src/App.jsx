@@ -89,6 +89,7 @@ const UTILITY_COMPONENTS = {
   "barcode-reader": lazy(() => import('./utilities/barcodeReader/BarcodeReader').then((m) => ({ default: m.BarcodeReader }))),
   "boarding-pass": lazy(() => import('./utilities/boardingPass/BoardingPass').then((m) => ({ default: m.BoardingPass }))),
   "pdf-sign": lazy(() => import('./utilities/pdfSign/PdfSign').then((m) => ({ default: m.PdfSign }))),
+  "pdf-redact": lazy(() => import('./utilities/pdfRedact/PdfRedact').then((m) => ({ default: m.PdfRedact }))),
   "image-metadata": lazy(() => import('./utilities/imageMetadata/ImageMetadata').then((m) => ({ default: m.ImageMetadata }))),
 };
 

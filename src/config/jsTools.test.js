@@ -454,3 +454,28 @@ test('pdf sign: text colour and font choices reach the PDF', async () => {
   expect(text).toMatch(/Times-Roman/);
   expect(text).toMatch(/Courier/);
 });
+
+test('pdf redact: boxed pages become pictures, others are copied', async () => {
+  const { PDFDocument } = require('pdf-lib');
+  const { buildRedactedPdf, boxesToPixels, boxFromDrag } = require('../utilities/pdfRedact/utils/redactPdf');
+  const doc = await PDFDocument.create();
+  doc.addPage([600, 800]).drawText('SECRET-ONE');
+  doc.addPage([600, 800]).drawText('KEEP-TWO');
+  const bytes = await doc.save({ useObjectStreams: false });
+  const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'));
+  const asked = [];
+  const out = await buildRedactedPdf(bytes, { 0: [{ x: 0, y: 0, w: 0.5, h: 0.1 }] }, async (i, list) => { asked.push([i, list.length]); return { bytes: png, kind: 'png' }; });
+  expect(asked).toEqual([[0, 1]]);
+  const result = await PDFDocument.load(out);
+  expect(result.getPageCount()).toBe(2);
+  expect(result.getPage(0).getSize()).toEqual({ width: 600, height: 800 });
+  const raw = Buffer.from(await (await PDFDocument.load(out)).save({ useObjectStreams: false })).toString('latin1');
+  expect(raw).toMatch(/Image/);
+  await expect(buildRedactedPdf(Uint8Array.from([1, 2, 3]), {}, async () => null)).rejects.toThrow(/could not be read/);
+  expect(boxesToPixels([{ x: 0.5, y: 0.5, w: 0.6, h: 0.6 }], 100, 200)).toEqual([{ x: 50, y: 100, w: 50, h: 100 }]);
+  const drag = boxFromDrag({ x: 0.6, y: 0.7 }, { x: 0.2, y: 0.1 });
+  expect([drag.x, drag.y]).toEqual([0.2, 0.1]);
+  expect(drag.w).toBeCloseTo(0.4);
+  expect(drag.h).toBeCloseTo(0.6);
+  expect(boxFromDrag({ x: 0.5, y: 0.5 }, { x: 0.5001, y: 0.9 })).toBeNull();
+});

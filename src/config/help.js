@@ -546,6 +546,13 @@ export const HELP = {
     outputs: 'A new signed PDF that downloads.',
     tips: ['Arrow keys nudge the selected item (Shift for bigger steps); Delete removes it.', 'Tick "Flatten" to lock form fields so they cannot be changed.', 'Your PDF and signature are never uploaded or saved.', 'This adds a visual signature, not a certificate-based digital signature.'],
   },
+  'pdf-redact': {
+    summary: 'Black out sensitive parts of a PDF before sharing it. Covered pages become pictures, so the hidden text is truly removed, not just painted over.',
+    howTo: ['Drop a PDF.', 'Drag on a page to cover an area. Click a box to select it; Delete removes it.', 'Move through the pages with ◀ ▶ and add boxes wherever needed.', 'Pick a sharpness and press Save redacted PDF.'],
+    inputs: 'A PDF and the areas to cover.',
+    outputs: 'A new PDF where each page with a black-out box is a flat picture.',
+    tips: ['A black rectangle drawn over a PDF (in most editors) hides nothing: the text underneath can still be copied. This tool avoids that by replacing the page.', 'Pages without boxes keep their selectable text and exact quality.', 'Covered pages cannot be searched or selected afterwards.', 'Check the result before sending it: open the saved file and try to select text under a box.', 'Password-protected PDFs must be unlocked first. Your file is never uploaded.'],
+  },
   'chart-maker': {
     summary: 'Make line, area, column, stacked column, bar and scatter charts, or animated bar and line races, from a spreadsheet, CSV or JSON. Download them as PNG, SVG or video.',
     howTo: ['Paste data (you can copy cells straight from Excel) or open a .csv, .xlsx, .ods or .json file.', 'Pick a chart type, the column for the X axis and one or more columns to plot.', 'To compare groups in a long list (for example sales per region), choose the group column under "Split into series by".', 'Hover the chart, or focus it and use the arrow keys, to read exact values. Download as PNG, SVG or the chart data as CSV.', 'For an animation, pick Bar race or Line race. The X column is time: each value (a date, month, year or step) becomes one frame. Press Play, drag the slider, or download a video.'],
