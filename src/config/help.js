@@ -584,7 +584,15 @@ export const GENERAL_HELP = {
     'Press ? (or click the ? button in the header) for help on the tool you are using.',
     'What you type is kept while you switch between tools (in memory only, cleared when you reload). Use ✕ Clear on an input to empty it, or ↺ Reset in the header to start a tool fresh with its sample data.',
     'A few tools (DNS Lookup, Certificate Inspector, HTTP Request Tester, HTTP Mock Server, Currency Converter) make network or system calls a browser blocks, so they only appear in the desktop app.',
-    'Your data stays in your browser. Tools run on your device, and nothing you type, paste or open is uploaded. The only exceptions are the desktop-app tools that exist to contact a server (DNS Lookup, Certificate Inspector, HTTP Tester, Currency Converter); they send only the request you ask for.',
+    'Your data stays on your device. See "Privacy and your data" below for exactly what that means.',
+  ],
+  privacy: [
+    'In the browser, the app is blocked from sending what you type, paste or open to other websites. Tools run on your device.',
+    'Exception 1: the Markdown Editor preview shows pictures from the web if your text links to one. That asks the picture\'s website for it, and that website can see the request.',
+    'Exception 2: the desktop-app tools that exist to contact a server (DNS Lookup, Certificate Inspector, HTTP Tester) send the request you ask for. The Currency Converter fetches exchange rates from a public package host; it does not send your amounts.',
+    'The Scam Link Checker never opens, fetches or checks the links you paste. It only reads the text.',
+    'Like any website, whoever hosts this app can see that your browser loaded it.',
+    'Expenses, due dates, calendar notes and bookmarks are saved in this browser only. Clearing browser data, a private window, or (on Safari) a week of not using the site can erase them, and the desktop app keeps its own copy. The app asks the browser to keep them, but the browser may refuse. Use Backup & Restore to keep a copy of your own.',
   ],
   shortcuts: [
     ['Ctrl/Cmd + K', 'Open the command palette'],

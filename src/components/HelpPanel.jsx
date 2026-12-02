@@ -102,6 +102,12 @@ export function HelpCenter({ onSelect, initialId }) {
             <li key={t}>{t}</li>
           ))}
         </ul>
+        <h2>Privacy and your data</h2>
+        <ul>
+          {GENERAL_HELP.privacy.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
         <h2>Keyboard shortcuts</h2>
         <table className="help-shortcuts">
           <tbody>
