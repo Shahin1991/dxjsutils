@@ -44,3 +44,46 @@ test('draw plan: crop, then turn, then resize the turned picture', () => {
   expect(p).toMatchObject({ angle: 90, scaleX: -1, scaleY: 1 });
   expect(drawPlan(10, 10, { rotate: -90 }).angle).toBe(270);
 });
+
+test('draw plan: an extra scale shrinks the result', () => {
+  expect(drawPlan(400, 300, { scale: 0.5 }).canvas).toEqual({ w: 200, h: 150 });
+  expect(drawPlan(400, 300, { scale: 1 }).canvas).toEqual({ w: 400, h: 300 });
+});
+
+describe('fitToSize', () => {
+  const { fitToSize } = require('../utilities/imageTools/utils/targetSize');
+  // Fake encoder: size grows with quality and with pixel area.
+  const enc = (base) => async (q, s) => ({ size: base * q * s * s });
+
+  test('returns the highest quality that fits, without shrinking', async () => {
+    const r = await fitToSize(enc(1000), 500);
+    expect(r.met).toBe(true);
+    expect(r.scale).toBe(1);
+    expect(r.result.size).toBeLessThanOrEqual(500);
+    expect(r.quality).toBeGreaterThan(0.49);
+  });
+  test('already small enough keeps full quality', async () => {
+    const r = await fitToSize(enc(100), 500);
+    expect(r).toMatchObject({ met: true, quality: 1, scale: 1 });
+  });
+  test('shrinks only when the lowest quality is still too big', async () => {
+    const r = await fitToSize(enc(1000), 20);
+    expect(r.met).toBe(true);
+    expect(r.scale).toBeLessThan(1);
+    expect(r.result.size).toBeLessThanOrEqual(20);
+  });
+  test('lossless formats can only shrink', async () => {
+    const r = await fitToSize(async (q, s) => ({ size: 1000 * s * s }), 300, { lossy: false });
+    expect(r.met).toBe(true);
+    expect(r.quality).toBe(1);
+    expect(r.scale).toBeLessThan(1);
+  });
+  test('reports the smallest attempt when nothing fits', async () => {
+    const r = await fitToSize(enc(1000), 0.0001);
+    expect(r.met).toBe(false);
+    expect(r.scale).toBeLessThan(0.2);
+  });
+  test('rejects a missing limit', async () => {
+    await expect(fitToSize(enc(1), 0)).rejects.toThrow(/above 0/);
+  });
+});

@@ -3,6 +3,7 @@ import { PDFDocument } from 'pdf-lib';
 import { FileDrop } from '../../components/FileDrop';
 import { saveFile, saveFiles } from '../../utils/files';
 import { ASPECTS, clampCrop, cropFromDrag, drawPlan } from './utils/transform';
+import { fitToSize } from './utils/targetSize';
 
 const FORMATS = [['image/png', 'PNG', 'png'], ['image/jpeg', 'JPEG', 'jpg'], ['image/webp', 'WebP', 'webp']];
 
@@ -24,24 +25,39 @@ function loadImage(file) {
 async function render(file, mime, quality, options) {
   const { img, url } = await loadImage(file);
   try {
-    const plan = drawPlan(img.naturalWidth, img.naturalHeight, options);
-    const canvas = document.createElement('canvas');
-    canvas.width = plan.canvas.w;
-    canvas.height = plan.canvas.h;
-    const ctx = canvas.getContext('2d');
-    if (mime === 'image/jpeg') {
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    ctx.imageSmoothingQuality = 'high';
-    ctx.translate(plan.canvas.w / 2, plan.canvas.h / 2);
-    ctx.scale(plan.scaleX, plan.scaleY);
-    ctx.rotate((plan.angle * Math.PI) / 180);
-    const { source: s, draw: d } = plan;
-    ctx.drawImage(img, s.x, s.y, s.w, s.h, -d.w / 2, -d.h / 2, d.w, d.h);
-    const blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
-    if (!blob) throw new Error(`Your browser can't encode ${mime}`);
-    return { blob, width: canvas.width, height: canvas.height };
+    return await renderImage(img, mime, quality, options);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function renderImage(img, mime, quality, options) {
+  const plan = drawPlan(img.naturalWidth, img.naturalHeight, options);
+  const canvas = document.createElement('canvas');
+  canvas.width = plan.canvas.w;
+  canvas.height = plan.canvas.h;
+  const ctx = canvas.getContext('2d');
+  if (mime === 'image/jpeg') {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.translate(plan.canvas.w / 2, plan.canvas.h / 2);
+  ctx.scale(plan.scaleX, plan.scaleY);
+  ctx.rotate((plan.angle * Math.PI) / 180);
+  const { source: s, draw: d } = plan;
+  ctx.drawImage(img, s.x, s.y, s.w, s.h, -d.w / 2, -d.h / 2, d.w, d.h);
+  const blob = await new Promise((res) => canvas.toBlob(res, mime, quality));
+  if (!blob) throw new Error(`Your browser can't encode ${mime}`);
+  return { blob, size: blob.size, width: canvas.width, height: canvas.height };
+}
+
+// Decode once, then search for the best quality that fits under the limit.
+async function renderUnder(file, mime, limitBytes, options) {
+  const { img, url } = await loadImage(file);
+  try {
+    const fit = await fitToSize((q, scale) => renderImage(img, mime, q, { ...options, scale }), limitBytes, { lossy: mime !== 'image/png' });
+    return { ...fit.result, fit };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -113,6 +129,8 @@ export function ImageTools() {
   const [aspect, setAspect] = useState('free');
   const [crop, setCrop] = useState(null);
   const [natural, setNatural] = useState(null);
+  const [limitOn, setLimitOn] = useState(false);
+  const [limitKb, setLimitKb] = useState(200);
   const [results, setResults] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -192,10 +210,10 @@ export function ImageTools() {
       const out = [];
       for (const f of files) {
         // eslint-disable-next-line no-await-in-loop
-        const r = await render(f, format, quality, options);
+        const r = limitOn ? await renderUnder(f, format, Number(limitKb) * 1024, options) : await render(f, format, quality, options);
         const url = URL.createObjectURL(r.blob);
         urls.current.push(url);
-        out.push({ name: `${f.name.replace(/\.[^.]+$/, '')}.${ext}`, blob: r.blob, url, original: f.size, width: r.width, height: r.height });
+        out.push({ name: `${f.name.replace(/\.[^.]+$/, '')}.${ext}`, blob: r.blob, url, original: f.size, width: r.width, height: r.height, fit: r.fit });
       }
       setResults(out);
     } catch (e) {
@@ -298,7 +316,8 @@ export function ImageTools() {
 
       <div className="it-panel it-row">
         <label>Format <select value={format} onChange={(e) => setFormat(e.target.value)}>{FORMATS.map(([m, l]) => <option key={m} value={m}>{l}</option>)}</select></label>
-        <label>Quality {Math.round(quality * 100)}% <input type="range" min="0.1" max="1" step="0.05" value={quality} disabled={!lossy} onChange={(e) => setQuality(+e.target.value)} /></label>
+        <label>Quality {Math.round(quality * 100)}% <input type="range" min="0.1" max="1" step="0.05" value={quality} disabled={!lossy || limitOn} onChange={(e) => setQuality(+e.target.value)} /></label>
+        <label><input type="checkbox" checked={limitOn} onChange={(e) => setLimitOn(e.target.checked)} /> Keep under <input type="number" min={1} value={limitKb} disabled={!limitOn} onChange={(e) => setLimitKb(e.target.value)} style={{ width: 70 }} /> KB</label>
         <button type="button" className="it-btn" disabled={!files.length || busy} onClick={convert}>{busy ? 'Working…' : 'Convert'}</button>
         <button type="button" className="it-btn secondary" disabled={!files.length || busy} onClick={toPdf}>Export as PDF</button>
       </div>
@@ -312,7 +331,12 @@ export function ImageTools() {
                 <tr key={r.name}>
                   <td><img src={r.url} alt="" className="it-thumb" /></td>
                   <td>{r.name}</td>
-                  <td>{kb(r.original)} → {kb(r.blob.size)}</td>
+                  <td>
+                    {kb(r.original)} → {kb(r.blob.size)}
+                    {r.fit && (r.fit.met
+                      ? <div className="it-muted">{r.fit.scale < 1 ? `quality ${Math.round(r.fit.quality * 100)}%, shrunk to ${Math.round(r.fit.scale * 100)}%` : `quality ${Math.round(r.fit.quality * 100)}%`}</div>
+                      : <div className="it-err">Could not get under {limitKb} KB; this is the smallest possible.</div>)}
+                  </td>
                   <td>{r.width}×{r.height}</td>
                   <td><button type="button" className="it-btn secondary" onClick={() => saveFile(r.name, r.blob)}>Save</button></td>
                 </tr>

@@ -62,10 +62,12 @@ export function resizedSize(w, h, resize = { mode: 'none' }) {
 //   drawImage(img, source.x, source.y, source.w, source.h, -draw.w / 2, -draw.h / 2, draw.w, draw.h).
 // Scaling before rotating makes the flips mirror the finished (rotated) image, which is what
 // "flip horizontally" means to the person looking at it.
-export function drawPlan(imgW, imgH, { crop, rotate = 0, flipH = false, flipV = false, resize } = {}) {
+export function drawPlan(imgW, imgH, { crop, rotate = 0, flipH = false, flipV = false, resize, scale } = {}) {
   const c = crop ? clampCrop(crop, imgW, imgH) : { x: 0, y: 0, w: imgW, h: imgH };
   const turned = rotatedSize(c.w, c.h, rotate);
-  const out = resizedSize(turned.w, turned.h, resize);
+  let out = resizedSize(turned.w, turned.h, resize);
+  // Extra shrink on top of the resize (used when fitting under a size limit).
+  if (scale > 0 && scale < 1) out = { w: px(out.w * scale), h: px(out.h * scale) };
   // Draw size before rotation: the output size turned back.
   const draw = rotatedSize(out.w, out.h, rotate);
   return {
