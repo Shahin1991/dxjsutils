@@ -8,7 +8,8 @@ import { InstructionBanner } from './components/InstructionBanner';
 import { CommandPalette } from './components/CommandPalette';
 import { SaveNotice } from './components/SaveNotice';
 import { BackupReminder } from './components/BackupReminder';
-import { readJSON, writeJSON } from './utils/storage';
+import { askToPersist, readJSON, writeJSON } from './utils/storage';
+import { collectBackup } from './utilities/backupRestore/utils/backup';
 import { ToolIdContext, clearToolState } from './utils/toolState';
 
 // Static import paths are required so webpack can split each utility into its own chunk.
@@ -132,6 +133,15 @@ function App() {
   const [favorites, setFavorites] = useState(() => readJSON('favorites', []));
   const [recents, setRecents] = useState(() => readJSON('recents', []));
   const currentUtilityId = route.view === 'utility' ? route.id : null;
+
+  // Records live only in this browser, so ask it not to clear them (once there is something to lose).
+  useEffect(() => {
+    try {
+      if (Object.keys(collectBackup(localStorage).data).length) askToPersist();
+    } catch (e) {
+      // storage blocked: nothing saved
+    }
+  }, []);
 
   useEffect(() => writeJSON('favorites', favorites), [favorites]);
   useEffect(() => writeJSON('recents', recents), [recents]);

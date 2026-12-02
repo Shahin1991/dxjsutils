@@ -43,11 +43,3 @@ export function readRecovery() {
   }
 }
 
-// Ask the browser not to clear this site's data when space runs low.
-export function askToPersist() {
-  try {
-    navigator.storage?.persist?.().catch(() => {});
-  } catch (e) {
-    // not supported: nothing to do
-  }
-}

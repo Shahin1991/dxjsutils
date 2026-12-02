@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FileDrop } from '../../components/FileDrop';
 import { saveFile } from '../../utils/files';
+import { persistenceStatus } from '../../utils/storage';
 import { formatBytes } from '../pdfTools/utils/pages';
 import { decryptFile, encryptFile, encryptedName, isEncryptedFile } from '../textEncryption/utils/aes';
 import {
@@ -50,6 +51,11 @@ export function BackupRestore() {
   const contents = useMemo(() => (storage ? collectBackup(storage) : null), [storage, refresh]); // eslint-disable-line react-hooks/exhaustive-deps
   const last = storage ? lastBackupAt(storage) : null;
   const undo = storage ? readUndo(storage) : null;
+
+  const [kept, setKept] = useState('unsupported');
+  useEffect(() => {
+    persistenceStatus().then(setKept);
+  }, []);
 
   // Back up
   const [lock, setLock] = useState(false);
@@ -165,6 +171,9 @@ export function BackupRestore() {
       <div className="tl-panel">
         <h3 className="br-heading">Back up</h3>
         <p className="tl-muted">{last ? `Last backup: ${formatDate(last)}.` : 'You have not saved a backup on this device yet.'}</p>
+        {kept === 'not-granted' && (
+          <p className="tl-muted">This browser has not promised to keep your data. It may clear it if space runs low or the site goes unused for a while, so a backup matters.</p>
+        )}
         {entries.length === 0 ? (
           <p>There is nothing saved yet.</p>
         ) : (

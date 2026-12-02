@@ -7,7 +7,8 @@ import { AllItems, Costs, Upcoming } from './Views';
 import { buildIcs, coveredUntil, fingerprint } from './utils/ics';
 import { blankForm, itemToForm, markDone, markNotified, reminderText, removeItem, resolveTrial, saveItem, upcomingGroups } from './utils/items';
 import { shiftDays, status, today } from './utils/schedule';
-import { STORAGE_KEY, askToPersist, loadState, readRecovery, saveState } from './utils/store';
+import { askToPersist } from '../../utils/storage';
+import { STORAGE_KEY, loadState, readRecovery, saveState } from './utils/store';
 
 const TABS = [['upcoming', 'Upcoming'], ['all', 'All items'], ['costs', 'Costs'], ['settings', 'Reminders & backup']];
 
