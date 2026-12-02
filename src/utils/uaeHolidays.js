@@ -12,7 +12,8 @@ function islamicHoliday(date) {
   const { month: m, day: d } = p;
   if (m === 1 && d === 1) return 'Islamic New Year';
   if (m === 3 && d === 12) return "Prophet's Birthday";
-  if (m === 10 && d <= 3) return 'Eid Al Fitr';
+  // Eid Al Fitr is 1-3 Shawwal, plus the 30th of Ramadan when Ramadan has 30 days (u.ae public holidays page).
+  if ((m === 10 && d <= 3) || (m === 9 && d === 30)) return 'Eid Al Fitr';
   if (m === 12 && d === 9) return 'Arafat Day';
   if (m === 12 && d >= 10 && d <= 12) return 'Eid Al Adha';
   return null;
