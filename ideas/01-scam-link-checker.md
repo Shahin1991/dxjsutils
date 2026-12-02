@@ -33,7 +33,8 @@ Everyone with a phone, especially older relatives who get "your parcel is held" 
 - The URL API is used directly; nothing was shared with `urlTools`.
 - The brand, shortener, ending and phrase lists are short, hand-kept lists in `utils/warnings.js` and `utils/phrases.js`. Phrases are English only.
 
-- Known limits: look-alike notation such as `evil[.]top` or `hxxp://` is not read; a link with Chinese text typed straight against it is missed; file names such as `README.md` are reported as links because the ending is a real one; a web address carried inside another link (a redirect) is not followed or flagged.
+- Also reads `hxxp://evil[.]top`, link text typed against Chinese/Japanese/Korean words, and a bare number like `192.168.1.1` inside a sentence. Skips `README.md`-style file names and `you.at`-style missing spaces. Warns when a link carries another address inside it (redirect), but never follows it.
+- Known limits: a short everyday word before a two-letter ending (`me.in`) is read as a missing space, so a real site like that is missed unless it has a path or `www.`; a brand name in the page name on a few public sites (GitHub, Wikipedia, Reddit and similar) is ignored; English wording only; brand, shortener and ending lists are hand-kept and unverified.
 
 ## Caveats
 

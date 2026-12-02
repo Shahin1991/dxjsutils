@@ -61,7 +61,7 @@ export function ScamCheck() {
   return (
     <div className="tl-container">
       <h2 className="tl-title">🎣 Scam Link Checker</h2>
-      <p className="tl-desc">Got an unexpected text or email? See where its links really go and what looks wrong, before you tap anything.</p>
+      <p className="tl-desc">Got an unexpected text or email? See which website each link points to and what looks wrong, before you tap anything.</p>
       <div className="tl-panel">
         <label className="tl-label" htmlFor="sc-in">Paste a link or the whole message</label>
         <ClearableTextarea

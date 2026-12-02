@@ -1,5 +1,5 @@
 // The warning signs a link can show. Each is a plain statement of what is odd, never a verdict.
-import { labelsOf } from './domain';
+import { labelsOf, registrableDomain } from './domain';
 
 // Services whose links hide the real destination.
 const SHORTENERS = new Set([
@@ -48,6 +48,34 @@ const BRANDS = [
   { name: 'E-ZPass', key: 'ezpass', domains: ['e-zpassny.com', 'ezpassnj.com', 'e-zpassiag.com'] },
 ];
 
+// Sites where anyone can make a page named after a company, so a brand in the path means little.
+const PUBLIC_PAGES = new Set(['github.com', 'gitlab.com', 'wikipedia.org', 'reddit.com', 'medium.com', 'youtube.com', 'x.com', 'twitter.com']);
+
+// Options that usually hold the address a link passes you on to.
+const REDIRECT_OPTIONS = /^(url|u|q|link|to|goto|go|target|dest|destination|continue|next|return|returnurl|redirect|redirect_uri|redirect_url|redir|r)$/i;
+const ADDRESS_IN_TEXT = /https?:[/\\]+([^\s/\\?#&"'<>]+)/i;
+const BARE_HOST = /^(?:https?:)?(?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:[/?#:]|$)/i;
+
+const decoded = (text) => {
+  try {
+    return decodeURIComponent(text);
+  } catch (e) {
+    return text;
+  }
+};
+
+// The website another address tucked inside this link would send you to, if it is a different one.
+function passedOnTo(url, domain) {
+  const options = [...url.searchParams].filter(([name]) => REDIRECT_OPTIONS.test(name)).map(([, value]) => value);
+  const inside = [url.search, url.hash, url.pathname].map(decoded).join(' ');
+  const hosts = [
+    ...options.map((v) => (BARE_HOST.exec(v) || [])[1]),
+    (ADDRESS_IN_TEXT.exec(inside) || [])[1],
+  ].filter(Boolean);
+  const others = hosts.map((h) => registrableDomain(h) || h.toLowerCase()).filter((d) => d !== domain);
+  return others[0] || null;
+}
+
 // Words scammers glue onto a brand name ("appleid", "upsdelivery").
 const SCAM_WORDS = '(?:id|support|help|secure|verify|login|account|online|pay|payment|refund|delivery|redelivery|express|parcel|post|track|tracking|prime)';
 
@@ -73,9 +101,10 @@ function borrowedBrands({ url, host, domain }) {
   }
   // Matched on the end of the host too: "googleapis.com" counts as a suffix of its own, so each
   // subdomain of it has a different registrable domain.
+  const pathCounts = !PUBLIC_PAGES.has(domain);
   const belongsTo = (b) => b.domains.some((d) => domain === d || host === d || host.endsWith(`.${d}`));
   return BRANDS.filter(
-    (b) => !belongsTo(b) && (mentions(beforePath, b) || (!b.skipPath && mentions(path, b)))
+    (b) => !belongsTo(b) && (mentions(beforePath, b) || (pathCounts && !b.skipPath && mentions(path, b)))
   );
 }
 
@@ -102,6 +131,10 @@ export function linkWarnings(link) {
   const ending = isIp ? '' : labelsOf(host).pop();
   if (UNUSUAL_ENDINGS.has(ending)) {
     add('ending', `Unusual ending “.${ending}”`, `Addresses ending in .${ending} are often used by scams. Banks, delivery firms and government offices rarely use them.`);
+  }
+  const next = passedOnTo(url, domain);
+  if (next) {
+    add('redirect', 'Passes you on to another website', `This link has another address inside it and may send you on to ${next}. Do not trust a link just because it starts with a familiar name.`);
   }
   borrowedBrands(link).forEach((brand) => {
     add('brand', `Mentions ${brand.name}, but is a different website`, `The real website is ${domain}. This tool does not know it as one of ${brand.name}’s addresses.`);

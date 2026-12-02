@@ -532,12 +532,12 @@ export const HELP = {
     tips: ['Boarding passes contain personal data: this tool does not keep it after you leave.', 'Dates in the barcode are day-of-year, so the year is estimated.', 'The digital signature (security data) is shown but cannot be verified here.'],
   },
   'scam-check': {
-    summary: 'Check a suspicious text, email or link: see the website it really goes to and the warning signs, without opening it.',
-    howTo: ['Copy the message or link (press and hold it; do not tap it) and paste it into the box.', 'Read the large website name under each link: that is where it really goes.', 'Read each warning, then follow "What to do instead".'],
+    summary: 'Check a suspicious text, email or link: see which website each link points to and the warning signs, without opening it.',
+    howTo: ['Copy the message or link (press and hold it; do not tap it) and paste it into the box.', 'Read the large website name under each link: that is the website the address points to.', 'Read each warning, then follow "What to do instead".'],
     inputs: 'A link, or the whole text of a message.',
-    outputs: 'For each link, the real website, whether it is an IP address and any warning signs; plus scam wording found in the message.',
-    example: 'https://paypal.com@account-check.top → really goes to account-check.top',
-    tips: ['Nothing is opened, fetched or uploaded.', 'No warnings does not mean a link is genuine. This tool has no list of known scam sites.', 'Wording is only checked in English.', 'The list of website endings is built into the app, so a very new ending may be read wrongly.'],
+    outputs: 'For each link, the website it points to, whether it is an IP address and any warning signs; plus scam wording found in the message.',
+    example: 'https://paypal.com@account-check.top → opens account-check.top',
+    tips: ['Nothing is opened, fetched or uploaded.', 'No warnings does not mean a link is genuine. This tool has no list of known scam sites.', 'Wording is only checked in English.', 'A link can still forward you somewhere else once opened. The tool flags shorteners and addresses tucked inside a link, but cannot follow them.', 'The list of website endings is built into the app, so a very new ending may be read wrongly.'],
   },
   'pdf-sign': {
     summary: 'Sign a PDF and fill it in: add your signature, text, dates and ticks anywhere, and complete its form fields.',

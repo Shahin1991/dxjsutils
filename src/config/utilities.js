@@ -34,7 +34,7 @@ export const UTILITIES = [
   { id: "hash-generator", name: "Hash Generator", icon: "#️⃣", category: "Encoding & Security", description: "Generate MD5, SHA-1, SHA-256 and SHA-512 hashes.", version: '1.0.0' },
   { id: "jwt-decoder", name: "JWT Decoder", icon: "🔓", category: "Encoding & Security", description: "Decode JWT header and payload and check expiry.", version: '1.0.0' },
   { id: "card-validator", name: "Card / IBAN Validator", icon: "💳", category: "Encoding & Security", description: "Validate card numbers (Luhn) and IBANs (MOD-97) offline.", version: '1.0.0' },
-  { id: "scam-check", name: "Scam Link Checker", icon: "🎣", category: "Encoding & Security", description: "Paste a suspicious text or link to see where it really goes and what looks wrong. Nothing is opened.", version: '1.0.0' },
+  { id: "scam-check", name: "Scam Link Checker", icon: "🎣", category: "Encoding & Security", description: "Paste a suspicious text or link to see which website each link points to and what looks wrong. Nothing is opened.", version: '1.0.0' },
   { id: "cheatsheet", name: "Cheatsheet", icon: "📚", category: "Reference", description: "Searchable command reference for Git, Docker, Linux and more.", version: '1.0.0' },
   { id: "image-tools", name: "Image Tools", icon: "🖼️", category: "Media", description: "Resize, crop, rotate, convert and compress images, or combine them into a PDF.", version: '1.0.0' },
   { id: "qr-code-generator", name: "QR Code Generator", icon: "🔳", category: "Media", description: "Generate QR codes for URLs, text and Wi-Fi.", version: '1.0.0' },

@@ -90,6 +90,29 @@ describe('checkMessage: finding links', () => {
     expect(Date.now() - started).toBeLessThan(2000);
   });
 
+  test('links written the way security notes "defang" them are still found', () => {
+    expect(domains('hxxp://evil[.]top/login')).toEqual(['evil.top']);
+    expect(domains('Open hxxps://pay-now(.)xyz/a today')).toEqual(['pay-now.xyz']);
+    expect(domains('go to evil[dot]top/x')).toEqual(['evil.top']);
+  });
+
+  test('text in Chinese, Japanese or Korean typed against a link is not part of it', () => {
+    expect(domains('请访问evil.top/login')).toEqual(['evil.top']);
+    expect(domains('点击 https://evil.top/login请尽快')).toEqual(['evil.top']);
+    expect(domains('请点击evil.top请尽快')).toEqual(['evil.top']);
+  });
+
+  test('a number-only link inside a sentence is found when it looks like an address', () => {
+    expect(domains('Log in at 192.168.1.1 now')).toEqual(['192.168.1.1']);
+    expect(domains('We ship version 1.2.3.4 of the app')).toEqual([]);
+  });
+
+  test('file names and everyday words are not read as links', () => {
+    expect(domains('Read the README.md file, then run setup.py or build.sh')).toEqual([]);
+    expect(domains('Is that you.at the door? Meet me.in the hall')).toEqual([]);
+    expect(domains('see README.md/page')).toEqual(['readme.md']); // a path makes it a link
+  });
+
   test('an empty or link-free message has no links', () => {
     expect(domains('')).toEqual([]);
     expect(domains('See you at 5 pm.')).toEqual([]);
@@ -173,6 +196,24 @@ describe('checkMessage: warning signs on links', () => {
     'https://etisalat.com', 'https://hsbc.com.hk', 'https://firebasestorage.googleapis.com/v0',
   ])('a company’s other addresses are not called someone else’s: %s', (url) => {
     expect(ids(url)).toEqual([]);
+  });
+
+  test('a link that passes you on to another website says which', () => {
+    const w = warning('https://www.google.com/url?q=https%3A%2F%2Fevil-site.top%2Flogin&sa=D', 'redirect');
+    expect(w.detail).toContain('evil-site.top');
+    expect(ids('https://example.org/go?redirect=evil-site.top/a')).toContain('redirect');
+    expect(ids('https://example.org/out/https://evil-site.top')).toContain('redirect');
+  });
+
+  test('a link that only mentions its own site, or has ordinary options, is not a redirect', () => {
+    expect(ids('https://www.example.org/share?url=https://example.org/page')).toEqual([]);
+    expect(ids('https://example.org/search?q=cheap+flights&page=2')).toEqual([]);
+  });
+
+  test('a brand name in the page name on a public site is not called a fake', () => {
+    expect(ids('https://github.com/microsoft/vscode')).toEqual([]);
+    expect(ids('https://en.wikipedia.org/wiki/PayPal')).toEqual([]);
+    expect(ids('https://evil.top/paypal/login')).toContain('brand');
   });
 
   test('a malformed address is reported, not silently dropped', () => {

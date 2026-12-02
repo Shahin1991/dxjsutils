@@ -14,14 +14,32 @@ const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 const RUN_ON = /[,;，、！？；：（）—–]|\p{So}/u;
 // Endings common enough that "Paypal-Secure.Com" is a link and not a missing space.
 const COMMON_ENDING = /^(com|net|org|top|xyz)$/i;
+// Chinese, Japanese and Korean text has no spaces, so it can be typed straight against a link.
+const CJK = '[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}]';
+const CJK_BEFORE_LINK = new RegExp(`^${CJK}+(?=[a-z0-9])`, 'iu');
+const CJK_AFTER_LINK = new RegExp(`[a-z0-9](${CJK}[^.]*)$`, 'iu');
+// File names that happen to be real website endings ("README.md", "setup.py").
+const FILE_ENDING = /^(md|py|sh|pl|rs|so|ps|pm)$/i;
+// "you.at" and "me.in" are two words and a missing space, not websites.
+const SENTENCE_GLUE = { first: /^(you|me|it|that|this|them|him|her|us|we|there|here|now|out|back)$/i, ending: /^(at|is|in|it|me|to|so|us|as|be|by|do|go|he|my|no|of|on|or|we)$/i };
+
+// Undoes the way security notes disguise a link so it cannot be clicked: "hxxp://evil[.]top".
+const refang = (text) => text.replace(/\bhxxp(s?):/gi, 'http$1:').replace(/[[({]\s*(?:\.|dot)\s*[\])}]/gi, '.');
+
+// A bare number counts as an address inside a sentence only if it looks like one ("192.168.1.1", not "1.2.3.4").
+const looksLikeAddress = (ip) => ip.split('.').every((n) => +n <= 255) && ip.split('.').some((n) => +n >= 100);
 
 // Cuts off words typed straight after the website name ("evil.top,now"). Anything before an "@"
 // is kept, so the cut can never hide the website that would really open.
 function cutRunOn(link) {
   const [, scheme = '', authority] = link.match(/^([a-z]+:[/\\]+)?([^/\\?#]*)/i);
   const at = authority.lastIndexOf('@') + 1;
-  const stop = authority.slice(at).search(RUN_ON);
-  return stop === -1 ? link : scheme + authority.slice(0, at + stop);
+  const host = authority.slice(at);
+  const cuts = [host.search(RUN_ON)];
+  const cjk = host.match(CJK_AFTER_LINK);
+  if (cjk) cuts.push(host.length - cjk[1].length);
+  const stop = Math.min(...cuts.filter((c) => c !== -1));
+  return Number.isFinite(stop) ? scheme + authority.slice(0, at + stop) : link;
 }
 
 // Drops the full stop, comma or closing bracket that belongs to the sentence, not the link.
@@ -68,8 +86,12 @@ function bareLink(text, alone) {
   // "name@bank.com" is an email address; "paypal.com@evil.top" is a disguised link.
   if (at !== -1 && !hasPath && !/\.(com|net|org|gov|edu|co\.[a-z]{2})$/i.test(authority.slice(0, at))) return null;
   const written = authority.slice(at + 1).replace(/:\d+$/, '');
-  if (IPV4.test(written)) return alone || hasPath || /:\d+$/.test(authority) ? describe(text, url) : null;
-  const ending = written.split('.').pop();
+  if (IPV4.test(written)) return alone || hasPath || /:\d+$/.test(authority) || looksLikeAddress(written) ? describe(text, url) : null;
+  const labels = written.split('.');
+  const ending = labels.pop();
+  const plain = !alone && !hasPath && !/^www\./i.test(written);
+  if (plain && FILE_ENDING.test(ending)) return null;
+  if (plain && labels.length === 1 && SENTENCE_GLUE.first.test(labels[0]) && SENTENCE_GLUE.ending.test(ending)) return null;
   // "Thanks.It is urgent" is a missing space, not a link.
   const sentenceBreak = /^\p{Lu}\p{Ll}+$/u.test(ending) && !COMMON_ENDING.test(ending);
   if (sentenceBreak && !alone && !hasPath && !/^www\./i.test(written)) return null;
@@ -77,7 +99,8 @@ function bareLink(text, alone) {
 }
 
 // Returns the links in order, and `rest`: the message with the links blanked out.
-export function findLinks(message) {
+export function findLinks(original) {
+  const message = refang(original);
   const found = [];
   const withoutSchemeLinks = message.replace(WITH_SCHEME, (match, index) => {
     const text = tidy(match);
@@ -87,11 +110,12 @@ export function findLinks(message) {
   });
   const rest = withoutSchemeLinks.replace(BARE, (match, index) => {
     if (index > 0 && JOINED.test(withoutSchemeLinks[index - 1])) return match;
-    const text = tidy(match);
+    const lead = (match.match(CJK_BEFORE_LINK) || [''])[0];
+    const text = tidy(match.slice(lead.length));
     const link = bareLink(text, text === tidy(message.trim()));
     if (!link) return match;
-    found.push({ index, link });
-    return ' '.repeat(text.length) + match.slice(text.length);
+    found.push({ index: index + lead.length, link });
+    return lead + ' '.repeat(text.length) + match.slice(lead.length + text.length);
   });
   const seen = new Set();
   const links = found
