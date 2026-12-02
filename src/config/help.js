@@ -553,6 +553,13 @@ export const HELP = {
     outputs: 'A new PDF where each page with a black-out box is a flat picture.',
     tips: ['A black rectangle drawn over a PDF (in most editors) hides nothing: the text underneath can still be copied. This tool avoids that by replacing the page.', 'Pages without boxes keep their selectable text and exact quality.', 'Covered pages cannot be searched or selected afterwards.', 'Check the result before sending it: open the saved file and try to select text under a box.', 'Password-protected PDFs must be unlocked first. Your file is never uploaded.'],
   },
+  'scan-cleanup': {
+    summary: 'Turn photos of paper into clean, straight scans and save them as a PDF or images. Handy for receipts, forms and letters.',
+    howTo: ['Drop one or more photos of pages.', 'Drag the four blue dots onto the corners of the paper. The page is straightened as if photographed from above.', 'Pick a style: Brighten (colour), Greyscale, or Black & white for text.', 'Choose the page size and press Save PDF.'],
+    inputs: 'Photos (JPEG, PNG, WebP…) of pages.',
+    outputs: 'A PDF with one page per photo, or the cleaned images.',
+    tips: ['Black & white copes with shadows and uneven light, and gives the smallest, sharpest text.', 'Use the Turn button if a page comes out sideways.', 'Photograph the page on a darker surface so its edges are easy to see.', 'Corners can be moved with the arrow keys (Shift for bigger steps).', 'Text is not recognised: the PDF is pictures of pages, not searchable. Your photos are never uploaded.'],
+  },
   'chart-maker': {
     summary: 'Make line, area, column, stacked column, bar and scatter charts, or animated bar and line races, from a spreadsheet, CSV or JSON. Download them as PNG, SVG or video.',
     howTo: ['Paste data (you can copy cells straight from Excel) or open a .csv, .xlsx, .ods or .json file.', 'Pick a chart type, the column for the X axis and one or more columns to plot.', 'To compare groups in a long list (for example sales per region), choose the group column under "Split into series by".', 'Hover the chart, or focus it and use the arrow keys, to read exact values. Download as PNG, SVG or the chart data as CSV.', 'For an animation, pick Bar race or Line race. The X column is time: each value (a date, month, year or step) becomes one frame. Press Play, drag the slider, or download a video.'],

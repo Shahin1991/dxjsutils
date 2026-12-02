@@ -78,6 +78,7 @@ export const UTILITIES = [
   { id: "boarding-pass", name: "Boarding Pass Decoder", icon: "🎫", category: "Aviation", description: "Decode IATA boarding pass barcode data (BCBP).", version: '1.0.0' },
   { id: "pdf-sign", name: "Sign & Fill PDF", icon: "✒️", category: "Media", description: "Add signatures, text and dates to PDFs and fill form fields.", version: '1.0.0' },
   { id: "pdf-redact", name: "Redact PDF", icon: "🕶️", category: "Media", description: "Black out names, numbers and addresses so the hidden text is really removed.", version: '1.0.0' },
+  { id: "scan-cleanup", name: "Scan Cleanup", icon: "📑", category: "Media", description: "Straighten and clean photos of paper, then save them as a PDF.", version: '1.0.0' },
   { id: "chart-maker", name: "Chart Maker", icon: "📉", category: "Productivity", description: "Chart a spreadsheet, CSV or JSON as line, bar, area or scatter; export PNG or SVG.", version: '1.0.0' },
   { id: "image-metadata", name: "Image Metadata", icon: "🕵️", category: "Media", description: "View and remove hidden photo data such as GPS location.", version: '1.0.0' },
 ];

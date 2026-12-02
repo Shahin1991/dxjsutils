@@ -479,3 +479,57 @@ test('pdf redact: boxed pages become pictures, others are copied', async () => {
   expect(drag.h).toBeCloseTo(0.6);
   expect(boxFromDrag({ x: 0.5, y: 0.5 }, { x: 0.5001, y: 0.9 })).toBeNull();
 });
+
+describe('scan cleanup maths', () => {
+  const { warp, outputSize, isConvexQuad, enhance, placeOnPage, rectToQuad } = require('../utilities/scanCleanup/utils/scan');
+  const make = (w, h, fn) => {
+    const data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) { const v = fn(x, y); data.set([v, v, v, 255], (y * w + x) * 4); }
+    return { data, width: w, height: h };
+  };
+  test('output size follows the longer opposite edges and is capped', () => {
+    expect(outputSize([[0, 0], [100, 0], [100, 50], [0, 50]])).toEqual({ w: 100, h: 50 });
+    expect(outputSize([[0, 0], [100, 0], [90, 50], [10, 50]])).toEqual({ w: 100, h: 51 });
+    expect(outputSize([[0, 0], [5000, 0], [5000, 2500], [0, 2500]], 2480)).toEqual({ w: 2480, h: 1240 });
+  });
+  test('only a proper four-sided shape is accepted', () => {
+    expect(isConvexQuad([[0, 0], [10, 0], [10, 10], [0, 10]])).toBe(true);
+    expect(isConvexQuad([[0, 0], [10, 10], [10, 0], [0, 10]])).toBe(false); // bow-tie
+    expect(() => warp(make(4, 4, () => 0), [[0, 0], [10, 10], [10, 0], [0, 10]], 4, 4)).toThrow(/four-sided/);
+  });
+  test('the identity quad leaves the picture unchanged', () => {
+    const src = make(8, 6, (x, y) => x * 20 + y);
+    const out = warp(src, [[0, 0], [8, 0], [8, 6], [0, 6]], 8, 6);
+    expect(Array.from(out.data)).toEqual(Array.from(src.data));
+    expect(rectToQuad([[0, 0], [8, 0], [8, 6], [0, 6]], 8, 6)[0]).toBeCloseTo(1);
+  });
+  test('a tilted page is straightened: the inner square fills the output', () => {
+    // 40×40 picture, white 20×20 square in the middle on black; quad = that square.
+    const src = make(40, 40, (x, y) => (x >= 10 && x < 30 && y >= 10 && y < 30 ? 255 : 0));
+    const out = warp(src, [[10, 10], [30, 10], [30, 30], [10, 30]], 20, 20);
+    expect(Math.min(...Array.from(out.data).filter((_, i) => i % 4 === 0))).toBe(255);
+  });
+  test('black & white keeps ink and drops an uneven shadow', () => {
+    // Page brightness ramps 200→120 left to right (a shadow); one dark stroke at x=30.
+    const img = make(60, 40, (x) => (x === 30 ? 30 : 200 - x));
+    enhance(img, 'bw');
+    const at = (x, y) => img.data[(y * 60 + x) * 4];
+    expect(at(30, 20)).toBe(0);
+    expect(at(5, 20)).toBe(255);
+    expect(at(55, 20)).toBe(255);
+  });
+  test('brighten turns grey paper white', () => {
+    const img = make(20, 20, (x, y) => (x === 3 && y === 3 ? 40 : 150));
+    enhance(img, 'color');
+    expect(img.data[(10 * 20 + 10) * 4]).toBe(255);
+    expect(img.data[(3 * 20 + 3) * 4]).toBeLessThan(40);
+  });
+  test('a scan is placed as large as fits, turned to match the page', () => {
+    const p = placeOnPage(1000, 1400, 'a4');
+    expect(p.pageW).toBeCloseTo(595.28);
+    expect(p.width).toBeCloseTo(595.28);
+    expect(p.height).toBeCloseTo(833.39);
+    expect(placeOnPage(1400, 1000, 'a4').pageW).toBeCloseTo(841.89);
+    expect(placeOnPage(800, 400, 'fit')).toMatchObject({ pageW: 600, pageH: 300 });
+  });
+});

@@ -90,6 +90,7 @@ const UTILITY_COMPONENTS = {
   "boarding-pass": lazy(() => import('./utilities/boardingPass/BoardingPass').then((m) => ({ default: m.BoardingPass }))),
   "pdf-sign": lazy(() => import('./utilities/pdfSign/PdfSign').then((m) => ({ default: m.PdfSign }))),
   "pdf-redact": lazy(() => import('./utilities/pdfRedact/PdfRedact').then((m) => ({ default: m.PdfRedact }))),
+  "scan-cleanup": lazy(() => import('./utilities/scanCleanup/ScanCleanup').then((m) => ({ default: m.ScanCleanup }))),
   "image-metadata": lazy(() => import('./utilities/imageMetadata/ImageMetadata').then((m) => ({ default: m.ImageMetadata }))),
 };
 
