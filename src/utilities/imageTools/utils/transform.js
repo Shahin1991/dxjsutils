@@ -39,9 +39,16 @@ export function rotatedSize(w, h, rotate) {
 }
 
 // Final size for a resize option, given the size after crop and rotation.
-// resize: { mode: 'none' } | { mode: 'fit', maxW, maxH, enlarge } | { mode: 'percent', percent }
+// resize: { mode: 'none' } | { mode: 'exact', w, h } | { mode: 'fit', maxW, maxH, enlarge } | { mode: 'percent', percent }
 export function resizedSize(w, h, resize = { mode: 'none' }) {
   let scale = 1;
+  if (resize.mode === 'exact') {
+    const w = Math.round(Number(resize.w));
+    const h = Math.round(Number(resize.h));
+    if (!(w >= 1 && h >= 1)) throw new Error('Enter a width and a height');
+    if (w > MAX_SIDE || h > MAX_SIDE) throw new Error(`The largest side allowed is ${MAX_SIDE}`);
+    return { w, h };
+  }
   if (resize.mode === 'percent') {
     scale = Number(resize.percent) / 100;
     if (!(scale > 0)) throw new Error('Enter a percentage above 0');

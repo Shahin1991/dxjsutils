@@ -4,6 +4,7 @@ import { FileDrop } from '../../components/FileDrop';
 import { saveFile, saveFiles } from '../../utils/files';
 import { ASPECTS, clampCrop, cropFromDrag, drawPlan } from './utils/transform';
 import { applyRedactions, cleanRegion, REDACT_MODES } from './utils/redact';
+import { PHOTO_PRESETS, centeredCrop, presetPixels, tileSheet } from './utils/presets';
 import { fitToSize } from './utils/targetSize';
 
 const FORMATS = [['image/png', 'PNG', 'png'], ['image/jpeg', 'JPEG', 'jpg'], ['image/webp', 'WebP', 'webp']];
@@ -75,7 +76,7 @@ function imageFilesFrom(list, prefix) {
 }
 
 // Drag on the picture to choose the area to keep. Coordinates are in the image's own pixels.
-function CropBox({ file, natural, crop, aspect, onChange }) {
+function CropBox({ file, natural, crop, ratio, onChange }) {
   const [url, setUrl] = useState('');
   const wrap = useRef(null);
   const start = useRef(null);
@@ -101,7 +102,7 @@ function CropBox({ file, natural, crop, aspect, onChange }) {
     if (!start.current) return;
     const end = toImage(e);
     if (Math.abs(end.x - start.current.x) < 2 && Math.abs(end.y - start.current.y) < 2) return;
-    onChange(cropFromDrag(start.current, end, ASPECTS[aspect], natural.w, natural.h));
+    onChange(cropFromDrag(start.current, end, ratio, natural.w, natural.h));
   };
   const up = () => { start.current = null; };
   const pct = (v, total) => `${(v / total) * 100}%`;
@@ -170,6 +171,8 @@ export function ImageTools() {
   const [aspect, setAspect] = useState('free');
   const [crop, setCrop] = useState(null);
   const [natural, setNatural] = useState(null);
+  const [preset, setPreset] = useState(''); // '' or a PHOTO_PRESETS id
+  const [custom, setCustom] = useState({ w: 35, h: 45, dpi: 300 });
   const [hideOn, setHideOn] = useState(false);
   const [hideMode, setHideMode] = useState('box');
   const [regions, setRegions] = useState([]);
@@ -187,6 +190,7 @@ export function ImageTools() {
     setNatural(null);
     setCrop(null);
     setRegions([]);
+    setPreset('');
     if (!single) {
       setCropOn(false);
       setHideOn(false);
@@ -268,6 +272,41 @@ export function ImageTools() {
     setBusy(false);
   };
 
+  // Copies of the finished photo tiled on a 6 × 4 in sheet (1800 × 1200 px) for printing at a shop.
+  const printSheet = async () => {
+    setBusy(true);
+    setError('');
+    try {
+      const { blob, width, height } = await render(files[0], 'image/jpeg', 0.95, options);
+      const bmp = await createImageBitmap(blob);
+      const sheet = document.createElement('canvas');
+      sheet.width = 1800;
+      sheet.height = 1200;
+      const ctx = sheet.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, sheet.width, sheet.height);
+      const cells = tileSheet(width, height, sheet.width, sheet.height);
+      if (!cells.length) throw new Error('The photo is too big to fit on a 6 × 4 in sheet at 300 dpi');
+      cells.forEach((c) => {
+        if (c.rotated) {
+          ctx.save();
+          ctx.translate(c.x + c.w / 2, c.y + c.h / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(bmp, -height / 2, -width / 2, height, width);
+          ctx.restore();
+        } else ctx.drawImage(bmp, c.x, c.y, c.w, c.h);
+        ctx.strokeStyle = '#ccc';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(c.x + 0.5, c.y + 0.5, c.w - 1, c.h - 1);
+      });
+      const out = await new Promise((res) => sheet.toBlob(res, 'image/jpeg', 0.95));
+      await saveFile(`${files[0].name.replace(/\.[^.]+$/, '')}-print-sheet.jpg`, out);
+    } catch (e) {
+      setError(e.message);
+    }
+    setBusy(false);
+  };
+
   const toPdf = async () => {
     setBusy(true);
     setError('');
@@ -295,6 +334,19 @@ export function ImageTools() {
 
   const lossy = format !== 'image/png';
   const setR = (patch) => setResize((r) => ({ ...r, ...patch }));
+  const presetDef = PHOTO_PRESETS.find((p) => p.id === preset);
+  const presetSize = presetDef ? presetPixels(preset === 'custom' ? { wMm: Number(custom.w) || 1, hMm: Number(custom.h) || 1 } : presetDef, Number(custom.dpi) || 300) : null;
+  const ratio = presetSize ? presetSize.w / presetSize.h : ASPECTS[aspect];
+  const choosePreset = (id) => {
+    setPreset(id);
+    if (!id) { setResize((r) => ({ ...r, mode: 'none' })); return; }
+    const def = PHOTO_PRESETS.find((p) => p.id === id);
+    const size = presetPixels(id === 'custom' ? { wMm: Number(custom.w) || 1, hMm: Number(custom.h) || 1 } : def, Number(custom.dpi) || 300);
+    setCropOn(true);
+    setAspect('free');
+    if (natural) setCrop(centeredCrop(natural.w, natural.h, size.w / size.h));
+    setResize((r) => ({ ...r, mode: 'exact', w: size.w, h: size.h }));
+  };
   const cropField = (key, value) => setCrop((c) => clampCrop({ ...(c || { x: 0, y: 0, w: natural.w, h: natural.h }), [key]: Number(value) || 0 }, natural.w, natural.h));
 
   return (
@@ -312,11 +364,30 @@ export function ImageTools() {
       {files.length > 0 && (
         <div className="it-panel">
           <div className="it-row">
+            <label>Photo size
+              <select value={preset} disabled={!single || !natural} onChange={(e) => choosePreset(e.target.value)} aria-label="Photo size for a form">
+                <option value="">None</option>
+                {PHOTO_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+            </label>
+            {!single && <span className="it-muted">Photo sizes work on one image at a time.</span>}
+            {preset === 'custom' && (
+              <>
+                <label>Width <input type="number" min={1} value={custom.w} onChange={(e) => setCustom((c) => ({ ...c, w: e.target.value }))} style={{ width: 64 }} /> mm</label>
+                <label>Height <input type="number" min={1} value={custom.h} onChange={(e) => setCustom((c) => ({ ...c, h: e.target.value }))} style={{ width: 64 }} /> mm</label>
+                <label><input type="number" min={72} max={600} value={custom.dpi} onChange={(e) => setCustom((c) => ({ ...c, dpi: e.target.value }))} style={{ width: 64 }} /> dpi</label>
+                <button type="button" className="it-btn secondary" onClick={() => choosePreset('custom')}>Apply</button>
+              </>
+            )}
+            {presetSize && <span className="it-muted">→ {presetSize.w}×{presetSize.h} px. Drag the crop to frame the face; check the size your authority asks for.</span>}
+          </div>
+          <div className="it-row it-gap">
             <label>Resize
               <select value={resize.mode} onChange={(e) => setR({ mode: e.target.value })}>
                 <option value="none">Keep size</option>
                 <option value="fit">Fit inside</option>
                 <option value="percent">By percentage</option>
+                {resize.mode === 'exact' && <option value="exact" disabled>Photo size (set by preset)</option>}
               </select>
             </label>
             {resize.mode === 'fit' && (
@@ -344,7 +415,7 @@ export function ImageTools() {
             {cropOn && natural && (
               <>
                 <label>Shape
-                  <select value={aspect} onChange={(e) => { setAspect(e.target.value); setCrop(null); }}>
+                  <select value={aspect} onChange={(e) => { setAspect(e.target.value); setCrop(null); if (preset) choosePreset(''); }}>
                     {Object.keys(ASPECTS).map((a) => <option key={a} value={a}>{a === 'free' ? 'Any' : a}</option>)}
                   </select>
                 </label>
@@ -374,7 +445,7 @@ export function ImageTools() {
           {hideOn && natural && <p className="it-muted it-gap">Drag on the picture to hide an area. A black box is the safest; blur and pixelate are strong but a box leaves nothing to recover. The saved file contains only the hidden version.</p>}
           {hideOn && natural && !cropOn && <RegionBox file={single} natural={natural} regions={regions} mode={hideMode} onAdd={(r) => setRegions((rs) => [...rs, r])} />}
           {hideOn && cropOn && <p className="it-muted it-gap">Turn off Crop to draw hidden areas; they are kept and still applied.</p>}
-          {cropOn && natural && <CropBox file={single} natural={natural} crop={crop} aspect={aspect} onChange={setCrop} />}
+          {cropOn && natural && <CropBox file={single} natural={natural} crop={crop} ratio={ratio} onChange={setCrop} />}
           {preview && <div className="it-muted it-gap">Size: {preview}</div>}
         </div>
       )}
@@ -385,6 +456,7 @@ export function ImageTools() {
         <label><input type="checkbox" checked={limitOn} onChange={(e) => setLimitOn(e.target.checked)} /> Keep under <input type="number" min={1} value={limitKb} disabled={!limitOn} onChange={(e) => setLimitKb(e.target.value)} style={{ width: 70 }} /> KB</label>
         <button type="button" className="it-btn" disabled={!files.length || busy} onClick={convert}>{busy ? 'Working…' : 'Convert'}</button>
         <button type="button" className="it-btn secondary" disabled={!files.length || busy} onClick={toPdf}>Export as PDF</button>
+        {presetSize && single && <button type="button" className="it-btn secondary" disabled={busy} onClick={printSheet} title="Fills a 6 × 4 in sheet with copies, ready to print">Print sheet (6×4 in)</button>}
       </div>
       {error && <p className="it-err">⚠ {error}</p>}
       {results.length > 0 && (

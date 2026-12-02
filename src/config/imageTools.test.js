@@ -100,3 +100,30 @@ describe('hiding parts of a picture', () => {
     expect(effectStrength({ w: 600, h: 300 })).toEqual({ cell: 50, blur: 60 });
   });
 });
+
+describe('photo presets', () => {
+  const { presetPixels, mmToPx, centeredCrop, tileSheet, PHOTO_PRESETS } = require('../utilities/imageTools/utils/presets');
+  test('sizes in millimetres become pixels at a resolution', () => {
+    expect(mmToPx(25.4, 300)).toBe(300);
+    expect(presetPixels(PHOTO_PRESETS[0], 300)).toEqual({ w: 413, h: 531 });
+    expect(presetPixels(PHOTO_PRESETS[1], 300)).toEqual({ w: 600, h: 600 });
+  });
+  test('exact resize gives exactly the asked size', () => {
+    expect(resizedSize(4000, 3000, { mode: 'exact', w: 413, h: 531 })).toEqual({ w: 413, h: 531 });
+    expect(() => resizedSize(10, 10, { mode: 'exact', w: 0, h: 5 })).toThrow(/width and a height/);
+  });
+  test('a centred crop has the right shape and stays inside', () => {
+    expect(centeredCrop(4000, 3000, 35 / 45)).toEqual({ x: 833, y: 0, w: 2333, h: 3000 });
+    expect(centeredCrop(300, 600, 1)).toEqual({ x: 0, y: 150, w: 300, h: 300 });
+  });
+  test('copies tile onto a sheet, using whichever way round fits more', () => {
+    const cells = tileSheet(413, 531, 1800, 1200);
+    expect(cells.length).toBeGreaterThanOrEqual(6);
+    cells.forEach((c) => {
+      expect(c.x).toBeGreaterThanOrEqual(0);
+      expect(c.x + c.w).toBeLessThanOrEqual(1800);
+      expect(c.y + c.h).toBeLessThanOrEqual(1200);
+    });
+    expect(tileSheet(2000, 2000, 1800, 1200)).toEqual([]);
+  });
+});
