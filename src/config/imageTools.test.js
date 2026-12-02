@@ -87,3 +87,16 @@ describe('fitToSize', () => {
     await expect(fitToSize(enc(1), 0)).rejects.toThrow(/above 0/);
   });
 });
+
+describe('hiding parts of a picture', () => {
+  const { cleanRegion, effectStrength } = require('../utilities/imageTools/utils/redact');
+  test('regions are normalised and kept inside the image', () => {
+    expect(cleanRegion({ x: 110, y: 70, w: -100, h: -50 }, 400, 300)).toEqual({ x: 10, y: 20, w: 100, h: 50, mode: 'box' });
+    expect(cleanRegion({ x: 350, y: 250, w: 200, h: 200, mode: 'blur' }, 400, 300)).toEqual({ x: 350, y: 250, w: 50, h: 50, mode: 'blur' });
+    expect(cleanRegion({ x: 10, y: 10, w: 1, h: 40 }, 400, 300)).toBeNull();
+  });
+  test('blur and pixelate strength scale with the region and never go weak', () => {
+    expect(effectStrength({ w: 30, h: 30 })).toEqual({ cell: 8, blur: 8 });
+    expect(effectStrength({ w: 600, h: 300 })).toEqual({ cell: 50, blur: 60 });
+  });
+});

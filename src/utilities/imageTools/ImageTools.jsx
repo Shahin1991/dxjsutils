@@ -3,6 +3,7 @@ import { PDFDocument } from 'pdf-lib';
 import { FileDrop } from '../../components/FileDrop';
 import { saveFile, saveFiles } from '../../utils/files';
 import { ASPECTS, clampCrop, cropFromDrag, drawPlan } from './utils/transform';
+import { applyRedactions, cleanRegion, REDACT_MODES } from './utils/redact';
 import { fitToSize } from './utils/targetSize';
 
 const FORMATS = [['image/png', 'PNG', 'png'], ['image/jpeg', 'JPEG', 'jpg'], ['image/webp', 'WebP', 'webp']];
@@ -31,7 +32,8 @@ async function render(file, mime, quality, options) {
   }
 }
 
-async function renderImage(img, mime, quality, options) {
+async function renderImage(source, mime, quality, options) {
+  const img = options.regions?.length ? applyRedactions(source, options.regions) : source;
   const plan = drawPlan(img.naturalWidth, img.naturalHeight, options);
   const canvas = document.createElement('canvas');
   canvas.width = plan.canvas.w;
@@ -117,6 +119,45 @@ function CropBox({ file, natural, crop, aspect, onChange }) {
   );
 }
 
+// Drag on the picture to add a rectangle to hide. Existing rectangles are outlined.
+function RegionBox({ file, natural, regions, mode, onAdd }) {
+  const [url, setUrl] = useState('');
+  const [drag, setDrag] = useState(null);
+  const wrap = useRef(null);
+  useEffect(() => {
+    const u = URL.createObjectURL(file);
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [file]);
+  const toImage = (e) => {
+    const r = wrap.current.getBoundingClientRect();
+    return {
+      x: Math.min(Math.max(0, ((e.clientX - r.left) / r.width) * natural.w), natural.w),
+      y: Math.min(Math.max(0, ((e.clientY - r.top) / r.height) * natural.h), natural.h),
+    };
+  };
+  const down = (e) => { e.preventDefault(); wrap.current.setPointerCapture?.(e.pointerId); const p = toImage(e); setDrag({ a: p, b: p }); };
+  const move = (e) => drag && setDrag({ a: drag.a, b: toImage(e) });
+  const up = () => {
+    if (drag) {
+      const r = cleanRegion({ x: drag.a.x, y: drag.a.y, w: drag.b.x - drag.a.x, h: drag.b.y - drag.a.y, mode }, natural.w, natural.h);
+      if (r) onAdd(r);
+    }
+    setDrag(null);
+  };
+  const box = (r, key, live) => (
+    <div key={key} className={`it-crop-rect${live ? ' live' : ''}`} style={{ left: `${(r.x / natural.w) * 100}%`, top: `${(r.y / natural.h) * 100}%`, width: `${(r.w / natural.w) * 100}%`, height: `${(r.h / natural.h) * 100}%` }} />
+  );
+  const live = drag && { x: Math.min(drag.a.x, drag.b.x), y: Math.min(drag.a.y, drag.b.y), w: Math.abs(drag.b.x - drag.a.x), h: Math.abs(drag.b.y - drag.a.y) };
+  return (
+    <div ref={wrap} className="it-crop" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => setDrag(null)}>
+      {url && <img src={url} alt="Drag to choose an area to hide" draggable={false} />}
+      {regions.map((r, i) => box(r, i))}
+      {live && box(live, 'live', true)}
+    </div>
+  );
+}
+
 export function ImageTools() {
   const [files, setFiles] = useState([]);
   const [format, setFormat] = useState('image/jpeg');
@@ -129,6 +170,9 @@ export function ImageTools() {
   const [aspect, setAspect] = useState('free');
   const [crop, setCrop] = useState(null);
   const [natural, setNatural] = useState(null);
+  const [hideOn, setHideOn] = useState(false);
+  const [hideMode, setHideMode] = useState('box');
+  const [regions, setRegions] = useState([]);
   const [limitOn, setLimitOn] = useState(false);
   const [limitKb, setLimitKb] = useState(200);
   const [results, setResults] = useState([]);
@@ -142,8 +186,10 @@ export function ImageTools() {
   useEffect(() => {
     setNatural(null);
     setCrop(null);
+    setRegions([]);
     if (!single) {
       setCropOn(false);
+      setHideOn(false);
       return undefined;
     }
     let live = true;
@@ -190,7 +236,7 @@ export function ImageTools() {
   };
 
   const ext = FORMATS.find((f) => f[0] === format)[2];
-  const options = { crop: cropOn && crop ? crop : null, rotate, flipH, flipV, resize };
+  const options = { crop: cropOn && crop ? crop : null, rotate, flipH, flipV, resize, regions: single && hideOn ? regions : [] };
   let preview = '';
   if (natural) {
     try {
@@ -309,6 +355,25 @@ export function ImageTools() {
               </>
             )}
           </div>
+          <div className="it-row it-gap">
+            <label><input type="checkbox" checked={hideOn} disabled={!single} onChange={(e) => setHideOn(e.target.checked)} /> Hide parts (faces, numbers, addresses)</label>
+            {!single && <span className="it-muted">Works on one image at a time.</span>}
+            {hideOn && natural && (
+              <>
+                <label>Style
+                  <select value={hideMode} onChange={(e) => setHideMode(e.target.value)}>
+                    {Object.entries(REDACT_MODES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </select>
+                </label>
+                <span className="it-muted">{regions.length} hidden</span>
+                <button type="button" className="it-btn secondary" disabled={!regions.length} onClick={() => setRegions((r) => r.slice(0, -1))}>Undo</button>
+                <button type="button" className="it-btn secondary" disabled={!regions.length} onClick={() => setRegions([])}>Clear</button>
+              </>
+            )}
+          </div>
+          {hideOn && natural && <p className="it-muted it-gap">Drag on the picture to hide an area. A black box is the safest; blur and pixelate are strong but a box leaves nothing to recover. The saved file contains only the hidden version.</p>}
+          {hideOn && natural && !cropOn && <RegionBox file={single} natural={natural} regions={regions} mode={hideMode} onAdd={(r) => setRegions((rs) => [...rs, r])} />}
+          {hideOn && cropOn && <p className="it-muted it-gap">Turn off Crop to draw hidden areas; they are kept and still applied.</p>}
           {cropOn && natural && <CropBox file={single} natural={natural} crop={crop} aspect={aspect} onChange={setCrop} />}
           {preview && <div className="it-muted it-gap">Size: {preview}</div>}
         </div>
