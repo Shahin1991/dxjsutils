@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { UNARY, CONSTANTS, fmt } from './utils/scientific';
 
 // fresh: display holds a computed value (constant / function result) that the next digit replaces,
@@ -81,7 +81,9 @@ export function Calculator() {
   const [s, setS] = useState(INIT);
   const [sci, setSci] = useState(false);
   const [deg, setDeg] = useState(true);
-  const press = (k) => setS((p) => reduce(p, k, deg));
+  const degRef = useRef(deg);
+  degRef.current = deg;
+  const press = (k) => setS((p) => reduce(p, k, degRef.current));
 
   useEffect(() => {
     const onKey = (e) => {
@@ -100,12 +102,12 @@ export function Calculator() {
       else if (e.key === 'Backspace') k = 'B';
       if (k) {
         e.preventDefault();
-        press(k);
+        setS((p) => reduce(p, k, degRef.current));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [deg]);
+  }, []);
 
   const label = (k) => (OPS[k] ? OPS[k] : k === 'B' ? '⌫' : k);
 

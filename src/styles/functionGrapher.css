@@ -1,0 +1,15 @@
+/* Function Grapher */
+.fg-line { margin-bottom: 10px; }
+.fg-line input { width: 100%; min-height: 44px; font-family: var(--font-mono); }
+.fg-examples { align-items: center; flex-wrap: wrap; }
+.fg-svg { width: 100%; height: auto; display: block; border: 1px solid var(--border-color); border-radius: 4px; }
+.fg-bg { fill: var(--bg-input); }
+.fg-grid { stroke: var(--border-color-light); stroke-width: 1; }
+.fg-axis { stroke: var(--text-muted); stroke-width: 1.5; }
+.fg-tick { fill: var(--text-muted); font-size: 11px; font-family: var(--font-mono); }
+.fg-curve { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.fg-root { fill: var(--bg-input); stroke-width: 2.5; }
+.fg-controls { flex-wrap: wrap; margin-top: 12px; }
+.fg-h { margin: 0 0 8px; font-size: 15px; }
+.fg-table-wrap { overflow-x: auto; }
+.fg-table-wrap caption { text-align: left; padding-bottom: 6px; }

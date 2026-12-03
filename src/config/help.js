@@ -531,6 +531,14 @@ export const HELP = {
     outputs: 'Each field with its meaning and raw value.',
     tips: ['Boarding passes contain personal data: this tool does not keep it after you leave.', 'Dates in the barcode are day-of-year, so the year is estimated.', 'The digital signature (security data) is shown but cannot be verified here.'],
   },
+  'function-grapher': {
+    summary: 'Draw the graph of a maths rule such as x^2 - 4 or sin(x), and read off its values, zeros and slope.',
+    howTo: ['Type a rule using x in the first box, or tap one of the examples. Add up to two more to compare.', 'Zoom, move or reset the view with the buttons under the graph. “Fit height to curves” frames them for you.', 'Tick “Show the slope” to draw the derivative of function 1 as a dotted line.', 'Read exact values in the table of values, and the points where each curve crosses y = 0 under the graph.'],
+    inputs: 'Rules written with x, numbers, + - * / ^, brackets, pi, e and functions such as sin, cos, sqrt, abs, exp, log.',
+    outputs: 'A graph with axes and grid, the x-values where each function crosses zero, the derivative, and a table of values.',
+    example: 'x^2 - 4 → a parabola crossing zero at x ≈ -2 and 2; slope 2 * x',
+    tips: ['Nothing is saved or sent anywhere. Your entries are cleared when you reload.', 'Write 2x or 2*x for multiply, and x^2 for squared. log(x) is the natural logarithm; use log10(x) for base 10.', 'Angles are in radians, so sin(pi/2) = 1. For degrees write sin(x * pi / 180).', 'Gaps in a curve are where the function is undefined, such as 1/x at 0 or sqrt(x) below 0.', 'Each curve has its own dash pattern as well as colour, so they can be told apart without colour.'],
+  },
   'unit-price': {
     summary: 'Find out which pack or offer is really cheaper by comparing the price per 100 g, 100 ml or item.',
     howTo: ['Pick Weight, Volume or Count.', 'For each offer, type the price and the size of one pack, and pick the unit.', 'For "3 for 10", type 10 as the price and 3 as the packs. For a discount, type the percentage off, or tick Buy one, get one free.', 'The cheapest offer is marked, with how much cheaper it is than the next one.'],
