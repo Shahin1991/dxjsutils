@@ -86,6 +86,7 @@ const UTILITY_COMPONENTS = {
   "metar-decoder": lazy(() => import('./utilities/metarDecoder/MetarDecoder').then((m) => ({ default: m.MetarDecoder }))),
   "scam-check": lazy(() => import('./utilities/scamCheck/ScamCheck').then((m) => ({ default: m.ScamCheck }))),
   "function-grapher": lazy(() => import('./utilities/functionGrapher/FunctionGrapher').then((m) => ({ default: m.FunctionGrapher }))),
+  "flashcards": lazy(() => import('./utilities/flashcards/Flashcards').then((m) => ({ default: m.Flashcards }))),
   "unit-price": lazy(() => import('./utilities/unitPrice/UnitPrice').then((m) => ({ default: m.UnitPrice }))),
   "uae-gratuity": lazy(() => import('./utilities/uaeGratuity/UaeGratuity').then((m) => ({ default: m.UaeGratuity }))),
   "hijri-prayer-times": lazy(() => import('./utilities/hijriPrayer/HijriPrayer').then((m) => ({ default: m.HijriPrayer }))),

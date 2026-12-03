@@ -539,6 +539,14 @@ export const HELP = {
     example: 'x^2 - 4 → a parabola crossing zero at x ≈ -2 and 2; slope 2 * x',
     tips: ['Nothing is saved or sent anywhere. Your entries are cleared when you reload.', 'Write 2x or 2*x for multiply, and x^2 for squared. log(x) is the natural logarithm; use log10(x) for base 10.', 'Angles are in radians, so sin(pi/2) = 1. For degrees write sin(x * pi / 180).', 'Gaps in a curve are where the function is undefined, such as 1/x at 0 or sqrt(x) below 0.', 'Each curve has its own dash pattern as well as colour, so they can be told apart without colour.'],
   },
+  'flashcards': {
+    summary: 'Make decks of question and answer cards and study them so you remember more with less revision.',
+    howTo: ['Name a deck and press Create.', 'In the Cards tab, type one card per line as question | answer, then Add cards.', 'In the Study tab, press Study, read the question, think of the answer, then Show answer.', 'Rate how well you knew it: Again, Hard, Good or Easy. The button shows when you will see the card next.'],
+    inputs: 'Your own questions and answers, typed or pasted as lines with a | between them.',
+    outputs: 'A daily list of cards that are due, and a schedule that spaces the reviews further apart as you learn each card.',
+    example: 'capital of France | Paris → shown again tomorrow, then in 6 days, then roughly every few weeks if you keep answering well',
+    tips: ['Your cards stay on this device and are included in Backup & Restore. Nothing is sent anywhere.', 'In a study session press Space to show the answer and 1 to 4 to rate it.', 'Cards you rate Again come back in the same session and start their spacing again.', 'The app can only tell you what is due when you open it, so study a little most days.', 'Keep cards small: one fact each is easier to remember than a paragraph.'],
+  },
   'unit-price': {
     summary: 'Find out which pack or offer is really cheaper by comparing the price per 100 g, 100 ml or item.',
     howTo: ['Pick Weight, Volume or Count.', 'For each offer, type the price and the size of one pack, and pick the unit.', 'For "3 for 10", type 10 as the price and 3 as the packs. For a discount, type the percentage off, or tick Buy one, get one free.', 'The cheapest offer is marked, with how much cheaper it is than the next one.'],

@@ -6,6 +6,7 @@
 // except caches and this tool's own bookkeeping, so new tools are backed up without changes here.
 import { validateState as validateLedger } from '../../expenseManager/utils/ledger';
 import { validateState as validateDueDates } from '../../dueDates/utils/items';
+import { validateState as validateFlashcards } from '../../flashcards/utils/cards';
 
 export const FORMAT = 1;
 export const META_PREFIX = 'backup:';
@@ -22,7 +23,7 @@ export const MAX_BACKUP_BYTES = 50 * 1024 ** 2;
 const SKIP = [/^currencyRates:/, new RegExp(`^${META_PREFIX}`)];
 
 // Keys that hold records people would be upset to lose; used for the reminder.
-const RECORD_KEYS = ['expenseManager', 'dueDates', 'calendarNotes', 'mindMaps', 'usefulLinks'];
+const RECORD_KEYS = ['expenseManager', 'dueDates', 'flashcards', 'calendarNotes', 'mindMaps', 'usefulLinks'];
 
 const LABELS = {
   expenseManager: 'Expense Manager records',
@@ -31,6 +32,8 @@ const LABELS = {
   'hijriPrayer:settings': 'Hijri Dates & Prayer Times: place and method',
   dueDates: 'Due Dates items and settings',
   'dueDates:unreadable': 'Due Dates: set-aside unreadable data',
+  flashcards: 'Flashcard decks and progress',
+  'flashcards:unreadable': 'Flashcards: set-aside unreadable data',
   calendarNotes: 'Calendar notes',
   usefulLinks: 'Useful Links',
   mindMaps: 'Mind maps',
@@ -46,6 +49,7 @@ const LABELS = {
 const VALIDATORS = {
   expenseManager: validateLedger,
   dueDates: validateDueDates,
+  flashcards: validateFlashcards,
 };
 
 export function labelFor(key) {
