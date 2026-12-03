@@ -2,7 +2,7 @@
 export const CATEGORIES = ['Productivity', 'Developer Tools', 'Encoding & Security', 'Aviation', 'Reference', 'Media'];
 
 export const UTILITIES = [
-  { id: "calculator", name: "Calculator", icon: "🧮", category: "Productivity", description: "Standard calculator with full keyboard support.", version: '1.0.0' },
+  { id: "calculator", name: "Calculator", icon: "🧮", category: "Productivity", description: "Standard and scientific calculator (trig, logs, powers, roots, factorial) with full keyboard support.", keywords: ['scientific', 'sin cos tan', 'logarithm', 'square root', 'exponent', 'factorial'], version: '1.1.0' },
   { id: "calendar", name: "Calendar", icon: "📆", category: "Productivity", description: "Month calendar with UAE weekends, public holidays, week numbers and notes.", version: '1.0.0' },
   { id: "useful-links", name: "Useful Links", icon: "🔗", category: "Productivity", description: "Manage your bookmarked URLs.", version: '1.0.0' },
   { id: "date-diff-calculator", name: "Date Difference Calculator", icon: "📅", category: "Productivity", description: "Difference between two dates in every unit.", version: '1.0.0' },
