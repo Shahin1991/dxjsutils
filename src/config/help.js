@@ -24,11 +24,12 @@ export const HELP = {
     tips: ['Links are saved locally and are not synced between devices.'],
   },
   'date-diff-calculator': {
-    summary: 'Find the difference between two dates in years, months, weeks, days, hours and more.',
-    howTo: ['Pick a start date and an end date.', 'The difference is shown in every unit.'],
-    inputs: 'Two dates.',
-    outputs: 'The gap between them in each unit.',
-    example: '2024-01-01 to 2024-12-25',
+    summary: 'Find the difference between two dates, or add and subtract days, weeks, months and years from a date.',
+    howTo: ['Between two dates: pick a start and an end date and read the gap in every unit.', 'Add / subtract: pick a start date, choose Add or Subtract, then enter years, months, weeks and days.', 'The result shows the date, weekday, ISO week and how far it is from today.'],
+    inputs: 'Two dates, or one date plus an amount of time.',
+    outputs: 'The gap in each unit, or the resulting date.',
+    example: '2024-01-01 to 2024-12-25, or today + 90 days',
+    tips: ['Month ends clamp: 31 Jan plus 1 month is 28 Feb.', 'For working days only, use the Working Days Calculator.'],
   },
   'timezone-converter': {
     summary: 'Convert one date and time across many timezones at once.',
