@@ -7,6 +7,7 @@ const { pathToFileURL } = require('url');
 const DEV_URL = 'http://localhost:3000/';
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 // Clipboard copy and paste, timer notifications and fullscreen video in the Code Playground.
+// The camera ('media', video only, see isAllowedPermission) is allowed for the Document Reader.
 const ALLOWED_PERMISSIONS = new Set(['clipboard-read', 'clipboard-sanitized-write', 'notifications', 'fullscreen']);
 
 function parse(url) {
@@ -58,8 +59,11 @@ function isTrustedSender(frame, appRoot) {
   return isAppUrl(frame.url, appRoot);
 }
 
-function isAllowedPermission(permission, requestingUrl, appRoot) {
-  return ALLOWED_PERMISSIONS.has(permission) && isAppUrl(requestingUrl, appRoot);
+// mediaTypes comes from the permission request details; for 'media' it must name video and nothing else.
+function isAllowedPermission(permission, requestingUrl, appRoot, mediaTypes) {
+  if (!isAppUrl(requestingUrl, appRoot)) return false;
+  if (permission === 'media') return Array.isArray(mediaTypes) && mediaTypes.length > 0 && mediaTypes.every((t) => t === 'video');
+  return ALLOWED_PERMISSIONS.has(permission);
 }
 
 module.exports = { DEV_URL, appRootFor, isAppUrl, isExternalUrl, isTrustedSender, isAllowedPermission };

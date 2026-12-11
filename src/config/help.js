@@ -518,6 +518,13 @@ export const HELP = {
     example: 'METAR OMDB 170600Z 32012KT 6000 HZ FEW035 33/18 Q1008 NOSIG',
     tips: ['Handles ICAO and US formats (statute miles, inHg).', 'Groups it does not recognise are listed under "Not decoded".', 'For information and training only; use official briefing sources for flight planning.'],
   },
+  'document-reader': {
+    summary: 'Read a bill, receipt, invoice, ID card or statement from a camera photo, picture or PDF, and pick out the amounts, dates, reference numbers, IBANs and contact details.',
+    howTo: ['Choose Use camera and take a photo, or drop a picture or PDF, or paste a screenshot with Ctrl+V (⌘V on a Mac).', 'Pick Arabic and English if the document has Arabic text.', 'Wait while the text is read. The details found are listed in groups, each with a copy button.', 'Check every value against the document. Fix any misread text in the text box and the details update.'],
+    inputs: 'A camera photo, PNG, JPEG, WebP, GIF or BMP picture, or a PDF (the first 10 pages).',
+    outputs: 'The text read from the page, a guess at the document type, and lists of amounts (with the likely total), dates, reference numbers, Emirates ID and tax numbers, IBANs, phones, emails and links. Save the text as .txt or the details as .json.',
+    tips: ['Everything is read on your device. Nothing is uploaded and nothing is kept when you leave.', 'Text recognition makes mistakes, especially with digits. Always check amounts, dates and numbers against the original.', 'For the best result: good light, no shadow across the page, the document flat and filling the frame, text level.', 'Dates such as 03/04/2026 are read day first by default. Switch to month first if your document uses that.', 'IBANs are shown only when their check digits pass, so a misread IBAN is dropped rather than shown wrong. Emirates ID numbers are matched by pattern only.', 'The camera needs permission from your system the first time. On a Mac this is under Privacy & Security, Camera.'],
+  },
   'barcode-reader': {
     summary: 'Read QR codes, boarding-pass barcodes (PDF417, Aztec), Data Matrix and ordinary product barcodes from screenshots, photos and PDFs.',
     howTo: ['Drop images or PDFs, or paste a screenshot with Ctrl+V (⌘V on a Mac).', 'Each code found is listed with its type and text; copy the text with one click.', 'Links, Wi-Fi details and boarding passes are explained, and a boarding pass can be opened straight in the Boarding Pass Decoder.'],

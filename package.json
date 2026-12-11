@@ -17,6 +17,8 @@
     "@fontsource/mrs-saint-delafield": "^5.3.0",
     "@fontsource/reenie-beanie": "^5.3.0",
     "@fontsource/sacramento": "^5.3.0",
+    "@tesseract.js-data/ara": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
     "adhan": "4.4.6",
     "bcryptjs": "^3.0.3",
     "crypto-js": "^4.2.0",
@@ -34,6 +36,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-scripts": "5.0.1",
+    "tesseract.js": "^7.0.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zxing-wasm": "3.1.8"
   },
@@ -46,7 +49,9 @@
     "wait-on": "^7.2.0"
   },
   "scripts": {
+    "prestart": "node scripts/copy-ocr-data.js",
     "start": "react-scripts start",
+    "prebuild": "node scripts/copy-ocr-data.js",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "electron": "electron .",
@@ -97,7 +102,10 @@
         "dmg",
         "zip"
       ],
-      "category": "public.app-category.business"
+      "category": "public.app-category.business",
+      "extendInfo": {
+        "NSCameraUsageDescription": "The Document Reader uses the camera to photograph documents you choose to read. Pictures are read on your device and are not uploaded."
+      }
     },
     "win": {
       "target": [

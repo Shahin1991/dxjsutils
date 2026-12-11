@@ -51,7 +51,11 @@ test('isTrustedSender accepts only the top-level app page', () => {
 test('isAllowedPermission grants the allowlist to app pages only', () => {
   expect(isAllowedPermission('notifications', `${ROOT}index.html`, ROOT)).toBe(true);
   expect(isAllowedPermission('clipboard-read', `${ROOT}index.html`, ROOT)).toBe(true);
-  expect(isAllowedPermission('media', `${ROOT}index.html`, ROOT)).toBe(false);
+  expect(isAllowedPermission('media', `${ROOT}index.html`, ROOT)).toBe(false); // no media types named
+  expect(isAllowedPermission('media', `${ROOT}index.html`, ROOT, ['video'])).toBe(true); // the camera
+  expect(isAllowedPermission('media', `${ROOT}index.html`, ROOT, ['video', 'audio'])).toBe(false); // never the microphone
+  expect(isAllowedPermission('media', `${ROOT}index.html`, ROOT, ['audio'])).toBe(false);
+  expect(isAllowedPermission('media', 'https://example.com/', ROOT, ['video'])).toBe(false);
   expect(isAllowedPermission('geolocation', `${ROOT}index.html`, ROOT)).toBe(false);
   expect(isAllowedPermission('notifications', 'https://example.com/', ROOT)).toBe(false);
 });

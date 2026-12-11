@@ -90,6 +90,7 @@ const UTILITY_COMPONENTS = {
   "unit-price": lazy(() => import('./utilities/unitPrice/UnitPrice').then((m) => ({ default: m.UnitPrice }))),
   "uae-gratuity": lazy(() => import('./utilities/uaeGratuity/UaeGratuity').then((m) => ({ default: m.UaeGratuity }))),
   "hijri-prayer-times": lazy(() => import('./utilities/hijriPrayer/HijriPrayer').then((m) => ({ default: m.HijriPrayer }))),
+  "document-reader": lazy(() => import('./utilities/documentReader/DocumentReader').then((m) => ({ default: m.DocumentReader }))),
   "barcode-reader": lazy(() => import('./utilities/barcodeReader/BarcodeReader').then((m) => ({ default: m.BarcodeReader }))),
   "boarding-pass": lazy(() => import('./utilities/boardingPass/BoardingPass').then((m) => ({ default: m.BoardingPass }))),
   "pdf-sign": lazy(() => import('./utilities/pdfSign/PdfSign').then((m) => ({ default: m.PdfSign }))),

@@ -29,7 +29,7 @@ function hardenApp({ appRoot, openExternal = shell.openExternal }) {
 
   app.whenReady().then(() => {
     session.defaultSession.setPermissionRequestHandler((_contents, permission, callback, details) => {
-      callback(isAllowedPermission(permission, details.requestingUrl, appRoot));
+      callback(isAllowedPermission(permission, details.requestingUrl, appRoot, details.mediaTypes));
     });
   });
 }
