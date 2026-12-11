@@ -26,7 +26,7 @@ export const CATEGORIES = {
     label: 'Area',
     units: {
       cm2: ['Square centimetre', 1e-4], m2: ['Square metre', 1], ha: ['Hectare', 1e4], km2: ['Square kilometre', 1e6],
-      in2: ['Square inch', 0.00064516], ft2: ['Square foot', 0.09290304], ac: ['Acre', 4046.8564224], mi2: ['Square mile', 2589988.110336],
+      in2: ['Square inch', 0.00064516], ft2: ['Square foot', 0.09290304], ac: ['Acre', 4046.8564224], cent: ['Cent (1/100 acre)', 40.468564224], mi2: ['Square mile', 2589988.110336],
     },
   },
   volume: {

@@ -20,7 +20,8 @@ test('unit conversions', () => {
   expect(convert('temperature', 32, 'f', 'k')).toBeCloseTo(273.15);
   expect(convert('speed', 1, 'kn', 'kmh')).toBeCloseTo(1.852);
   expect(convert('data', 1, 'GiB', 'MB')).toBeCloseTo(1073.741824);
-  expect(convert('pressure', 1013.25, 'hpa', 'inhg')).toBeCloseTo(29.92, 2);
+  expect(convert('area', 1, 'ac', 'cent')).toBeCloseTo(100); // a cent is 1/100 of an acre
+  expect(convert('area', 1, 'cent', 'm2')).toBeCloseTo(40.4685642);  expect(convert('pressure', 1013.25, 'hpa', 'inhg')).toBeCloseTo(29.92, 2);
   expect(formatNumber(0.1 + 0.2)).toBe('0.3');
   expect(formatNumber(NaN)).toBe('—');
 });
