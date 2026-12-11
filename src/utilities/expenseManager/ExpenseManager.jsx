@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadFile } from '../../utils/clipboard';
+import { peekHandoff, useClearHandoff } from '../../utils/handoff';
 import { useToolState } from '../../utils/toolState';
 import { Activity } from './Activity';
 import { EntryForm } from './EntryForm';
@@ -8,6 +9,7 @@ import { Overview } from './Overview';
 import { People } from './People';
 import { Spending } from './Spending';
 import { StatementImport } from './StatementImport';
+import { formFromDraft } from './utils/draft';
 import { blankForm, entryToForm, removeEntry, saveEntry } from './utils/ledger';
 import { STORAGE_KEY, loadLedger, readRecovery, saveLedger } from './utils/store';
 
@@ -24,6 +26,16 @@ export function ExpenseManager() {
   const [notice, setNotice] = useState(null); // { text, undo?: entry, restore?: state before an import }
   const bodyRef = useRef(null);
   const wasOpen = useRef(false);
+
+  // The Document Reader can send a receipt: open the expense form filled in, for you to check and save.
+  const [incoming] = useState(() => peekHandoff('expense-manager')?.draft);
+  useClearHandoff('expense-manager');
+  useEffect(() => {
+    if (incoming) {
+      setImporting(false);
+      setForm(formFromDraft(incoming, state));
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Another window of the app saved: show its records rather than overwrite them on the next save.
   useEffect(() => {

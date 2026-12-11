@@ -1,7 +1,8 @@
 import {
   normalizeDigits, findDates, parseNumber, findAmounts, pickTotal, findEmails, findPhones, ibanValid, findIbans,
-  findEmiratesIds, findTaxNumbers, findReferences, guessType, extractFields,
+  findEmiratesIds, findTaxNumbers, findReferences, guessType, guessName, extractFields,
 } from '../utilities/documentReader/utils/extract';
+import { dueDatesDraft, expenseDraft } from '../utilities/documentReader/utils/handoff';
 
 test('Arabic-Indic digits become ordinary digits', () => {
   expect(normalizeDigits('١٢/٠٣/٢٠٢٦ ۴۵')).toBe('12/03/2026 45');
@@ -99,4 +100,63 @@ test('extractFields gathers everything from a receipt', () => {
   expect(f.taxNumbers).toEqual(['100123456700003']);
   expect(f.phones).toEqual(['04 123 4567']);
   expect(extractFields('')).toMatchObject({ dates: [], amounts: [], total: null, type: null });
+});
+
+test('dates are labelled by the words before them', () => {
+  const label = (s) => findDates(s)[0].label;
+  expect(label('Due Date: 12/03/2026')).toBe('due');
+  expect(label('Please pay by 12/03/2026')).toBe('due');
+  expect(label('Expiry date 12/03/2030')).toBe('expiry');
+  expect(label('Valid until 12 Mar 2030')).toBe('expiry');
+  expect(label('Invoice date: 12/03/2026')).toBe('issue');
+  expect(label('12/03/2026 14:05')).toBe('');
+  expect(label('Due date\n12/03/2026')).toBe('due'); // label on the line above
+  expect(findDates('Issued 01/02/2026   Due 01/03/2026').map((d) => d.label)).toEqual(['issue', 'due']);
+});
+
+test('the shop or biller name is the first line that reads as a name', () => {
+  expect(guessName('FRESH MART LLC\nTRN: 100123456700003')).toBe('FRESH MART LLC');
+  expect(guessName('TAX INVOICE\n\nDubai Electricity & Water Authority\nAccount: 123')).toBe('Dubai Electricity & Water Authority');
+  expect(guessName('12/03/2026\n+971 4 123 4567\n****')).toBe('');
+  expect(guessName('')).toBe('');
+});
+
+test('a bill draft for Due Dates uses the due date, the total and the references', () => {
+  const f = extractFields('DEWA\nBill date: 01/03/2026\nDue date: 20/03/2026\nAccount Number: 12345678\nAmount due AED 412.75');
+  expect(dueDatesDraft(f)).toEqual({ kind: 'bill', name: 'DEWA', amount: '412.75', currency: 'AED', date: '2026-03-20', notes: 'Account Number: 12345678' });
+});
+
+test('an expiry date makes a renewal with no amount; no date gives no draft', () => {
+  const f = extractFields('Emirates ID\nNationality UAE\nDate of birth 01/01/1990\nExpiry date 05/06/2030\n784-1990-1234567-1');
+  expect(dueDatesDraft(f)).toMatchObject({ kind: 'renewal', name: 'Emirates ID', amount: '', date: '2030-06-05' });
+  expect(dueDatesDraft(extractFields('Total AED 5.00'))).toBeNull();
+});
+
+test('an expense draft needs a total and uses the issue date', () => {
+  const f = extractFields('FRESH MART LLC\nDate: 12/03/2026\nMilk AED 6.50\nTotal AED 6.50');
+  expect(expenseDraft(f)).toEqual({ description: 'FRESH MART LLC', amount: '6.50', currency: 'AED', date: '2026-03-12', notes: '' });
+  expect(expenseDraft(extractFields('12/03/2026 nothing here'))).toBeNull();
+  expect(expenseDraft(extractFields('Total 1,250.5 KWD')).amount).toBe('1250.500'); // KWD has 3 decimals
+  expect(expenseDraft(extractFields('Total 20.00 XYZ'))).toBeNull(); // no currency and no total label: not money
+  expect(expenseDraft(extractFields('Total 20.00')).currency).toBe(''); // unknown currency: the form keeps its own
+});
+
+test('drafts become filled-in forms for Expense Manager and Due Dates', async () => {
+  const { formFromDraft: expenseForm } = await import('../utilities/expenseManager/utils/draft');
+  const { formFromDraft: dueForm } = await import('../utilities/dueDates/utils/draft');
+  const { emptyState: emptyLedger } = await import('../utilities/expenseManager/utils/ledger');
+  const { emptyState } = await import('../utilities/dueDates/utils/items');
+
+  const e = expenseForm({ description: 'Carrefour', amount: '6.50', currency: 'USD', date: '2026-03-12', notes: 'Invoice No: 7' }, emptyLedger());
+  expect(e).toMatchObject({ kind: 'expense', description: 'Carrefour', amount: '6.50', currency: 'USD', date: '2026-03-12', category: 'Groceries', notes: 'Invoice No: 7' });
+  // Unknown currency, bad date and empty fields fall back to the form's own defaults.
+  const e2 = expenseForm({ description: '', amount: '1', currency: 'XYZ', date: 'soon' }, emptyLedger());
+  expect(e2.currency).toBe(emptyLedger().currency);
+  expect(e2.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(e2.category).toBe('Other');
+
+  const d = dueForm({ kind: 'bill', name: 'DEWA', amount: '412.75', currency: 'AED', date: '2026-03-20', notes: 'Account Number: 1' }, emptyState());
+  expect(d).toMatchObject({ kind: 'bill', name: 'DEWA', amount: '412.75', currency: 'AED', start: '2026-03-20', unit: 'month', notes: 'Account Number: 1' });
+  expect(dueForm({ kind: 'bogus', name: 'x' }, emptyState()).kind).toBe('bill');
+  expect(dueForm({ kind: 'renewal', name: 'Emirates ID', date: '2030-06-05' }, emptyState())).toMatchObject({ kind: 'renewal', unit: 'year', leadDays: '30', start: '2030-06-05' });
 });

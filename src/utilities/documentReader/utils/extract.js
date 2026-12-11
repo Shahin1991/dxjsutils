@@ -57,7 +57,25 @@ export function findDates(text, order = 'dmy') {
   const monthFirst = new RegExp(`${monthName}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?![\\d])`, 'gi');
   while ((m = monthFirst.exec(t))) add(m[0], validDate(+m[3], MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, +m[2]), m.index);
 
-  return found.sort((x, y) => x.index - y.index);
+  return found.sort((x, y) => x.index - y.index).map((d) => ({ ...d, label: dateLabel(t, d.index) }));
+}
+
+// What a date is for, from the words before it on its line (or the line above when it stands alone
+// under a heading): 'due' (pay by), 'expiry' (valid until), 'issue' (invoice or bill date) or ''.
+const LABELS = [
+  ['due', /due|pay\s*(?:by|before)|payable\s*by|payment\s*date|last\s*date/i],
+  ['expiry', /expir|valid\s*(?:until|till|to|thru)|renew|تاريخ الانتهاء/i],
+  ['issue', /issue|invoice\s*date|bill\s*date|statement\s*date|date\s*of|dated|purchase|date\b/i],
+];
+function dateLabel(text, index) {
+  const lineStart = text.lastIndexOf('\n', index - 1) + 1;
+  let prefix = text.slice(lineStart, index);
+  if (!/[a-z]/i.test(prefix) && lineStart > 0) {
+    const prevStart = text.lastIndexOf('\n', lineStart - 2) + 1;
+    prefix = text.slice(prevStart, lineStart);
+  }
+  const hit = LABELS.find(([, re]) => re.test(prefix));
+  return hit ? hit[0] : '';
 }
 
 const CURRENCY_WORDS = {
@@ -214,7 +232,7 @@ export function findReferences(text) {
     if (!m) continue;
     const label = m[1].trim();
     const value = m[2].trim();
-    if (!REFERENCE_LABELS.test(label) || !/\d/.test(value)) continue;
+    if (!REFERENCE_LABELS.test(label) || /date|amount|total|due/i.test(label) || !/\d/.test(value)) continue;
     const key = `${label.toLowerCase()}|${value}`;
     if (!seen.has(key)) {
       seen.add(key);
@@ -242,12 +260,27 @@ export function guessType(text) {
   return best && { type: best.type, label: best.label };
 }
 
+// The name of the shop, company or biller: the first line near the top that reads as a name
+// (mostly letters, not a date, amount, label or contact detail).
+export function guessName(text) {
+  const lines = normalizeDigits(String(text || '')).split(/\r?\n/).map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 8);
+  for (const line of lines) {
+    const letters = (line.match(/\p{L}/gu) || []).length;
+    if (line.length < 3 || line.length > 50 || letters < 3 || letters / line.length < 0.6) continue;
+    if (/[:@]|https?:|www\./i.test(line)) continue;
+    if (/^(tax\s*)?(invoice|receipt|bill|statement|cash|sales|page|date|total|vat|trn|tel|phone|customer|thank)/i.test(line)) continue;
+    return line.replace(/[^\p{L}\p{N}&.,'() -]/gu, '').trim();
+  }
+  return '';
+}
+
 // Everything in one call. Empty groups are kept so the screen can say what was not found.
 export function extractFields(text, { dateOrder = 'dmy' } = {}) {
   const clean = String(text || '');
   const amounts = findAmounts(clean);
   return {
     type: guessType(clean),
+    name: guessName(clean),
     dates: findDates(clean, dateOrder),
     amounts,
     total: pickTotal(amounts),

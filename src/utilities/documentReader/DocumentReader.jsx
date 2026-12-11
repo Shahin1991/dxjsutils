@@ -2,8 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 import { FileDrop } from '../../components/FileDrop';
 import { saveFile } from '../../utils/files';
+import { handoff } from '../../utils/handoff';
+import { useToolState } from '../../utils/toolState';
 import { Camera } from './Camera';
 import { extractFields } from './utils/extract';
+import { dueDatesDraft, expenseDraft } from './utils/handoff';
 
 // Only the first pages of a PDF are read: each page takes several seconds.
 const MAX_PDF_PAGES = 10;
@@ -51,10 +54,11 @@ function groupsFor(f) {
 }
 
 export function DocumentReader() {
-  // Scanned documents are personal, so nothing is saved: the text and pictures stay in memory.
+  // Scanned documents are personal, so nothing is saved to disk. The text is kept in memory while the
+  // app is open, so you can send it to one tool, come back and send it to another. Pictures are not kept.
   const [pages, setPages] = useState([]); // { id, label, url }
-  const [text, setText] = useState('');
-  const [confidence, setConfidence] = useState(null);
+  const [text, setText] = useToolState('text', '');
+  const [confidence, setConfidence] = useToolState('confidence', null);
   const [busy, setBusy] = useState(null); // { label, progress }
   const [error, setError] = useState('');
   const [language, setLanguage] = useState('eng');
@@ -68,6 +72,8 @@ export function DocumentReader() {
 
   const fields = useMemo(() => extractFields(text, { dateOrder }), [text, dateOrder]);
   const groups = groupsFor(fields).filter(([, rows]) => rows.length);
+  const dueDraft = useMemo(() => dueDatesDraft(fields), [fields]);
+  const spendDraft = useMemo(() => expenseDraft(fields), [fields]);
 
   const readSources = async (files) => {
     const id = run.current + 1;
@@ -165,7 +171,7 @@ export function DocumentReader() {
   return (
     <div className="tl-container">
       <h2 className="tl-title">📄 Document Reader</h2>
-      <p className="tl-desc">Take a photo of a bill, receipt, invoice, ID card or statement, or open a picture or PDF. The text is read on your device and the useful details are picked out: amounts, dates, reference numbers, IBANs and contacts. Nothing is uploaded or kept.</p>
+      <p className="tl-desc">Take a photo of a bill, receipt, invoice, ID card or statement, or open a picture or PDF. The text is read on your device and the useful details are picked out: amounts, dates, reference numbers, IBANs and contacts. Nothing is uploaded or saved to disk.</p>
       <div className="tl-panel">
         <div className="tl-row">
           <button type="button" className="tl-btn" onClick={() => setCamera((c) => !c)} aria-pressed={camera} disabled={!!busy}>📷 {camera ? 'Hide camera' : 'Use camera'}</button>
@@ -209,6 +215,23 @@ export function DocumentReader() {
           ) : (
             <div className="tl-panel"><p className="tl-muted">No amounts, dates or numbers were picked out. The full text is below.</p></div>
           )}
+          <div className="tl-panel">
+            <strong>Use these details</strong>
+            <p className="tl-muted">Opens a form with the details filled in. You check it and save it yourself; nothing is added until you do.</p>
+            <div className="tl-row">
+              <button type="button" className="tl-btn" disabled={!spendDraft} onClick={() => handoff('expense-manager', { draft: spendDraft })}>💸 Add as an expense</button>
+              <button type="button" className="tl-btn" disabled={!dueDraft} onClick={() => handoff('due-dates', { draft: dueDraft })}>
+                ⏳ {dueDraft?.kind === 'renewal' ? 'Track the expiry date' : 'Track the due date'}
+              </button>
+            </div>
+            {(!spendDraft || !dueDraft) && (
+              <p className="tl-muted tl-gap">
+                {!spendDraft && 'An expense needs a total amount. '}
+                {!dueDraft && 'A due date needs a date on the document. '}
+                Edit the text below if the reader missed one.
+              </p>
+            )}
+          </div>
           <div className="tl-panel">
             <label className="tl-label" htmlFor="dr-text">Text read from the document (edit it to fix mistakes; the details above update)</label>
             <textarea id="dr-text" className="dr-text" value={text} onChange={(e) => setText(e.target.value)} rows={12} spellCheck={false} />

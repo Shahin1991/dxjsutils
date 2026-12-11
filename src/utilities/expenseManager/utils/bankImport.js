@@ -281,7 +281,7 @@ const KEYWORDS = [
   ['Food & dining', /talabat|deliveroo|zomato|noon food|careem food|uber ?eats|restaurant|cafe|café|coffee|starbucks|costa|tim hortons|mcdonald|kfc|burger|pizza|bakery|shawarma|eatery|grill|kitchen/],
   ['Transport', /\buber\b|careem|\brta\b|salik|\bnol\b|taxi|enoc|adnoc|eppco|emarat|petrol|fuel|parking|metro|darb/],
   ['Travel', /emirates|flydubai|etihad|air arabia|airline|airways|hotel|booking com|airbnb|expedia|agoda|marriott|hilton|hyatt/],
-  ['Utilities', /dewa|sewa|addc|fewa|etisalat|\be&|\bdu\b|telecom|internet|empower|tabreed|virgin mobile/],
+  ['Utilities', /electricity|dewa|sewa|addc|fewa|etisalat|\be&|\bdu\b|telecom|internet|empower|tabreed|virgin mobile/],
   ['Housing', /\brent\b|ejari|service charge|real estate|properties|maintenance|plumb|electrician/],
   ['Shopping', /amazon|\bnoon\b|ikea|namshi|shein|centrepoint|h&m|zara|sharaf dg|jumbo|apple com|apple store|ace hardware|home centre|max fashion|decathlon/],
   ['Entertainment', /netflix|spotify|\bosn\b|shahid|anghami|cinema|\bvox\b|reel|steam|playstation|xbox|disney|youtube|apple com bill|itunes/],

@@ -6,7 +6,7 @@
 
 ## What it is
 
-A Media tool (id `document-reader`, "📄 Document Reader"). Input: a camera photo, a picture, a PDF (first 10 pages) or a pasted screenshot. It reads the text on the device with tesseract.js, then picks out amounts (with the likely total), dates, labelled reference numbers, Emirates ID and TRN, IBANs, phones, emails and links, and guesses the document type. The text box is editable and the details re-derive from it, so a user can fix a misread digit. Save as `.txt` or `.json`. Nothing is stored.
+A Media tool (id `document-reader`, "📄 Document Reader"). Input: a camera photo, a picture, a PDF (first 10 pages) or a pasted screenshot. It reads the text on the device with tesseract.js, then picks out amounts (with the likely total), dates, labelled reference numbers, Emirates ID and TRN, IBANs, phones, emails and links, and guesses the document type. The text box is editable and the details re-derive from it, so a user can fix a misread digit. Save as `.txt` or `.json`. Nothing is saved to disk.
 
 ## Files
 
@@ -31,9 +31,19 @@ A Media tool (id `document-reader`, "📄 Document Reader"). Input: a camera pho
 
 Built app under the real security setup: a drawn receipt read in about 1.5 s at 93% confidence with no CSP or console errors; Arabic and English mode loads and reads Arabic. `npm run smoke` passes. The camera preview itself was not checked on a device with a camera view.
 
+## Hand-off to other tools
+
+Two buttons under the details. Each calls `handoff(toolId, { draft })`; the receiving tool opens its add-form pre-filled and **never saves by itself**.
+
+- **Add as an expense** needs a total. `utils/handoff.js` `expenseDraft` -> `expenseManager/utils/draft.js` `formFromDraft` (category guessed with `guessCategory`).
+- **Track the due date / expiry** needs a date. `dueDatesDraft` picks the date labelled due, then expiry, then the latest date. An expiry date, or an ID card, makes a Renewal with no amount; anything else is a Bill. -> `dueDates/utils/draft.js`.
+- Dates carry a label (`due`, `expiry`, `issue`) from the words before them on their line, or on the line above.
+- Unknown currency, bad date or missing fields fall back to the form's own defaults.
+- The reader's text and confidence are held in memory (`useToolState`) so the same reading can go to both tools. Not on disk; pictures are not kept.
+
 ## Open items
 
-- Hand the results to Due Dates (bill with a due date) and Expense Manager (receipt) with `handoff()`. Neither tool reads a handoff yet.
+
 - No perspective or skew correction. A photo taken at an angle reads worse.
 - A dropped IBAN is silent. Could say "looks like an IBAN but failed its check".
 - Scanned PDFs are always OCR'd, even when they already have a text layer.

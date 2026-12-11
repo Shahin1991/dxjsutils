@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { downloadFile } from '../../utils/clipboard';
+import { peekHandoff, useClearHandoff } from '../../utils/handoff';
 import { useToolState } from '../../utils/toolState';
 import { ItemForm } from './ItemForm';
 import { Settings } from './Settings';
 import { AllItems, Costs, Upcoming } from './Views';
+import { formFromDraft } from './utils/draft';
 import { buildIcs, coveredUntil, fingerprint } from './utils/ics';
 import { blankForm, itemToForm, markDone, markNotified, reminderText, removeItem, resolveTrial, saveItem, upcomingGroups } from './utils/items';
 import { shiftDays, status, today } from './utils/schedule';
@@ -23,6 +25,13 @@ export function DueDates() {
   stateRef.current = state;
   const bodyRef = useRef(null);
   const wasOpen = useRef(false);
+
+  // The Document Reader can send a bill or expiry date: open the form filled in, for you to check and save.
+  const [incoming] = useState(() => peekHandoff('due-dates')?.draft);
+  useClearHandoff('due-dates');
+  useEffect(() => {
+    if (incoming) setForm(formFromDraft(incoming, stateRef.current));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keep "today" right if the app is left open past midnight.
   useEffect(() => {
