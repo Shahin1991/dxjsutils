@@ -172,6 +172,30 @@ select:not([multiple]):not([size]) {
   }
 }
 
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Respect the OS "reduce motion" setting: no movement, near-instant changes.
+   The spinner becomes a gentle pulse so loading is still visible. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .spinner {
+    animation: pulse 1.4s ease-in-out infinite !important;
+    border-top-color: var(--bg-progress);
+    background: var(--color-primary);
+  }
+}
+
 .error-boundary {
   max-width: 700px;
   margin: 40px auto;
