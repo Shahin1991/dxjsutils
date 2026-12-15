@@ -35,3 +35,19 @@ describe('everyday words people type', () => {
     expect(searchUtilities(query, { isElectron: true, list: UTILITIES }).map((u) => u.id)).toContain(id);
   });
 });
+
+describe('typo tolerance', () => {
+  const list = [
+    { id: 'calc', name: 'Calculator', description: 'Maths.', category: 'X' },
+    { id: 'conv', name: 'Currency Converter', description: 'Money.', category: 'X' },
+  ];
+  test('finds a tool despite a small typo', () => {
+    expect(names('calcualtor', list)).toEqual(['calc']);
+    expect(names('curency', list)).toEqual(['conv']);
+  });
+  test('exact matches win and short or unrelated words stay unmatched', () => {
+    expect(names('calc', list)).toEqual(['calc']);
+    expect(names('zzzz', list)).toEqual([]);
+    expect(names('cal', list)).toEqual(['calc']);
+  });
+});
