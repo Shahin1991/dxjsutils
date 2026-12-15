@@ -229,8 +229,12 @@ function App() {
   };
 
   const navigate = (next) => {
-    setRoute(next);
-    setUtilityKey((k) => k + 1); // force a full remount so no state leaks between utilities
+    // In a transition, the current tool stays on screen until the next lazy chunk is
+    // ready, so switching tools doesn't flash the loading spinner.
+    startTransition(() => {
+      setRoute(next);
+      setUtilityKey((k) => k + 1); // force a full remount so no state leaks between utilities
+    });
     setHelpOpen(false);
     setPaletteOpen(false);
     if (!isDesktopWidth()) setNavOpen(false);
