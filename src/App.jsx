@@ -141,6 +141,7 @@ function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [favorites, setFavorites] = useState(() => readJSON('favorites', []));
   const [recents, setRecents] = useState(() => readJSON('recents', []));
+  const [usage, setUsage] = useState(() => readJSON('usage', {}));
   const currentUtilityId = route.view === 'utility' ? route.id : null;
 
   // Records live only in this browser, so ask it not to clear them (once there is something to lose).
@@ -154,6 +155,7 @@ function App() {
 
   useEffect(() => writeJSON('favorites', favorites), [favorites]);
   useEffect(() => writeJSON('recents', recents), [recents]);
+  useEffect(() => writeJSON('usage', usage), [usage]);
 
   // Keep URL hash and remembered tool in sync with the current view.
   useEffect(() => {
@@ -165,6 +167,7 @@ function App() {
     if (route.view === 'utility') {
       writeJSON('lastUtility', route.id);
       setHandoffFrom(handoffOrigin(route.id));
+      setUsage((u) => ({ ...u, [route.id]: (u[route.id] || 0) + 1 }));
       setRecents((r) => [route.id, ...r.filter((x) => x !== route.id)].slice(0, 8));
     }
   }, [route]);
@@ -274,6 +277,20 @@ function App() {
 
   const fromTool = handoffFrom && current ? AVAILABLE_UTILITIES.find((u) => u.id === handoffFrom) : null;
   const isFav = current ? favorites.includes(current.id) : false;
+  const paletteActions = [
+    { id: 'theme', icon: theme === 'dark' ? '☀️' : '🌙', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, run: () => changeTheme(theme === 'dark' ? 'light' : 'dark') },
+    ...(current
+      ? [
+          { id: 'reset', icon: '↺', label: `Reset ${current.name}`, run: resetTool },
+          { id: 'tool-help', icon: '?', label: `Help for ${current.name}`, run: () => setHelpOpen(true) },
+          { id: 'favorite', icon: isFav ? '☆' : '★', label: `${isFav ? 'Remove' : 'Add'} ${current.name} ${isFav ? 'from' : 'to'} favorites`, run: () => toggleFavorite(current.id) },
+        ]
+      : []),
+    { id: 'help-center', icon: '📖', label: 'Open the Help Center', run: goHelp },
+    { id: 'home', icon: '🏠', label: 'Go to Home', run: goHome },
+    { id: 'backup', icon: '💾', label: 'Back up my data', run: () => selectUtility('backup-restore') },
+  ];
+
   const toolHead = current && (
     <div className="tool-head">
       <h1>
@@ -392,7 +409,7 @@ function App() {
       {helpOpen && (current ? (
         <HelpDrawer utility={current} onClose={() => setHelpOpen(false)} onOpenCenter={goHelp} />
       ) : null)}
-      {paletteOpen && <CommandPalette onSelect={selectUtility} onClose={() => setPaletteOpen(false)} favorites={favorites} recents={recents} />}
+      {paletteOpen && <CommandPalette onSelect={selectUtility} onClose={() => setPaletteOpen(false)} favorites={favorites} recents={recents} usage={usage} actions={paletteActions} />}
       <SaveNotice />
     </div>
   );

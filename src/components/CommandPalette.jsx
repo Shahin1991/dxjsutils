@@ -3,7 +3,7 @@ import { searchUtilities } from '../utils/searchUtilities';
 import { preloadUtility } from '../utils/preload';
 import { useFocusTrap } from '../utils/useFocusTrap';
 
-export function CommandPalette({ onSelect, onClose, favorites = [], recents = [] }) {
+export function CommandPalette({ onSelect, onClose, favorites = [], recents = [], usage = {}, actions = [] }) {
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
   const inputRef = useRef(null);
@@ -11,14 +11,27 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef);
 
+  // Every row is {key, icon, name, cat, run}. Tools open; actions do something. Type ">" to see only actions.
   const results = useMemo(() => {
+    const toRow = (u) => ({ key: u.id, icon: u.icon, name: u.name, cat: `${favorites.includes(u.id) ? '★ ' : ''}${u.category}`, run: () => onSelect(u.id) });
+    const actionRow = (a) => ({ key: `action-${a.id}`, icon: a.icon, name: a.label, cat: 'Action', run: () => { a.run(); onClose(); } });
+    const q = query.trim();
+    if (q.startsWith('>')) {
+      const words = q.slice(1).toLowerCase().split(/\s+/).filter(Boolean);
+      return actions.filter((a) => words.every((w) => a.label.toLowerCase().includes(w))).map(actionRow);
+    }
     const all = searchUtilities(query);
-    if (query.trim()) return all.slice(0, 12);
-    // No query yet: lead with the tools the user actually uses.
+    if (q) {
+      const ql = q.toLowerCase();
+      const matchingActions = actions.filter((a) => a.label.toLowerCase().includes(ql)).map(actionRow);
+      return [...all.slice(0, 12).map(toRow), ...matchingActions];
+    }
+    // No query yet: lead with what the user opens most, then favorites and recents.
     const pinned = [...favorites, ...recents];
     const rank = (u) => (pinned.includes(u.id) ? pinned.indexOf(u.id) : pinned.length);
-    return [...all].sort((a, b) => rank(a) - rank(b)).slice(0, 12);
-  }, [query, favorites, recents]);
+    const uses = (u) => usage[u.id] || 0;
+    return [...all].sort((a, b) => uses(b) - uses(a) || rank(a) - rank(b)).slice(0, 12).map(toRow);
+  }, [query, favorites, recents, usage, actions, onSelect, onClose]);
 
   useEffect(() => inputRef.current?.focus(), []);
   useEffect(() => setIndex(0), [query]);
@@ -26,7 +39,7 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
     listRef.current?.children[index]?.scrollIntoView({ block: 'nearest' });
   }, [index]);
   // Start fetching the highlighted tool so it opens instantly on Enter.
-  const highlightedId = results[index]?.id;
+  const highlightedId = results[index]?.key;
   useEffect(() => {
     if (highlightedId) preloadUtility(highlightedId);
   }, [highlightedId]);
@@ -40,7 +53,7 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
       e.preventDefault();
       setIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
     } else if (e.key === 'Enter' && results[index]) {
-      onSelect(results[index].id);
+      results[index].run();
     }
   };
 
@@ -50,7 +63,7 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
         <input
           ref={inputRef}
           className="palette-input"
-          placeholder="Jump to a tool…"
+          placeholder="Jump to a tool, or type > for actions…"
           aria-label="Search tools"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -59,26 +72,26 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
           aria-expanded="true"
           aria-autocomplete="list"
           aria-controls="palette-list"
-          aria-activedescendant={results[index] ? `palette-${results[index].id}` : undefined}
+          aria-activedescendant={results[index] ? `palette-${results[index].key}` : undefined}
         />
         <div className="sr-only" role="status">
-          {results.length === 0 ? 'No tools found' : `${results.length} ${results.length === 1 ? 'tool' : 'tools'} found`}
+          {results.length === 0 ? 'No results' : `${results.length} ${results.length === 1 ? 'result' : 'results'}`}
         </div>
         <ul className="palette-list" role="listbox" id="palette-list" ref={listRef}>
-          {results.length === 0 && <li className="palette-empty">No tools match “{query}”.</li>}
-          {results.map((u, i) => (
+          {results.length === 0 && <li className="palette-empty">Nothing matches “{query}”.</li>}
+          {results.map((r, i) => (
             <li
-              key={u.id}
-              id={`palette-${u.id}`}
+              key={r.key}
+              id={`palette-${r.key}`}
               role="option"
               aria-selected={i === index}
               className={`palette-item ${i === index ? 'active' : ''}`}
               onMouseEnter={() => setIndex(i)}
-              onClick={() => onSelect(u.id)}
+              onClick={r.run}
             >
-              <span className="nav-icon">{u.icon}</span>
-              <span className="palette-name">{u.name}</span>
-              <span className="palette-cat">{favorites.includes(u.id) ? '★ ' : ''}{u.category}</span>
+              <span className="nav-icon">{r.icon}</span>
+              <span className="palette-name">{r.name}</span>
+              <span className="palette-cat">{r.cat}</span>
             </li>
           ))}
         </ul>
