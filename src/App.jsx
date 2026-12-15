@@ -291,6 +291,18 @@ function App() {
     { id: 'backup', icon: '💾', label: 'Back up my data', run: () => selectUtility('backup-restore') },
   ];
 
+  // Menu commands from Electron reuse the palette's actions, so the two never drift apart.
+  const menuHandlers = useRef({});
+  menuHandlers.current = { ...Object.fromEntries(paletteActions.map((a) => [a.id, a.run])), palette: () => setPaletteOpen(true) };
+  useEffect(
+    () =>
+      window.electron?.onMenuCommand?.((command) => {
+        const run = menuHandlers.current[command] || (command === 'tool-help' ? menuHandlers.current['help-center'] : null);
+        if (run) run();
+      }),
+    []
+  );
+
   const toolHead = current && (
     <div className="tool-head">
       <h1>

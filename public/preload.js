@@ -21,6 +21,12 @@ contextBridge.exposeInMainWorld('electron', {
     mockRequestListener = (_event, data) => cb(data);
     ipcRenderer.on('mock-server-request', mockRequestListener);
   },
+  // Menu clicks and shortcuts arrive as command names; returns a function that stops listening.
+  onMenuCommand: (cb) => {
+    const listener = (_event, command) => cb(command);
+    ipcRenderer.on('menu-command', listener);
+    return () => ipcRenderer.removeListener('menu-command', listener);
+  },
   offMockRequest: () => {
     if (mockRequestListener) {
       ipcRenderer.removeListener('mock-server-request', mockRequestListener);

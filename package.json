@@ -91,6 +91,7 @@
       "public/electron.js",
       "public/preload.js",
       "public/security.js",
+      "public/appMenu.js",
       "public/urlPolicy.js",
       "public/fileNames.js",
       "public/fileSave.js",

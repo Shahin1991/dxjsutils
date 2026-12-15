@@ -8,6 +8,7 @@ const isDev = require('electron-is-dev');
 const { appRootFor } = require('./urlPolicy');
 const { registerFileSave } = require('./fileSave');
 const { hardenApp, handleTrusted } = require('./security');
+const { buildMenuTemplate } = require('./appMenu');
 
 const APP_ROOT = appRootFor({ isDev, buildDir: path.join(__dirname, '../build') });
 const handle = (channel, handler) => handleTrusted(APP_ROOT, channel, handler);
@@ -34,9 +35,18 @@ function createWindow() {
     },
   });
 
-  if (process.platform !== 'darwin') {
-    Menu.setApplicationMenu(null);
-  }
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate(
+      buildMenuTemplate({
+        isDev,
+        isMac: process.platform === 'darwin',
+        appName: app.name,
+        send: (command) => {
+          if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('menu-command', command);
+        },
+      })
+    )
+  );
 
   mainWindow.loadURL(isDev ? APP_ROOT : new URL('index.html', APP_ROOT).href);
 
