@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { searchUtilities } from '../utils/searchUtilities';
+import { preloadUtility } from '../utils/preload';
 import { useFocusTrap } from '../utils/useFocusTrap';
 
 export function CommandPalette({ onSelect, onClose, favorites = [], recents = [] }) {
@@ -24,15 +25,20 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
   useEffect(() => {
     listRef.current?.children[index]?.scrollIntoView({ block: 'nearest' });
   }, [index]);
+  // Start fetching the highlighted tool so it opens instantly on Enter.
+  const highlightedId = results[index]?.id;
+  useEffect(() => {
+    if (highlightedId) preloadUtility(highlightedId);
+  }, [highlightedId]);
 
   const onKeyDown = (e) => {
     if (e.key === 'Escape') onClose();
     else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setIndex((i) => Math.min(i + 1, results.length - 1));
+      setIndex((i) => (results.length ? (i + 1) % results.length : 0));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setIndex((i) => Math.max(i - 1, 0));
+      setIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
     } else if (e.key === 'Enter' && results[index]) {
       onSelect(results[index].id);
     }
@@ -51,9 +57,13 @@ export function CommandPalette({ onSelect, onClose, favorites = [], recents = []
           onKeyDown={onKeyDown}
           role="combobox"
           aria-expanded="true"
+          aria-autocomplete="list"
           aria-controls="palette-list"
           aria-activedescendant={results[index] ? `palette-${results[index].id}` : undefined}
         />
+        <div className="sr-only" role="status">
+          {results.length === 0 ? 'No tools found' : `${results.length} ${results.length === 1 ? 'tool' : 'tools'} found`}
+        </div>
         <ul className="palette-list" role="listbox" id="palette-list" ref={listRef}>
           {results.length === 0 && <li className="palette-empty">No tools match “{query}”.</li>}
           {results.map((u, i) => (

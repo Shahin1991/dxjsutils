@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AVAILABLE_UTILITIES, CATEGORIES } from '../config/utilities';
 import { searchUtilities } from '../utils/searchUtilities';
+import { preloadUtility } from '../utils/preload';
 
 export function LeftNav({
   view,
@@ -31,6 +32,8 @@ export function LeftNav({
           type="button"
           className={`nav-item ${view === 'utility' && currentUtilityId === u.id ? 'active' : ''}`}
           onClick={() => onSelect(u.id)}
+          onMouseEnter={() => preloadUtility(u.id)}
+          onFocus={() => preloadUtility(u.id)}
           title={u.description}
         >
           <span className="nav-icon">{u.icon}</span>
