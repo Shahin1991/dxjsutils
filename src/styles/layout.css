@@ -128,6 +128,31 @@
   padding: 24px 28px 48px;
 }
 
+/* Focused programmatically on view change; not a control, so no ring. */
+.app-main:focus {
+  outline: none;
+}
+
+/* Skip link: a black-on-yellow location sign that appears on keyboard focus. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--sign-black);
+  color: var(--sign-yellow);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 3px var(--sign-yellow);
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 8px;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 @media (max-width: 768px) {
   .app-main {
     padding: 16px;

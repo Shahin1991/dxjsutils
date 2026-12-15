@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react';
 import { LeftNav } from './components/LeftNav';
 import { Welcome } from './components/Welcome';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -247,6 +247,20 @@ function App() {
   const current = AVAILABLE_UTILITIES.find((u) => u.id === currentUtilityId);
   const ActiveUtility = currentUtilityId ? UTILITY_COMPONENTS[currentUtilityId] : null;
 
+  // Each view gets its own window title, and focus moves to the content when the
+  // view changes so keyboard and screen-reader users land where the new tool is.
+  const mainRef = useRef(null);
+  const firstView = useRef(true);
+  const viewTitle = route.view === 'help' ? 'Help' : current ? current.name : 'Home';
+  useEffect(() => {
+    document.title = `${viewTitle} - dxjsutils`;
+    if (firstView.current) {
+      firstView.current = false;
+      return;
+    }
+    if (mainRef.current) mainRef.current.focus({ preventScroll: true });
+  }, [viewTitle]);
+
   const isFav = current ? favorites.includes(current.id) : false;
   const toolHead = current && (
     <div className="tool-head">
@@ -300,6 +314,9 @@ function App() {
 
   return (
     <div className={`app-shell ${theme}`}>
+      <a className="skip-link" href="#app-main" onClick={(e) => { e.preventDefault(); if (mainRef.current) mainRef.current.focus(); }}>
+        Skip to content
+      </a>
       <header className="app-header">
         <button type="button" className="nav-toggle" onClick={() => setNavOpen((o) => !o)} aria-label="Toggle navigation">
           ☰
@@ -349,7 +366,7 @@ function App() {
           recents={recents}
           onToggleFavorite={toggleFavorite}
         />
-        <main className="app-main">{content}</main>
+        <main className="app-main" id="app-main" tabIndex={-1} ref={mainRef}>{content}</main>
       </div>
       {helpOpen && (current ? (
         <HelpDrawer utility={current} onClose={() => setHelpOpen(false)} onOpenCenter={goHelp} />
