@@ -360,6 +360,18 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.welcome-continue {
+  margin-top: 24px;
+}
+
+.continue-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  font-size: 16px;
+}
+
 .welcome-fav-list {
   display: flex;
   flex-wrap: wrap;

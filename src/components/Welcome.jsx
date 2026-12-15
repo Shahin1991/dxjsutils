@@ -12,7 +12,9 @@ function SignArrow({ dir }) {
   );
 }
 
-export function Welcome({ onSelect, favorites = [] }) {
+const STARTERS = ['document-reader', 'due-dates', 'unit-converter'];
+
+export function Welcome({ onSelect, favorites = [], recents = [] }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
 
@@ -27,6 +29,12 @@ export function Welcome({ onSelect, favorites = [] }) {
     [matches, category]
   );
   const favs = favorites.map((id) => AVAILABLE_UTILITIES.find((u) => u.id === id)).filter(Boolean);
+  const byId = (id) => AVAILABLE_UTILITIES.find((u) => u.id === id);
+  const recentTools = recents.map(byId).filter(Boolean);
+  const lastTool = recentTools[0];
+  const moreRecents = recentTools.slice(1, 7);
+  const starters = STARTERS.map(byId).filter(Boolean);
+  const firstRun = favs.length === 0 && recentTools.length === 0;
   const first = grouped[0]?.items[0];
   const searching = query.trim().length > 0;
 
@@ -72,6 +80,41 @@ export function Welcome({ onSelect, favorites = [] }) {
           })}
         </div>
       </header>
+
+      {lastTool && !searching && (
+        <section className="welcome-continue" aria-label="Continue where you left off">
+          <button type="button" className="sign sign-direction continue-sign" onClick={() => onSelect(lastTool.id)}>
+            <span>Continue: <span aria-hidden="true">{lastTool.icon}</span> {lastTool.name}</span>
+            <SignArrow dir="right" />
+          </button>
+        </section>
+      )}
+
+      {moreRecents.length > 0 && !searching && (
+        <section className="welcome-favs" aria-label="Recent tools">
+          <h2>Recent</h2>
+          <div className="welcome-fav-list">
+            {moreRecents.map((u) => (
+              <button key={u.id} type="button" className="fav-link" onClick={() => onSelect(u.id)}>
+                <span aria-hidden="true">{u.icon}</span> {u.name}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {firstRun && !searching && (
+        <section className="welcome-favs" aria-label="Good places to start">
+          <h2>Good places to start</h2>
+          <div className="welcome-fav-list">
+            {starters.map((u) => (
+              <button key={u.id} type="button" className="fav-link" onClick={() => onSelect(u.id)} title={u.description}>
+                <span aria-hidden="true">{u.icon}</span> {u.name}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {favs.length > 0 && !searching && (
         <section className="welcome-favs" aria-label="Your favorites">

@@ -314,7 +314,7 @@ function App() {
     content = (
       <>
         <BackupReminder onBackUp={() => selectUtility('backup-restore')} />
-        <Welcome onSelect={selectUtility} favorites={favorites} />
+        <Welcome onSelect={selectUtility} favorites={favorites} recents={recents} />
       </>
     );
   }
