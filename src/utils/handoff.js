@@ -5,9 +5,21 @@ import { useEffect } from 'react';
 // takes it, so nothing is written to disk.
 const pending = new Map();
 
+// Where each handoff came from, so the receiving tool can say so and offer a way back.
+// Entries expire quickly, so a later direct visit to the same tool shows no banner.
+const origins = new Map();
+const ORIGIN_TTL_MS = 5000;
+
 export function handoff(toolId, payload) {
   pending.set(toolId, payload);
+  const from = window.location.hash.replace(/^#\//, '');
+  if (from && from !== toolId) origins.set(toolId, { from, at: Date.now() });
   window.location.hash = `#/${toolId}`;
+}
+
+export function handoffOrigin(toolId) {
+  const o = origins.get(toolId);
+  return o && Date.now() - o.at < ORIGIN_TTL_MS ? o.from : null;
 }
 
 export function peekHandoff(toolId) {

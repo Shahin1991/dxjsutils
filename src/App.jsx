@@ -10,6 +10,7 @@ import { SaveNotice } from './components/SaveNotice';
 import { BackupReminder } from './components/BackupReminder';
 import { askToPersist, readJSON, writeJSON } from './utils/storage';
 import { collectBackup } from './utilities/backupRestore/utils/backup';
+import { handoffOrigin } from './utils/handoff';
 import { registerLoader } from './utils/preload';
 import { ToolIdContext, clearToolState } from './utils/toolState';
 
@@ -136,6 +137,7 @@ function App() {
   const [navOpen, setNavOpen] = useState(isDesktopWidth);
   const [utilityKey, setUtilityKey] = useState(0);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [handoffFrom, setHandoffFrom] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [favorites, setFavorites] = useState(() => readJSON('favorites', []));
   const [recents, setRecents] = useState(() => readJSON('recents', []));
@@ -159,8 +161,10 @@ function App() {
     if (window.location.hash !== target && (target || window.location.hash)) {
       window.history.pushState(null, '', target || window.location.pathname + window.location.search);
     }
+    if (route.view !== 'utility') setHandoffFrom(null);
     if (route.view === 'utility') {
       writeJSON('lastUtility', route.id);
+      setHandoffFrom(handoffOrigin(route.id));
       setRecents((r) => [route.id, ...r.filter((x) => x !== route.id)].slice(0, 8));
     }
   }, [route]);
@@ -268,6 +272,7 @@ function App() {
     if (mainRef.current) mainRef.current.focus({ preventScroll: true });
   }, [viewTitle]);
 
+  const fromTool = handoffFrom && current ? AVAILABLE_UTILITIES.find((u) => u.id === handoffFrom) : null;
   const isFav = current ? favorites.includes(current.id) : false;
   const toolHead = current && (
     <div className="tool-head">
@@ -293,6 +298,15 @@ function App() {
     content = (
       <div className="tool-view">
         {toolHead}
+        {fromTool && (
+          <div className="handoff-notice" role="status">
+            <span>
+              From <strong>{fromTool.name}</strong>: your data is ready here.
+            </span>
+            <button type="button" onClick={() => selectUtility(fromTool.id)}>← Back to {fromTool.name}</button>
+            <button type="button" onClick={() => setHandoffFrom(null)} aria-label="Dismiss">✕</button>
+          </div>
+        )}
         <InstructionBanner key={`banner-${currentUtilityId}-${utilityKey}`} utilityId={currentUtilityId} />
         <ErrorBoundary key={`tool-${currentUtilityId}-${utilityKey}`} onReset={resetTool}>
           <Suspense
