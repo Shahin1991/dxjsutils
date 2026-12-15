@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, clipboard, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, clipboard, dialog, nativeTheme, shell } = require('electron');
 const path = require('path');
 const dns = require('dns').promises;
 const tls = require('tls');
@@ -23,6 +23,10 @@ function createWindow() {
     minWidth: 800,
     minHeight: 600,
     icon: path.join(__dirname, 'Ek_logo.png'),
+    // Stay hidden until first paint, with a background matching --bg-primary,
+    // so launch never flashes white.
+    show: false,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#1e2124' : '#e2e4e3',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -35,6 +39,10 @@ function createWindow() {
   }
 
   mainWindow.loadURL(isDev ? APP_ROOT : new URL('index.html', APP_ROOT).href);
+
+  mainWindow.once('ready-to-show', () => {
+    if (mainWindow) mainWindow.show();
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
