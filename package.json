@@ -53,6 +53,7 @@
     "start": "react-scripts start",
     "prebuild": "node scripts/copy-ocr-data.js",
     "build": "react-scripts build",
+    "postbuild": "node scripts/build-seo-pages.js",
     "test": "react-scripts test",
     "electron": "electron .",
     "smoke": "electron scripts/electron-smoke.js",

@@ -11,6 +11,7 @@ import { BackupReminder } from './components/BackupReminder';
 import { askToPersist, readJSON, writeJSON } from './utils/storage';
 import { collectBackup } from './utilities/backupRestore/utils/backup';
 import { handoffOrigin } from './utils/handoff';
+import { parseLocation, pathRouting, urlFor } from './utils/route';
 import { registerLoader } from './utils/preload';
 import { ToolIdContext, clearToolState } from './utils/toolState';
 
@@ -116,19 +117,13 @@ function readTheme() {
 const isDesktopWidth = () => window.innerWidth > 768;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-// Location hash <-> view: "#/help", "#/<utility-id>", anything else is Home.
-function parseHash() {
-  const h = window.location.hash.replace(/^#\/?/, '');
-  if (h === 'help') return { view: 'help', id: null };
-  if (AVAILABLE_UTILITIES.some((u) => u.id === h) && UTILITY_COMPONENTS[h]) return { view: 'utility', id: h };
-  return { view: 'home', id: null };
-}
+const isTool = (id) => AVAILABLE_UTILITIES.some((u) => u.id === id) && Boolean(UTILITY_COMPONENTS[id]);
 
 function initialRoute() {
-  const fromHash = parseHash();
-  if (fromHash.view !== 'home' || window.location.hash) return fromHash;
+  const fromUrl = parseLocation(isTool);
+  if (fromUrl.view !== 'home' || window.location.hash) return fromUrl;
   const last = readJSON('lastUtility', null);
-  return last && UTILITY_COMPONENTS[last] && AVAILABLE_UTILITIES.some((u) => u.id === last) ? { view: 'utility', id: last } : fromHash;
+  return last && UTILITY_COMPONENTS[last] && AVAILABLE_UTILITIES.some((u) => u.id === last) ? { view: 'utility', id: last } : fromUrl;
 }
 
 function App() {
@@ -157,11 +152,19 @@ function App() {
   useEffect(() => writeJSON('recents', recents), [recents]);
   useEffect(() => writeJSON('usage', usage), [usage]);
 
-  // Keep URL hash and remembered tool in sync with the current view.
+  // Keep the URL and remembered tool in sync with the current view.
   useEffect(() => {
-    const target = route.view === 'utility' ? `#/${route.id}` : route.view === 'help' ? '#/help' : '';
-    if (window.location.hash !== target && (target || window.location.hash)) {
-      window.history.pushState(null, '', target || window.location.pathname + window.location.search);
+    const { pathname, hash } = window.location;
+    const target = urlFor(route);
+    if (pathRouting()) {
+      if (pathname + hash !== target) {
+        // An old "#/tool" link already points at this view: tidy it up without a new history entry.
+        const at = parseLocation(isTool);
+        const same = at.view === route.view && at.id === route.id;
+        window.history[same ? 'replaceState' : 'pushState'](null, '', target);
+      }
+    } else if (route.view === 'home' ? hash : hash !== target) {
+      window.history.pushState(null, '', target);
     }
     if (route.view !== 'utility') setHandoffFrom(null);
     if (route.view === 'utility') {
@@ -175,7 +178,7 @@ function App() {
   // Browser back/forward.
   useEffect(() => {
     const onPop = () => {
-      setRoute(parseHash());
+      setRoute(parseLocation(isTool));
       setUtilityKey((k) => k + 1);
     };
     window.addEventListener('popstate', onPop);
@@ -194,7 +197,7 @@ function App() {
       const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
       if (e.key === 'F1' || (e.key === '?' && !typing && !e.metaKey && !e.ctrlKey)) {
         e.preventDefault();
-        if (window.location.hash.replace(/^#\/?/, '') && window.location.hash !== '#/help') setHelpOpen(true);
+        if (parseLocation(isTool).view === 'utility') setHelpOpen(true);
         else setRoute({ view: 'help', id: null });
         return;
       }
@@ -267,13 +270,19 @@ function App() {
   const firstView = useRef(true);
   const viewTitle = route.view === 'help' ? 'Help' : current ? current.name : 'Home';
   useEffect(() => {
-    document.title = `${viewTitle} - dxjsutils`;
+    // On the website, titles and the canonical URL match the prerendered pages.
+    if (!pathRouting()) document.title = `${viewTitle} - dxjsutils`;
+    else {
+      if (current) document.title = `${current.name} - Free online tool | dxjsutils`;
+      else document.title = route.view === 'help' ? 'Help - dxjsutils' : 'dxjsutils - Free online tools that run in your browser';
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${window.location.origin}/${current ? current.id : ''}`);
+    }
     if (firstView.current) {
       firstView.current = false;
       return;
     }
     if (mainRef.current) mainRef.current.focus({ preventScroll: true });
-  }, [viewTitle]);
+  }, [viewTitle, current, route.view]);
 
   const fromTool = handoffFrom && current ? AVAILABLE_UTILITIES.find((u) => u.id === handoffFrom) : null;
   const isFav = current ? favorites.includes(current.id) : false;

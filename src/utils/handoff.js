@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { pathRouting } from './route';
 
 // Send something from one tool to another, e.g. the text of a scanned boarding pass to the
 // Boarding Pass Decoder. The payload is held in memory only until the target tool opens and
@@ -12,7 +13,7 @@ const ORIGIN_TTL_MS = 5000;
 
 export function handoff(toolId, payload) {
   pending.set(toolId, payload);
-  const from = window.location.hash.replace(/^#\//, '');
+  const from = window.location.hash.replace(/^#\//, '') || (pathRouting() ? window.location.pathname.replace(/^\//, '') : '');
   if (from && from !== toolId) origins.set(toolId, { from, at: Date.now() });
   window.location.hash = `#/${toolId}`;
 }
