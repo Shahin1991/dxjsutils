@@ -587,3 +587,49 @@ button:focus-visible,
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Home: why the app exists, between the shortcuts and the tool directory. */
+.welcome-why {
+  margin: 32px 0 8px;
+  padding: 20px 22px 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-secondary);
+  border-radius: var(--radius);
+  line-height: 1.6;
+}
+
+.welcome-why h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.welcome-why > p {
+  max-width: 75ch;
+  margin: 0 0 10px;
+}
+
+.welcome-why-lead {
+  font-weight: 600;
+}
+
+.welcome-why ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px 24px;
+  margin: 18px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.welcome-why h3 {
+  margin: 0 0 2px;
+  font-size: 15px;
+}
+
+.welcome-why li p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+}

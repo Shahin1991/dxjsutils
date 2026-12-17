@@ -15,6 +15,9 @@ import { parseLocation, pathRouting, urlFor } from './utils/route';
 import { registerLoader } from './utils/preload';
 import { ToolIdContext, clearToolState } from './utils/toolState';
 
+const HowItWorksPage = lazy(() => import('./components/HowItWorks').then((m) => ({ default: m.HowItWorksPage })));
+const ToolHow = lazy(() => import('./components/HowItWorks').then((m) => ({ default: m.ToolHow })));
+
 const lz = (id, loader) => lazy(registerLoader(id, loader));
 
 // Static import paths are required so webpack can split each utility into its own chunk.
@@ -256,6 +259,7 @@ function App() {
   const selectUtility = (id) => navigate(id ? { view: 'utility', id } : { view: 'home', id: null });
   const goHome = () => selectUtility(null);
   const goHelp = () => navigate({ view: 'help', id: null });
+  const goHow = () => navigate({ view: 'how-it-works', id: null });
   const resetTool = () => {
     clearToolState(currentUtilityId);
     setUtilityKey((k) => k + 1);
@@ -268,14 +272,16 @@ function App() {
   // view changes so keyboard and screen-reader users land where the new tool is.
   const mainRef = useRef(null);
   const firstView = useRef(true);
-  const viewTitle = route.view === 'help' ? 'Help' : current ? current.name : 'Home';
+  const viewTitle = route.view === 'help' ? 'Help' : route.view === 'how-it-works' ? 'How it works' : current ? current.name : 'Home';
   useEffect(() => {
     // On the website, titles and the canonical URL match the prerendered pages.
     if (!pathRouting()) document.title = `${viewTitle} - dxjsutils`;
     else {
       if (current) document.title = `${current.name} - Free online tool | dxjsutils`;
+      else if (route.view === 'how-it-works') document.title = 'How it works without uploading your data | dxjsutils';
       else document.title = route.view === 'help' ? 'Help - dxjsutils' : 'dxjsutils - Free online tools that run in your browser';
-      document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${window.location.origin}/${current ? current.id : ''}`);
+      const slug = current ? current.id : route.view === 'how-it-works' ? 'how-it-works' : '';
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${window.location.origin}/${slug}`);
     }
     if (firstView.current) {
       firstView.current = false;
@@ -360,13 +366,24 @@ function App() {
             </ToolIdContext.Provider>
           </Suspense>
         </ErrorBoundary>
+        <Suspense fallback={null}>
+          <ToolHow key={`how-${currentUtilityId}`} utility={current} onOpenPage={goHow} />
+        </Suspense>
       </div>
+    );
+  } else if (route.view === 'how-it-works') {
+    content = (
+      <ErrorBoundary key="how-it-works" onReset={goHome}>
+        <Suspense fallback={<div className="loading"><div className="spinner" /><span>Loading…</span></div>}>
+          <HowItWorksPage onSelect={selectUtility} />
+        </Suspense>
+      </ErrorBoundary>
     );
   } else {
     content = (
       <>
         <BackupReminder onBackUp={() => selectUtility('backup-restore')} />
-        <Welcome onSelect={selectUtility} favorites={favorites} recents={recents} />
+        <Welcome onSelect={selectUtility} onHow={goHow} favorites={favorites} recents={recents} />
       </>
     );
   }
@@ -419,6 +436,7 @@ function App() {
           onSelect={selectUtility}
           onHome={goHome}
           onHelp={goHelp}
+          onHow={goHow}
           open={navOpen}
           onClose={() => setNavOpen(false)}
           favorites={favorites}

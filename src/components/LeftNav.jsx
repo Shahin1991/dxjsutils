@@ -9,6 +9,7 @@ export function LeftNav({
   onSelect,
   onHome,
   onHelp,
+  onHow,
   open,
   onClose,
   favorites,
@@ -63,6 +64,10 @@ export function LeftNav({
         <button type="button" className={`nav-item ${view === 'help' ? 'active' : ''}`} onClick={onHelp}>
           <span className="nav-icon">❓</span>
           <span className="nav-label">Help</span>
+        </button>
+        <button type="button" className={`nav-item ${view === 'how-it-works' ? 'active' : ''}`} onClick={onHow}>
+          <span className="nav-icon">🔒</span>
+          <span className="nav-label">How it works</span>
         </button>
         <input
           className="nav-search"

@@ -11,6 +11,7 @@ describe('website routing (paths)', () => {
     ['/json-viewer', '#/help', { view: 'help', id: null }],
     ['/', '', { view: 'home', id: null }],
     ['/nope', '', { view: 'home', id: null }],
+    ['/how-it-works', '', { view: 'how-it-works', id: null }],
   ])('%s%s', (path, hash, expected) => {
     expect(parseLocation(isTool, at(path, hash), true)).toEqual(expected);
   });

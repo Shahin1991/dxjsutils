@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AVAILABLE_UTILITIES, CATEGORIES } from '../config/utilities';
 import { searchUtilities } from '../utils/searchUtilities';
+import { WHY } from '../config/why';
 
 const ALL = 'All tools';
 
@@ -14,7 +15,7 @@ function SignArrow({ dir }) {
 
 const STARTERS = ['document-reader', 'due-dates', 'unit-converter'];
 
-export function Welcome({ onSelect, favorites = [], recents = [] }) {
+export function Welcome({ onSelect, onHow, favorites = [], recents = [] }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
 
@@ -126,6 +127,26 @@ export function Welcome({ onSelect, favorites = [], recents = [] }) {
               </button>
             ))}
           </div>
+        </section>
+      )}
+
+      {!searching && category === ALL && (
+        <section className="welcome-why" aria-labelledby="welcome-why-title">
+          <h2 id="welcome-why-title">{WHY.title}</h2>
+          <p className="welcome-why-lead">{WHY.lead}</p>
+          <p>{WHY.body}</p>
+          <ul>
+            {WHY.points.map((p) => (
+              <li key={p.title}>
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="sign sign-direction continue-sign" onClick={onHow}>
+            <span>See how it works without a server</span>
+            <SignArrow dir="right" />
+          </button>
         </section>
       )}
 

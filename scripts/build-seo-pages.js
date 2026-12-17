@@ -52,6 +52,9 @@ const links = (tools) => `<ul>${tools.map((u) => `<li><a href="/${u.id}">${esc(u
 async function main() {
   const { UTILITIES, CATEGORIES } = await loadConfig('utilities');
   const { HELP } = await loadConfig('help');
+  const { HOW, HOW_GENERAL: G } = await loadConfig('howItWorks');
+  const { WHY } = await loadConfig('why');
+  const points = (items) => items.map((p) => `<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>`).join('');
   const tools = UTILITIES.filter((u) => !u.electronOnly);
   const indexFile = path.join(BUILD, 'index.html');
   const template = fs.readFileSync(indexFile, 'utf8');
@@ -68,6 +71,7 @@ async function main() {
       help.outputs ? `<h2>Output</h2><p>${esc(help.outputs)}</p>` : '',
       help.example ? `<h2>Example</h2><pre style="white-space:pre-wrap">${esc(help.example)}</pre>` : '',
       help.tips ? `<h2>Tips</h2>${list('ul', help.tips)}` : '',
+      HOW[u.id] ? `<h2>How ${esc(u.name)} works</h2>${list('ol', HOW[u.id].steps)}<p><strong>Where your data goes:</strong> ${esc(HOW[u.id].data)}</p><p><a href="/how-it-works">How can it work without a server?</a></p>` : '',
       `<h2>More ${esc(u.category)} tools</h2>${links(tools.filter((t) => t.category === u.category && t.id !== u.id))}`,
     ].join('');
     fs.writeFileSync(path.join(BUILD, `${u.id}.html`), page(template, {
@@ -89,14 +93,29 @@ async function main() {
     url: `${SITE}/`,
     title: HOME_TITLE,
     description,
-    body: `<h1>Free online tools that run in your browser</h1><p>${esc(description)}</p>${CATEGORIES.map((c) => {
+    body: `<h1>Free online tools that run in your browser</h1><p>${esc(description)}</p><h2>${esc(WHY.title)}</h2><p>${esc(WHY.lead)}</p><p>${esc(WHY.body)}</p>${points(WHY.points)}<p><a href="/how-it-works">How it works without a server</a></p>${CATEGORIES.map((c) => {
       const group = tools.filter((u) => u.category === c);
       return group.length ? `<h2>${esc(c)}</h2>${links(group)}` : '';
     }).join('')}`,
     data: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'dxjsutils', url: `${SITE}/`, description },
   }));
 
-  const urls = [`${SITE}/`, ...tools.map((u) => `${SITE}/${u.id}`)];
+  const howDescription = 'A plain-language explanation of how each tool works in your browser, why your files and text are not uploaded, and how to check that yourself.';
+  fs.writeFileSync(path.join(BUILD, 'how-it-works.html'), page(template, {
+    url: `${SITE}/how-it-works`,
+    title: 'How it works without uploading your data | dxjsutils',
+    description: howDescription,
+    body: [
+      `<nav><a href="/">All tools</a></nav><h1>How it works</h1><h2>${esc(G.title)}</h2><p>${esc(G.intro)}</p>`,
+      G.compare.map((c) => `<h3>${esc(c.title)}</h3>${list('ol', c.steps)}`).join(''),
+      points(G.points),
+      `<h2>${esc(G.exceptionsTitle)}</h2>${list('ul', G.exceptions)}<h2>${esc(G.verifyTitle)}</h2>${list('ul', G.verify)}<h2>Every tool, explained</h2>`,
+      tools.map((u) => `<h3><a href="/${u.id}">${esc(u.name)}</a></h3>${list('ol', HOW[u.id].steps)}<p><strong>Where your data goes:</strong> ${esc(HOW[u.id].data)}</p>`).join(''),
+    ].join(''),
+    data: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'How it works', url: `${SITE}/how-it-works`, description: howDescription },
+  }));
+
+  const urls = [`${SITE}/`, `${SITE}/how-it-works`, ...tools.map((u) => `${SITE}/${u.id}`)];
   fs.writeFileSync(path.join(BUILD, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(BUILD, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
   console.log(`Wrote ${tools.length} tool pages, sitemap.xml and robots.txt for ${SITE}`);
