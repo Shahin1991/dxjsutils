@@ -14,6 +14,7 @@ export const HOW_GENERAL = {
     { title: 'Browsers are powerful now', text: 'Your browser can already open files, edit images, do encryption and run fairly heavy programs. The code for PDFs, spreadsheets, barcodes and text recognition comes with the site and runs inside it.' },
     { title: 'The page is locked down', text: 'The site gives your browser a rule called a Content Security Policy. It tells the browser to block the app from sending requests to other websites. Your browser enforces it.' },
     { title: 'What you type is temporary', text: 'Text in most tools is held in memory and is gone when you reload. Tools that keep records for you, such as Expense Manager, save them in this browser’s own storage on your device.' },
+    { title: 'It works offline', text: 'Your browser keeps a copy of the app’s own files, so the site and the tools you have already opened start again without a connection. Only the app is stored this way, never what you put into it.' },
     { title: 'What we can see', text: 'Like any website, the company hosting the files can see that your browser loaded them (for example your IP address and the page). That is separate from what you type or open inside a tool.' },
   ],
   exceptionsTitle: 'The few exceptions',

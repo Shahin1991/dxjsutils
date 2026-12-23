@@ -1,0 +1,14 @@
+{
+  "name": "dxjsutils",
+  "short_name": "dxjsutils",
+  "description": "Everyday and developer tools that run on your device. Nothing is uploaded.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1e2124",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "/logo512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

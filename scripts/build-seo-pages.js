@@ -28,6 +28,8 @@ async function loadConfig(name) {
 function page(template, { url, title, description, data, body }) {
   const head = [
     '<meta name="dx-path-routing" content=""/>',
+    '<link rel="manifest" href="/manifest.webmanifest"/>',
+    '<meta name="theme-color" content="#000000"/>',
     `<meta name="description" content="${esc(description)}"/>`,
     `<link rel="canonical" href="${url}"/>`,
     '<meta property="og:type" content="website"/>',
