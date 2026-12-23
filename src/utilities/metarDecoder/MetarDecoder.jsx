@@ -1,7 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
 import { useToolState } from '../../utils/toolState';
 import { decodeMetar } from './utils/metar';
+import { metarSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 const SAMPLES = [
   ['METAR OMDB', 'METAR OMDB 170600Z 32012KT 280V350 6000 HZ FEW035 BKN100 33/18 Q1008 NOSIG'],
@@ -33,6 +35,7 @@ export function MetarDecoder() {
   }, [input]);
   const d = result?.data;
 
+  const walk = useCallback(() => metarSteps(input), [input]);
   return (
     <div className="tl-container">
       <h2 className="tl-title">🌦️ METAR / TAF Decoder</h2>
@@ -72,6 +75,7 @@ export function MetarDecoder() {
           <p className="tl-muted">For information and training only. Always use official briefing sources for flight planning.</p>
         </>
       )}
+      <Walkthrough build={walk} />
     </div>
   );
 }

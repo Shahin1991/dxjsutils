@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import MD5 from 'crypto-js/md5';
 import SHA1 from 'crypto-js/sha1';
 import SHA256 from 'crypto-js/sha256';
@@ -6,6 +6,8 @@ import SHA512 from 'crypto-js/sha512';
 import { CopyButton } from '../../components/CopyButton';
 import { useToolState } from '../../utils/toolState';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
+import { hashSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 const ALGOS = [['MD5', MD5], ['SHA-1', SHA1], ['SHA-256', SHA256], ['SHA-512', SHA512]];
 
@@ -21,6 +23,7 @@ export function HashGenerator() {
     [input, upper]
   );
 
+  const walk = useCallback(() => hashSteps(input), [input]);
   return (
     <div className="hg-container">
       <h2 className="hg-title">#️⃣ Hash Generator</h2>
@@ -37,6 +40,7 @@ export function HashGenerator() {
           </div>
         ))}
       </div>
+      <Walkthrough build={walk} />
     </div>
   );
 }

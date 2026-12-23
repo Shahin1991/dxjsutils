@@ -1,29 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
-
-const DIGITS = '0123456789abcdefghijklmnopqrstuvwxyz';
-
-function parseBig(str, base) {
-  let s = str.trim().toLowerCase().replace(/[\s_]/g, '');
-  if (!s) throw new Error('Enter a number');
-  let neg = false;
-  if (s.startsWith('-')) {
-    neg = true;
-    s = s.slice(1);
-  }
-  if (base === 16) s = s.replace(/^0x/, '');
-  if (base === 2) s = s.replace(/^0b/, '');
-  if (base === 8) s = s.replace(/^0o/, '');
-  if (!s) throw new Error('Enter a number');
-  let v = 0n;
-  const b = BigInt(base);
-  for (const ch of s) {
-    const d = DIGITS.indexOf(ch);
-    if (d < 0 || d >= base) throw new Error(`"${ch}" is not a valid base-${base} digit`);
-    v = v * b + BigInt(d);
-  }
-  return neg ? -v : v;
-}
+import { parseBig } from './utils/number';
+import { numberSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 export function NumberSystemConverter() {
   const [value, setValue] = useState('255');
@@ -48,6 +27,7 @@ export function NumberSystemConverter() {
   const conv = (n, b) => (n < 0n ? '-' : '') + (n < 0n ? -n : n).toString(b);
   const rows = result.n === undefined ? [] : [['Binary', conv(result.n, 2)], ['Octal', conv(result.n, 8)], ['Decimal', conv(result.n, 10)], ['Hexadecimal', conv(result.n, 16).toUpperCase()], [`Base ${custom}`, conv(result.n, custom).toUpperCase()]];
 
+  const walk = useCallback(() => numberSteps(value, base), [value, base]);
   return (
     <div className="ns-container">
       <h2 className="ns-title">🔢 Number System Converter</h2>
@@ -80,6 +60,7 @@ export function NumberSystemConverter() {
           ) : <p className="ns-err">Value does not fit in {bits} bits.</p>}
         </div>
       )}
+      <Walkthrough build={walk} />
     </div>
   );
 }

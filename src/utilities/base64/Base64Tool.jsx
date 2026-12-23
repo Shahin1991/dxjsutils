@@ -1,22 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 import { useToolState } from '../../utils/toolState';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
-
-function encode(text) {
-  const bytes = new TextEncoder().encode(text);
-  let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
-  return btoa(bin);
-}
-
-function decode(b64) {
-  const clean = b64.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean)) throw new Error('Input is not valid Base64');
-  const bin = atob(clean);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-}
+import { decode, encode } from './utils/base64';
+import { base64Steps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 export function Base64Tool() {
   const [mode, setMode] = useToolState('mode', 'encode');
@@ -31,6 +19,7 @@ export function Base64Tool() {
     }
   }, [input, mode]);
 
+  const walk = useCallback(() => base64Steps(mode, input), [mode, input]);
   return (
     <div className="b64-container">
       <h2 className="b64-title">🔐 Base64 Tool</h2>
@@ -46,6 +35,7 @@ export function Base64Tool() {
         {result.error ? <div className="b64-err">⚠ {result.error}</div> : <pre className="b64-out">{result.out}</pre>}
         <CopyButton text={result.out} label="Copy output" className="b64-btn b64-gap" />
       </div>
+      <Walkthrough build={walk} />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AVAILABLE_UTILITIES, CATEGORIES } from '../config/utilities';
 import { HOW, HOW_GENERAL as G } from '../config/howItWorks';
+import { WALKTHROUGHS } from '../config/walkthroughs';
 import '../styles/howItWorks.css';
 
 function HowBody({ id }) {
@@ -103,6 +104,7 @@ export function HowItWorksPage({ onSelect }) {
                 <span className="how-item-desc">{u.description}</span>
               </summary>
               <HowBody id={u.id} />
+              {WALKTHROUGHS.includes(u.id) && <p>👣 This tool can also show you each step using your own input.</p>}
               <button type="button" className="help-link" onClick={() => onSelect(u.id)}>
                 Open {u.name} →
               </button>

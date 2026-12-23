@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { format } from 'date-fns';
 import { CopyButton } from '../../components/CopyButton';
 import { useToolState } from '../../utils/toolState';
 import { DAY_BASES, calculateGratuity, formatAed } from './utils/gratuity';
+import { gratuitySteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 const show = (d) => format(d, 'd MMM yyyy');
 const num = (n, digits = 2) => n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: digits });
@@ -29,6 +31,7 @@ export function UaeGratuity() {
 
   const r = calculateGratuity({ start, lastDay, basic, total, unpaidDays: unpaid, dayBasis });
 
+  const walk = useCallback(() => gratuitySteps({ start, lastDay, basic, total, unpaidDays: unpaid, dayBasis }), [start, lastDay, basic, total, unpaid, dayBasis]);
   return (
     <div className="tl-container">
       <h2 className="tl-title">🏁 UAE Gratuity Calculator</h2>
@@ -110,6 +113,7 @@ export function UaeGratuity() {
         </div>
       )}
 
+<Walkthrough build={walk} />
       <div className="tl-panel ug-notes">
         <strong>Not legal advice</strong>
         <p>An estimate under Article 51 of Federal Decree-Law No. 33 of 2021: 21 days&#39; basic salary for each of the first five years, 30 days for each year after that, part years paid in proportion once the first year is complete, unpaid absence left out, and no more than two years&#39; pay in total. Check the figure with your employer, MOHRE or a lawyer.</p>

@@ -1,0 +1,23 @@
+/* Step-by-step walkthrough. The step number is a location sign: "you are here". */
+.walk { max-width: 1000px; margin: 16px auto 0; }
+.walk-panel { padding: 16px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); }
+.walk-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.walk-head span { flex: 1; color: var(--text-muted); }
+.walk-step { margin-top: 18px; }
+.walk-step h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 17px; }
+.walk-no { flex: none; min-width: 32px; padding: 3px 8px; text-align: center; font-size: 15px; background: var(--sign-black); color: var(--sign-yellow); box-shadow: inset 0 0 0 2px var(--sign-yellow); border-radius: 2px; }
+.walk-step p { max-width: 75ch; margin: 0 0 10px; line-height: 1.6; }
+.walk-value { margin: 0; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.walk-value.ok { color: var(--color-success); }
+.walk-value.err { color: var(--color-error); }
+.walk-rows { max-height: 340px; overflow: auto; }
+.walk-rows table { border-collapse: collapse; font-size: 13px; }
+.walk-rows th, .walk-rows td { padding: 5px 14px 5px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-color-light); }
+.walk-rows th { font-weight: 600; white-space: nowrap; }
+.walk-rows code { overflow-wrap: anywhere; }
+.walk-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
+@media (max-width: 600px) {
+  .walk-rows th { white-space: normal; }
+  .walk-head strong { flex: 1; }
+  .walk-head span { display: none; }
+}

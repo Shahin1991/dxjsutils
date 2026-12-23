@@ -1,6 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { peekHandoff, useClearHandoff } from '../../utils/handoff';
 import { brand, cardLengths, luhn, validateIban } from './utils/validate';
+import { cardSteps, ibanSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 export function CardValidator() {
   // Card and account numbers are not kept between tool switches; a pasted one arrives once.
@@ -19,6 +21,8 @@ export function CardValidator() {
 
   const ibanRes = useMemo(() => validateIban(ibanText), [ibanText]);
 
+  const walkCard = useCallback(() => cardSteps(card), [card]);
+  const walkIban = useCallback(() => ibanSteps(ibanText), [ibanText]);
   return (
     <div className="cv2-container">
       <h2 className="cv2-title">💳 Card / IBAN Validator</h2>
@@ -45,6 +49,8 @@ export function CardValidator() {
           </div>
         )}
       </div>
+      <Walkthrough build={walkCard} label="Show me how the card check works" />
+      <Walkthrough build={walkIban} label="Show me how the IBAN check works" />
     </div>
   );
 }

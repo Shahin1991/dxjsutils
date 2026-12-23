@@ -613,6 +613,7 @@ export const GENERAL_HELP = {
   gettingStarted: [
     'Pick a tool from the sidebar, the Home screen or the command palette (Ctrl/Cmd+K).',
     'Not sure which tool? Paste your text on Home, or drop a file anywhere. The app works out what it is on your device and offers the tools that can use it.',
+    'Curious how a result was reached? Tools with a 👣 button walk through it one step at a time, using what you typed.',
     'Star tools you use often (☆ Favorite next to the tool title, or the star in the sidebar). They appear at the top of the sidebar, on Home and in the command palette.',
     'Press ? (or click the ? button in the header) for help on the tool you are using.',
     'What you type is kept while you switch between tools (in memory only, cleared when you reload). Use ✕ Clear on an input to empty it, or ↺ Reset in the header to start a tool fresh with its sample data.',

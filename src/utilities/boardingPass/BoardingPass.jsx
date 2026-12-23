@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
 import { decodeBcbp } from './utils/bcbp';
 import { peekHandoff, useClearHandoff } from '../../utils/handoff';
+import { boardingPassSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 export const SAMPLE = 'M1SMITH/JOHN MR       EABC123 DXBLHRXX 0001 290Y034A0047 13B>60B0WW6289BXX 2A176212345678900XX XX XX123456789      30KN';
 
@@ -33,6 +35,7 @@ export function BoardingPass() {
   }, [input]);
   const d = result?.data;
 
+  const walk = useCallback(() => boardingPassSteps(input), [input]);
   return (
     <div className="tl-container">
       <h2 className="tl-title">🎫 Boarding Pass Decoder</h2>
@@ -73,6 +76,7 @@ export function BoardingPass() {
           )}
         </>
       )}
+      <Walkthrough build={walk} />
     </div>
   );
 }

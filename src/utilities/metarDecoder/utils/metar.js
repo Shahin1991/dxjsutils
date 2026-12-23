@@ -40,7 +40,7 @@ export function decodeWeather(code) {
 }
 
 // Decode one token at a time; returns [label, text] or null if not recognised.
-function decodeToken(tok, ctx) {
+export function decodeToken(tok, ctx) {
   let m;
   if ((m = tok.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS|KMH)$/))) {
     const unit = { KT: 'kt', MPS: 'm/s', KMH: 'km/h' }[m[4]];

@@ -1,6 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { describeCron, nextRuns, parseCron } from './utils/cron';
 import { useToolState } from '../../utils/toolState';
+import { cronSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 export function CronParser() {
   const [expr, setExpr] = useToolState('expr', '*/15 9-17 * * MON-FRI');
@@ -14,6 +16,7 @@ export function CronParser() {
     }
   }, [expr]);
 
+  const walk = useCallback(() => cronSteps(expr), [expr]);
   return (
     <div className="cp-container">
       <h2 className="cp-title">⏰ Cron Parser</h2>
@@ -34,6 +37,7 @@ export function CronParser() {
           </table>
         </div>
       )}
+      <Walkthrough build={walk} />
     </div>
   );
 }

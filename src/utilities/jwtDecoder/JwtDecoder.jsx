@@ -1,17 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { TreeNode } from '../../components/TreeNode';
 import { CopyButton } from '../../components/CopyButton';
 import { useToolState } from '../../utils/toolState';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
+import { b64urlDecode } from './utils/jwt';
+import { jwtSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 const SAMPLE = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyLCJleHAiOjE5MTYyMzkwMjJ9.signature';
-
-function b64urlDecode(part) {
-  const s = part.replace(/-/g, '+').replace(/_/g, '/');
-  const padded = s + '='.repeat((4 - (s.length % 4)) % 4);
-  const bin = atob(padded);
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-}
 
 const fmtTime = (s) => new Date(s * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC');
 
@@ -39,6 +35,7 @@ export function JwtDecoder() {
     if (typeof p.iat === 'number') claims.push(['iat', 'Issued at', p.iat, p.iat > now ? ['In the future', 'jwt-warn'] : ['Issued', 'jwt-ok']]);
   }
 
+  const walk = useCallback(() => jwtSteps(token), [token]);
   return (
     <div className="jwt-container">
       <h2 className="jwt-title">🔓 JWT Decoder</h2>
@@ -64,6 +61,7 @@ export function JwtDecoder() {
           </div>
         </>
       )}
+      <Walkthrough build={walk} />
     </div>
   );
 }

@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
 import { useToolState } from '../../utils/toolState';
 import { ALGOS, hmac } from './utils/hmac';
+import { hmacSteps } from './utils/walkthrough';
+import { Walkthrough } from '../../components/Walkthrough';
 
 export function HmacGenerator() {
   const [message, setMessage] = useToolState('message', '{"orderId":1234,"amount":"99.00"}');
@@ -23,6 +25,7 @@ export function HmacGenerator() {
   const v = verify.trim().toLowerCase();
   const match = v && result.rows ? result.rows.find(([, h]) => h.toLowerCase() === v || h === verify.trim()) : null;
 
+  const walk = useCallback(() => hmacSteps(message, key, keyHex), [message, key, keyHex]);
   return (
     <div className="tl-container">
       <h2 className="tl-title">🔏 HMAC Generator</h2>
@@ -64,6 +67,7 @@ export function HmacGenerator() {
           {v && (match ? <span className="tl-ok">✓ Matches {match[0]}</span> : <span className="tl-err">✗ No match</span>)}
         </div>
       </div>
+      <Walkthrough build={walk} />
     </div>
   );
 }
