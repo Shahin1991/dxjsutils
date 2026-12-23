@@ -123,6 +123,7 @@
 }
 
 .app-main {
+  position: relative; /* hidden labels far down scroll here instead of making the whole page taller */
   flex: 1;
   overflow-y: auto;
   padding: 24px 28px 48px;
