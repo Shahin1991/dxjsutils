@@ -1,5 +1,5 @@
 // Prayer times from adhan (MIT). Times are absolute instants, shown in the place's own time zone.
-import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla } from 'adhan';
+import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla, Rounding } from 'adhan';
 import { toHijri } from '../../../utils/hijri';
 
 export const UAE_ZONE = 'Asia/Dubai';
@@ -96,6 +96,18 @@ export function timesFor(place, day, settings) {
     out[p.key] = t[p.key];
   });
   return out;
+}
+
+// What the walkthrough explains: the method's rules, and the times before minutes are added and rounded.
+export function rawTimes(place, day, settings) {
+  const p = params(settings, day);
+  const added = Object.fromEntries(PRAYERS.map(({ key }) => [key, (p.adjustments[key] || 0) + (p.methodAdjustments[key] || 0)]));
+  const rules = { fajrAngle: p.fajrAngle, ishaAngle: p.ishaAngle, ishaInterval: p.ishaInterval, maghribAngle: p.maghribAngle, roundUp: p.rounding === Rounding.Up, added };
+  p.adjustments = {};
+  p.methodAdjustments = {};
+  p.rounding = Rounding.None;
+  const t = new PrayerTimes(new Coordinates(place.lat, place.lng), new Date(day.y, day.m - 1, day.d), p);
+  return { rules, times: Object.fromEntries(PRAYERS.map(({ key }) => [key, t[key]])) };
 }
 
 // The next prayer after an instant, looking into tomorrow after Isha: { key, name, at }.

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { CopyButton } from '../../components/CopyButton';
+import { Walkthrough } from '../../components/Walkthrough';
 import { saveFile } from '../../utils/files';
 import { readJSON, writeJSON } from '../../utils/storage';
 import { allZones } from '../meetingPlanner/utils/zones';
@@ -11,6 +12,7 @@ import {
   CITIES, DEFAULT_SETTINGS, METHODS, PRAYERS, addDays, compassPoint, dayIn, formatCountdown, formatTime,
   monthTimes, nextPrayer, placeFor, qibla, timesFor, timetableCsv,
 } from './utils/prayer';
+import { prayerSteps } from './utils/walkthrough';
 
 export const SETTINGS_KEY = 'hijriPrayer:settings';
 const FIRST_DAY = fromHijri(MIN_YEAR, 1, 1);
@@ -147,6 +149,8 @@ function PrayerTimesPanel() {
   const next = ok ? nextPrayer(place, settings, now) : null;
   const sameDay = (a, b) => a && b && a.y === b.y && a.m === b.m && a.d === b.d;
   const bearing = ok ? qibla(place) : 0;
+  const { y, m, d } = day || {};
+  const walk = useCallback(() => (place.error ? null : prayerSteps(place, { y, m, d }, settings)), [place, y, m, d, settings]);
 
   return (
     <>
@@ -223,6 +227,7 @@ function PrayerTimesPanel() {
           </>
         )}
       </div>
+      <Walkthrough build={walk} label="Show me how these times are worked out" note="using your place, day and method" empty="Choose a place above and the steps will appear here." />
       {ok && <Timetable place={place} settings={settings} day={day} />}
     </>
   );

@@ -17,4 +17,5 @@ export const WALKTHROUGHS = [
   'text-encryption',
   'file-encryption',
   'expense-manager',
+  'hijri-prayer-times',
 ];

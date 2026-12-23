@@ -17,6 +17,7 @@ import { UaeGratuity } from '../utilities/uaeGratuity/UaeGratuity';
 import { FinanceCalculator } from '../utilities/financeCalculator/FinanceCalculator';
 import { MetarDecoder } from '../utilities/metarDecoder/MetarDecoder';
 import { BoardingPass } from '../utilities/boardingPass/BoardingPass';
+import { HijriPrayer } from '../utilities/hijriPrayer/HijriPrayer';
 import { base64Steps } from '../utilities/base64/utils/walkthrough';
 import { cardSteps, ibanSteps } from '../utilities/cardValidator/utils/walkthrough';
 import { cidrSteps } from '../utilities/cidrCalculator/utils/walkthrough';
@@ -41,6 +42,7 @@ const TOOLS = {
   base64: Base64Tool, 'card-validator': CardValidator, 'cidr-calculator': CidrCalculator, 'number-system-converter': NumberSystemConverter,
   'jwt-decoder': JwtDecoder, 'cron-parser': CronParser, 'hash-generator': HashGenerator, 'hmac-generator': HmacGenerator,
   'uae-gratuity': UaeGratuity, 'finance-calculator': FinanceCalculator, 'metar-decoder': MetarDecoder, 'boarding-pass': BoardingPass,
+  'hijri-prayer-times': HijriPrayer,
 };
 const last = (steps) => steps[steps.length - 1];
 
