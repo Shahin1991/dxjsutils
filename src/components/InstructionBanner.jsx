@@ -17,9 +17,11 @@ export function InstructionBanner({ utilityId }) {
   const help = HELP[utilityId];
   const lines = useMemo(() => (help ? buildLines(help) : []), [help]);
   const [hidden, setHidden] = useState(() => readJSON('hideInstructions', false));
+  // The typing plays the first time you open a tool. After that the summary is simply there.
+  const [seen] = useState(() => readJSON('instructionsSeen', []).includes(utilityId));
   const [line, setLine] = useState(0);
-  const [words, setWords] = useState(0);
-  const [finished, setFinished] = useState(false);
+  const [words, setWords] = useState(seen ? Infinity : 0);
+  const [finished, setFinished] = useState(seen);
   const reduced = useMemo(prefersReducedMotion, []);
 
   const tokens = useMemo(() => (lines[line] || '').split(' '), [lines, line]);
@@ -40,6 +42,12 @@ export function InstructionBanner({ utilityId }) {
     }, done ? HOLD_MS : WORD_MS);
     return () => clearTimeout(t);
   }, [hidden, reduced, finished, lines, line, tokens, words]);
+
+  useEffect(() => {
+    if (!help || hidden) return;
+    const all = readJSON('instructionsSeen', []);
+    if (!all.includes(utilityId)) writeJSON('instructionsSeen', [...all, utilityId]);
+  }, [help, hidden, utilityId]);
 
   if (!help) return null;
 
