@@ -1,3 +1,5 @@
+:root, .app-shell.dark { --graph-1: #7fb0ff; --graph-2: #ff8085; --graph-3: #4fcf82; }
+.app-shell.light { --graph-1: #2563eb; --graph-2: #c81e1e; --graph-3: #15803d; }
 /* Function Grapher */
 .fg-line { margin-bottom: 10px; }
 .fg-line input { width: 100%; min-height: 44px; font-family: var(--font-mono); }

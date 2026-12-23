@@ -11,7 +11,7 @@ function KvTable({ rows, setRows, label }) {
       <strong>{label}</strong>
       {rows.map((r, i) => (
         <div key={i} className="cb-row cb-gap">
-          <input type="checkbox" checked={r.on} onChange={(e) => update(i, 'on', e.target.checked)} />
+          <input type="checkbox" aria-label={`Include ${r.key || `row ${i + 1}`}`} checked={r.on} onChange={(e) => update(i, 'on', e.target.checked)} />
           <input className="cb-input" placeholder="Key" value={r.key} onChange={(e) => update(i, 'key', e.target.value)} />
           <input className="cb-input" placeholder="Value" value={r.value} onChange={(e) => update(i, 'value', e.target.value)} />
           <button type="button" className="cb-btn secondary" onClick={() => setRows(rows.filter((_, idx) => idx !== i))}>✕</button>
@@ -59,7 +59,7 @@ export function CurlBuilder() {
     <div className="cb-container">
       <h2 className="cb-title">🔧 cURL Builder</h2>
       <div className="cb-panel cb-row">
-        <select value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
+        <select aria-label="HTTP method" value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
         <input className="cb-input cb-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" />
       </div>
       <KvTable rows={params} setRows={setParams} label="Query parameters" />
@@ -67,7 +67,7 @@ export function CurlBuilder() {
       <div className="cb-panel">
         <strong>Authentication</strong>
         <div className="cb-row cb-gap">
-          <select value={auth} onChange={(e) => setAuth(e.target.value)}><option value="none">None</option><option value="basic">Basic</option><option value="bearer">Bearer token</option></select>
+          <select aria-label="Authentication" value={auth} onChange={(e) => setAuth(e.target.value)}><option value="none">None</option><option value="basic">Basic</option><option value="bearer">Bearer token</option></select>
           {auth === 'basic' && (<><input className="cb-input" placeholder="Username" value={user} onChange={(e) => setUser(e.target.value)} /><input className="cb-input" type="password" placeholder="Password" value={pass} onChange={(e) => setPass(e.target.value)} /></>)}
           {auth === 'bearer' && <input className="cb-input cb-url" placeholder="Token" value={token} onChange={(e) => setToken(e.target.value)} />}
         </div>

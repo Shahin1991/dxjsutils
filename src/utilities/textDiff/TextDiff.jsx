@@ -47,10 +47,10 @@ export function TextDiff() {
           <div className="tl-diff" role="table" aria-label="Diff result">
             {shown.map((r, i) => (
               <div key={i} className={`tl-diff-row ${r.type}`} role="row">
-                <span className="tl-diff-num">{r.left ?? ''}</span>
-                <span className="tl-diff-num">{r.right ?? ''}</span>
-                <span>{r.type === 'add' ? '+' : r.type === 'del' ? '−' : ''}</span>
-                <span>{r.text}</span>
+                <span className="tl-diff-num" role="cell">{r.left ?? ''}</span>
+                <span className="tl-diff-num" role="cell">{r.right ?? ''}</span>
+                <span role="cell" aria-label={r.type === 'add' ? 'Added' : r.type === 'del' ? 'Removed' : 'Unchanged'}>{r.type === 'add' ? '+' : r.type === 'del' ? '−' : ''}</span>
+                <span role="cell">{r.text}</span>
               </div>
             ))}
           </div>

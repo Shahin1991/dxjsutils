@@ -9,7 +9,7 @@ function Kv({ rows, setRows, label }) {
       <strong>{label}</strong>
       {rows.map((r, i) => (
         <div key={i} className="ht-row ht-gap">
-          <input type="checkbox" checked={r.on} onChange={(e) => upd(i, 'on', e.target.checked)} />
+          <input type="checkbox" aria-label={`Include ${r.key || `row ${i + 1}`}`} checked={r.on} onChange={(e) => upd(i, 'on', e.target.checked)} />
           <input className="ht-input" placeholder="Key" value={r.key} onChange={(e) => upd(i, 'key', e.target.value)} />
           <input className="ht-input" placeholder="Value" value={r.value} onChange={(e) => upd(i, 'value', e.target.value)} />
           <button type="button" className="ht-btn secondary" onClick={() => setRows(rows.filter((_, idx) => idx !== i))}>✕</button>
@@ -70,22 +70,22 @@ function HttpTesterInner() {
     <div className="ht-container">
       <h2 className="ht-title">🧪 HTTP Request Tester</h2>
       <div className="ht-panel ht-row">
-        <select value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
-        <input className="ht-input ht-url" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} />
+        <select aria-label="HTTP method" value={method} onChange={(e) => setMethod(e.target.value)}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
+        <input className="ht-input ht-url" aria-label="URL" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} />
         <button type="button" className="ht-btn" onClick={send} disabled={loading}>{loading ? 'Sending…' : 'Send'}</button>
       </div>
       <Kv rows={headers} setRows={setHeaders} label="Headers" />
       <div className="ht-panel">
         <strong>Auth</strong>
         <div className="ht-row ht-gap">
-          <select value={auth} onChange={(e) => setAuth(e.target.value)}><option value="none">None</option><option value="basic">Basic</option><option value="bearer">Bearer</option></select>
+          <select aria-label="Authentication" value={auth} onChange={(e) => setAuth(e.target.value)}><option value="none">None</option><option value="basic">Basic</option><option value="bearer">Bearer</option></select>
           {auth === 'basic' && (<><input className="ht-input" placeholder="Username" value={user} onChange={(e) => setUser(e.target.value)} /><input className="ht-input" type="password" placeholder="Password" value={pass} onChange={(e) => setPass(e.target.value)} /></>)}
           {auth === 'bearer' && <input className="ht-input ht-url" placeholder="Token" value={token} onChange={(e) => setToken(e.target.value)} />}
         </div>
       </div>
       <div className="ht-panel">
         <strong>Body</strong>
-        <textarea className="ht-textarea ht-gap" value={body} onChange={(e) => setBody(e.target.value)} spellCheck={false} />
+        <textarea className="ht-textarea ht-gap" aria-label="Request body" value={body} onChange={(e) => setBody(e.target.value)} spellCheck={false} />
         <div className="ht-row ht-gap">
           <label><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} /> Follow redirects</label>
           <label>Timeout (ms) <input type="number" value={timeout} onChange={(e) => setTimeoutMs(+e.target.value || 30000)} /></label>

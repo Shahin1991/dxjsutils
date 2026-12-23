@@ -54,7 +54,7 @@ export function StringTools() {
     <div className="st-container">
       <h2 className="st-title">🔤 String Tools</h2>
       <div className="st-panel">
-        <ClearableTextarea className="st-textarea" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
+        <ClearableTextarea className="st-textarea" aria-label="Text" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
         <div className="st-row st-gap">
           {utilities.map(([name, fn]) => <button key={name} type="button" className="st-btn secondary" onClick={() => setInput(fn(input))}>{name}</button>)}
         </div>

@@ -52,7 +52,7 @@ export function NumberSystemConverter() {
     <div className="ns-container">
       <h2 className="ns-title">🔢 Number System Converter</h2>
       <div className="ns-panel ns-row">
-        <input className="ns-input ns-wide" value={value} onChange={(e) => setValue(e.target.value)} spellCheck={false} />
+        <input className="ns-input ns-wide" aria-label="Number to convert" value={value} onChange={(e) => setValue(e.target.value)} spellCheck={false} />
         <label>Input base <select value={base} onChange={(e) => setBase(+e.target.value)}>{[2, 8, 10, 16].map((b) => <option key={b} value={b}>{b}</option>)}<option value={custom}>custom ({custom})</option></select></label>
         <label>Custom base <input type="number" min="2" max="36" value={custom} onChange={(e) => setCustom(Math.min(36, Math.max(2, +e.target.value || 2)))} /></label>
         <label>Width <select value={bits} onChange={(e) => setBits(+e.target.value)}>{[8, 16, 32, 64].map((b) => <option key={b} value={b}>{b}-bit</option>)}</select></label>

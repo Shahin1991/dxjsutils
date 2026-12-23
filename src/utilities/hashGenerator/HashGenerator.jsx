@@ -25,7 +25,7 @@ export function HashGenerator() {
     <div className="hg-container">
       <h2 className="hg-title">#️⃣ Hash Generator</h2>
       <div className="hg-panel">
-        <ClearableTextarea className="hg-textarea" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
+        <ClearableTextarea className="hg-textarea" aria-label="Text to hash" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
         <label className="hg-gap hg-row"><input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} /> Uppercase</label>
       </div>
       <div className="hg-panel">

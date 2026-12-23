@@ -19,7 +19,7 @@ export function CronParser() {
       <h2 className="cp-title">⏰ Cron Parser</h2>
       <p className="cp-desc">5 fields (min hour day month weekday) or 6 fields (sec min hour day month weekday).</p>
       <div className="cp-panel">
-        <input className="cp-input cp-expr" value={expr} onChange={(e) => setExpr(e.target.value)} spellCheck={false} />
+        <input className="cp-input cp-expr" aria-label="Cron expression" value={expr} onChange={(e) => setExpr(e.target.value)} spellCheck={false} />
         {result.error && <div className="cp-err cp-gap">⚠ {result.error}</div>}
         {result.description && <div className="cp-gap"><strong>{result.description}</strong></div>}
       </div>

@@ -7,9 +7,9 @@ const H = 420;
 const DEFAULT_VIEW = { xmin: -10, xmax: 10, ymin: -10, ymax: 10 };
 // Colour plus a different dash pattern, so curves are not told apart by colour alone.
 const STYLES = [
-  { color: '#2563eb', dash: '' },
-  { color: '#dc2626', dash: '8 4' },
-  { color: '#15803d', dash: '2 4' },
+  { color: 'var(--graph-1)', dash: '' },
+  { color: 'var(--graph-2)', dash: '8 4' },
+  { color: 'var(--graph-3)', dash: '2 4' },
 ];
 const EXAMPLES = ['x^2 - 4', 'sin(x)', '1/x', 'sqrt(x)', 'abs(x)', 'exp(x)', 'log(x)', 'x^3 - 3x'];
 

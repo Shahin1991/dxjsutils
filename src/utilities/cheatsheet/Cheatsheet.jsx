@@ -19,7 +19,7 @@ export function Cheatsheet() {
       <h2 className="cs-title">📚 Cheatsheet</h2>
       <div className="cs-panel cs-row">
         <input type="search" className="cs-input cs-search" placeholder="Search commands…" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select value={tool} onChange={(e) => setTool(e.target.value)}><option>All</option>{Object.keys(CHEATSHEET).map((t) => <option key={t}>{t}</option>)}</select>
+        <select aria-label="Show commands for" value={tool} onChange={(e) => setTool(e.target.value)}><option>All</option>{Object.keys(CHEATSHEET).map((t) => <option key={t}>{t}</option>)}</select>
       </div>
       {groups.length === 0 && <p className="cs-muted">No commands match.</p>}
       {groups.map(([name, items]) => (

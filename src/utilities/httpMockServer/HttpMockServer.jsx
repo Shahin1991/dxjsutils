@@ -75,7 +75,7 @@ function HttpMockServerInner() {
           <div className="ms-row">
             <input type="checkbox" checked={r.enabled} onChange={(e) => update(r.id, { enabled: e.target.checked })} title="Enabled" />
             <input className="ms-input" value={r.name} onChange={(e) => update(r.id, { name: e.target.value })} placeholder="Name" />
-            <select value={r.method} onChange={(e) => update(r.id, { method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
+            <select aria-label="HTTP method" value={r.method} onChange={(e) => update(r.id, { method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
             <input className="ms-input ms-path" value={r.path} onChange={(e) => update(r.id, { path: e.target.value })} placeholder="/path, /prefix/* or *" />
             <button type="button" className="ms-btn secondary" onClick={() => setRoutes((rs) => rs.filter((x) => x.id !== r.id))}>Delete</button>
           </div>
@@ -84,12 +84,12 @@ function HttpMockServerInner() {
             <label>Content-Type <input className="ms-input" value={r.contentType} onChange={(e) => update(r.id, { contentType: e.target.value })} /></label>
             <label>Delay (ms) <input type="number" value={r.delay} onChange={(e) => update(r.id, { delay: +e.target.value })} /></label>
           </div>
-          <textarea className="ms-textarea" value={r.body} onChange={(e) => update(r.id, { body: e.target.value })} spellCheck={false} />
+          <textarea className="ms-textarea" aria-label="Response body" value={r.body} onChange={(e) => update(r.id, { body: e.target.value })} spellCheck={false} />
           <div className="ms-gap">
             <strong>Headers</strong>
             {r.headers.map((h, i) => (
               <div key={i} className="ms-row ms-gap">
-                <input type="checkbox" checked={h.enabled} onChange={(e) => update(r.id, { headers: r.headers.map((x, xi) => (xi === i ? { ...x, enabled: e.target.checked } : x)) })} />
+                <input type="checkbox" aria-label={`Include ${h.key || `header ${i + 1}`}`} checked={h.enabled} onChange={(e) => update(r.id, { headers: r.headers.map((x, xi) => (xi === i ? { ...x, enabled: e.target.checked } : x)) })} />
                 <input className="ms-input" placeholder="Key" value={h.key} onChange={(e) => update(r.id, { headers: r.headers.map((x, xi) => (xi === i ? { ...x, key: e.target.value } : x)) })} />
                 <input className="ms-input" placeholder="Value" value={h.value} onChange={(e) => update(r.id, { headers: r.headers.map((x, xi) => (xi === i ? { ...x, value: e.target.value } : x)) })} />
                 <button type="button" className="ms-btn secondary" onClick={() => update(r.id, { headers: r.headers.filter((_, xi) => xi !== i) })}>✕</button>

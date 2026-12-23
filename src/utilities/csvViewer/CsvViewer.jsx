@@ -42,9 +42,9 @@ export function CsvViewer() {
       <h2 className="cv-title">📋 CSV Viewer</h2>
       <div className="cv-panel">
         <FileDrop accept=".csv,.tsv,.txt,text/csv" onFiles={onFiles} hint="Paste CSV below, drop a file here, or" />
-        <ClearableTextarea className="cv-textarea" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+        <ClearableTextarea className="cv-textarea" aria-label="CSV text" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
         <div className="cv-row cv-gap">
-          <select value={delim} onChange={(e) => setDelim(e.target.value)}>{DELIMS.map(([v, l]) => <option key={l} value={v}>{l}</option>)}</select>
+          <select aria-label="Column separator" value={delim} onChange={(e) => setDelim(e.target.value)}>{DELIMS.map(([v, l]) => <option key={l} value={v}>{l}</option>)}</select>
           <input type="search" placeholder="Filter rows…" value={filter} onChange={(e) => setFilter(e.target.value)} />
           <span className="cv-muted">{body.length} of {Math.max(rows.length - 1, 0)} rows · delimiter: {used === '\t' ? 'tab' : used}</span>
         </div>

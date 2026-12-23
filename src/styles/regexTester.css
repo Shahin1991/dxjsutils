@@ -1,4 +1,4 @@
 .rt-pattern { flex: 1; font-family: var(--font-mono); }
 .rt-flag { display: inline-flex; gap: 4px; align-items: center; }
-.rt-mark { background: var(--color-warning); color: #000; border-radius: 2px; }
+.rt-mark { background: var(--sign-yellow); color: #000; border-radius: 2px; }
 .rt-gap { margin-top: 12px; }

@@ -56,7 +56,7 @@ export function MarkdownEditor() {
         <button type="button" className="md-btn" onClick={() => downloadFile('document.md', text, 'text/markdown')}>Export .md</button>
       </div>
       <div className="md-split">
-        <ClearableTextarea ref={ref} className="md-textarea md-editor" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
+        <ClearableTextarea ref={ref} className="md-textarea md-editor" aria-label="Markdown text" value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} />
         <div className="md-preview" dangerouslySetInnerHTML={{ __html: html }} />
       </div>
     </div>

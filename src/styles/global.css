@@ -35,7 +35,7 @@
   --color-secondary: #5b9bff;
   --color-accent: #ffc72c;
   --color-success: #34b86a;
-  --color-error: #f0464c;
+  --color-error: #ff7075;
   --color-warning: #ff8f3d;
   --focus-ring: #ffc72c;
   --shadow-box: 0 16px 48px rgba(0, 0, 0, 0.55);
@@ -59,14 +59,14 @@
   --bg-ongoing-hover: #cde8d6;
   --text-primary: #16191a;
   --text-secondary: #363b3d;
-  --text-muted: #5c6366;
+  --text-muted: #4b5255;
   --border-color: #a9b0b0;
   --border-color-light: #c4c9c8;
   --color-primary: #000000;
   --on-primary: #ffc72c;
   --color-secondary: #1f5fd1;
   --color-accent: #000000;
-  --color-success: #1e7f45;
+  --color-success: #19703c;
   --color-error: #c8102e;
   --color-warning: #b05400;
   --focus-ring: #1f5fd1;
@@ -155,6 +155,11 @@ select:not([multiple]):not([size]) {
   background-position: right 10px center;
 }
 
+/* Links inside tools: the browser default blue is unreadable on the dark theme. */
+.app-main a:not([class]) {
+  color: var(--color-secondary);
+}
+
 .loading {
   display: flex;
   align-items: center;
@@ -239,4 +244,23 @@ h1 {
 h2 {
   font-size: 1.214em;
   line-height: 1.2;
+}
+
+/* Windows High Contrast drops shadows and backgrounds, which signs and panels rely on for their edges. */
+@media (forced-colors: active) {
+  .sign,
+  .tool-head h1,
+  .handoff-notice,
+  .palette,
+  .nav-item.active,
+  .palette-item.active,
+  .tl-btn {
+    border: 2px solid ButtonBorder;
+  }
+
+  .sign-location,
+  .nav-item.active,
+  .palette-item.active {
+    border-color: Highlight;
+  }
 }

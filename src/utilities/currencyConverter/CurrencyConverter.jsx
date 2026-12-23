@@ -57,10 +57,10 @@ function CurrencyConverterInner() {
       <h2 className="cc-title">💱 Currency Converter</h2>
       <p className="cc-desc">Live exchange rates (cached for one hour).</p>
       <div className="cc-panel cc-row">
-        <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <select value={from} onChange={(e) => setFrom(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+        <input type="number" aria-label="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <select aria-label="From currency" value={from} onChange={(e) => setFrom(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
         <button type="button" className="cc-btn secondary" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
-        <select value={to} onChange={(e) => setTo(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
+        <select aria-label="To currency" value={to} onChange={(e) => setTo(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select>
         <button type="button" className="cc-btn" onClick={() => load(from, true)} disabled={loading}>{loading ? 'Loading…' : 'Refresh'}</button>
       </div>
       {error && <p className="cc-err">{error}</p>}

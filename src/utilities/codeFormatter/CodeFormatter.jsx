@@ -29,7 +29,7 @@ export function CodeFormatter() {
         <button type="button" className="cf-btn secondary" onClick={() => result.out && setInput(result.out)}>Use output as input</button>
       </div>
       <div className="cf-split">
-        <ClearableTextarea className="cf-textarea cf-tall" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
+        <ClearableTextarea className="cf-textarea cf-tall" aria-label="Code to format" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} />
         {result.error ? <pre className="cf-out cf-tall cf-err">{result.error}</pre> : <pre className="cf-out cf-tall">{result.out}</pre>}
       </div>
     </div>
