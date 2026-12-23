@@ -52,6 +52,19 @@ test('Dubai prayer times use the UAE method and are shown in UAE time', () => {
   expect(hanafi.dhuhr.getTime()).toBe(t.dhuhr.getTime());
 });
 
+test('Umm al-Qura Isha is 90 minutes after sunset, and 120 in Ramadan', () => {
+  const s = { ...DEFAULT_SETTINGS, method: 'UmmAlQura' };
+  const gap = (m, d, settings = s) => {
+    const t = timesFor(placeFor(settings), { y: 2026, m, d }, settings);
+    return Math.round((t.isha - t.maghrib) / 60000);
+  };
+  expect(gap(2, 17)).toBe(90); // 29 Sha'ban 1447
+  expect(gap(2, 18)).toBe(120); // 1 Ramadan
+  expect(gap(3, 19)).toBe(120); // 30 Ramadan
+  expect(gap(3, 20)).toBe(90); // 1 Shawwal
+  expect(gap(3, 1, { ...s, method: 'Qatar' })).toBe(90); // the extra time is only Umm al-Qura's
+});
+
 test('the next prayer skips sunrise and moves to tomorrow after Isha', () => {
   const place = placeFor(DEFAULT_SETTINGS);
   const at = (h, m) => new Date(Date.UTC(2026, 10, 28, h - 4, m)); // UAE time is UTC+4

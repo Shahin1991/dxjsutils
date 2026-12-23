@@ -1,5 +1,6 @@
 // Prayer times from adhan (MIT). Times are absolute instants, shown in the place's own time zone.
 import { CalculationMethod, Coordinates, Madhab, PrayerTimes, Qibla } from 'adhan';
+import { toHijri } from '../../../utils/hijri';
 
 export const UAE_ZONE = 'Asia/Dubai';
 
@@ -43,10 +44,16 @@ const SALAH = PRAYERS.filter((p) => p.key !== 'sunrise');
 
 export const DEFAULT_SETTINGS = { city: 'dubai', lat: '', lng: '', zone: UAE_ZONE, method: 'Dubai', madhab: 'shafi' };
 
-function params(settings) {
+// Umm al-Qura sets Isha 90 minutes after Maghrib, and 120 during Ramadan. adhan leaves the extra 30
+// minutes to the caller (see its METHODS.md).
+export const RAMADAN_ISHA_EXTRA = 30;
+export const isRamadan = ({ y, m, d }) => toHijri(new Date(y, m - 1, d)).month === 9;
+
+function params(settings, day) {
   const make = CalculationMethod[settings.method] || CalculationMethod.Dubai;
   const p = make();
   p.madhab = settings.madhab === 'hanafi' ? Madhab.Hanafi : Madhab.Shafi;
+  if (p.method === 'UmmAlQura' && isRamadan(day)) p.adjustments.isha = RAMADAN_ISHA_EXTRA;
   return p;
 }
 
@@ -83,7 +90,7 @@ export function addDays({ y, m, d }, n) {
 
 // adhan reads the year, month and day of a local Date, so pass it a local midnight.
 export function timesFor(place, day, settings) {
-  const t = new PrayerTimes(new Coordinates(place.lat, place.lng), new Date(day.y, day.m - 1, day.d), params(settings));
+  const t = new PrayerTimes(new Coordinates(place.lat, place.lng), new Date(day.y, day.m - 1, day.d), params(settings, day));
   const out = {};
   PRAYERS.forEach((p) => {
     out[p.key] = t[p.key];
