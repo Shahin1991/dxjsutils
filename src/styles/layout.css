@@ -261,7 +261,17 @@ button:focus-visible,
 }
 
 .welcome .welcome-search {
+  margin: 0 0 12px;
+}
+
+/* "Paste anything" line under the Home search box. */
+.welcome-paste {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   margin: 0 0 20px;
+  color: var(--text-secondary);
 }
 
 /* Category filter drawn as an airfield sign array: panels butt together on a black frame. */

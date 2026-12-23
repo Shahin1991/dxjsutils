@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useToolState } from '../../utils/toolState';
 import { contrast, fmt, hexToRgb, hslToRgb, hsvToRgb, parseFn, rgbToHex } from './utils/color';
 
 const KEYS = ['hex', 'rgb', 'hsl', 'hsv'];
@@ -17,8 +18,8 @@ async function pickFromScreen() {
 }
 
 export function ColorConverter() {
-  const [rgb, setRgb] = useState({ r: 175, g: 14, b: 32 });
-  const [fields, setFields] = useState(() => fmt({ r: 175, g: 14, b: 32 }));
+  const [rgb, setRgb] = useToolState('rgb', { r: 175, g: 14, b: 32 });
+  const [fields, setFields] = useState(() => fmt(rgb));
   const [other, setOther] = useState('#ffffff');
 
   const apply = (next) => {
@@ -62,8 +63,8 @@ export function ColorConverter() {
         <div className="co-fields">
           {KEYS.map((k) => (
             <div key={k}>
-              <label className="co-label">{k.toUpperCase()}</label>
-              <input className="co-input co-field" value={fields[k]} onChange={(e) => onField(k, e.target.value)} spellCheck={false} />
+              <label className="co-label" htmlFor={`co-${k}`}>{k.toUpperCase()}</label>
+              <input id={`co-${k}`} className="co-input co-field" value={fields[k]} onChange={(e) => onField(k, e.target.value)} spellCheck={false} />
             </div>
           ))}
           <div>
@@ -82,8 +83,8 @@ export function ColorConverter() {
       <div className="co-panel">
         {['r', 'g', 'b'].map((ch) => (
           <div key={ch} className="co-row">
-            <label className="co-ch">{ch.toUpperCase()}</label>
-            <input type="range" min="0" max="255" value={rgb[ch]} onChange={(e) => apply({ ...rgb, [ch]: +e.target.value })} className="co-slider" />
+            <label className="co-ch" htmlFor={`co-ch-${ch}`}>{ch.toUpperCase()}</label>
+            <input id={`co-ch-${ch}`} type="range" min="0" max="255" value={rgb[ch]} onChange={(e) => apply({ ...rgb, [ch]: +e.target.value })} className="co-slider" />
             <span>{rgb[ch]}</span>
           </div>
         ))}

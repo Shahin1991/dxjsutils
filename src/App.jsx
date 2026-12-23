@@ -6,14 +6,17 @@ import { AVAILABLE_UTILITIES } from './config/utilities';
 import { HelpCenter, HelpDrawer } from './components/HelpPanel';
 import { InstructionBanner } from './components/InstructionBanner';
 import { CommandPalette } from './components/CommandPalette';
+import { OpenWith } from './components/OpenWith';
 import { SaveNotice } from './components/SaveNotice';
 import { BackupReminder } from './components/BackupReminder';
 import { askToPersist, readJSON, writeJSON } from './utils/storage';
 import { collectBackup } from './utilities/backupRestore/utils/backup';
-import { handoffOrigin } from './utils/handoff';
+import { handoffOrigin, offer } from './utils/handoff';
+import { detectFiles, detectText, isTextFile } from './utils/detect';
+import { dropOnZone, offerFiles } from './utils/pendingFiles';
 import { parseLocation, pathRouting, urlFor } from './utils/route';
 import { registerLoader } from './utils/preload';
-import { ToolIdContext, clearToolState } from './utils/toolState';
+import { ToolIdContext, clearToolState, seedToolState } from './utils/toolState';
 
 const HowItWorksPage = lazy(() => import('./components/HowItWorks').then((m) => ({ default: m.HowItWorksPage })));
 const ToolHow = lazy(() => import('./components/HowItWorks').then((m) => ({ default: m.ToolHow })));
@@ -137,6 +140,8 @@ function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [handoffFrom, setHandoffFrom] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [openWith, setOpenWith] = useState(null); // { found, text } or { found, files }
+  const [dragging, setDragging] = useState(false);
   const [favorites, setFavorites] = useState(() => readJSON('favorites', []));
   const [recents, setRecents] = useState(() => readJSON('recents', []));
   const [usage, setUsage] = useState(() => readJSON('usage', {}));
@@ -204,6 +209,11 @@ function App() {
         else setRoute({ view: 'help', id: null });
         return;
       }
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
       if (e.key === 'Escape' && !isDesktopWidth()) setNavOpen(false);
     };
     window.addEventListener('keydown', onKey);
@@ -264,6 +274,76 @@ function App() {
     clearToolState(currentUtilityId);
     setUtilityKey((k) => k + 1);
   };
+
+  // Paste on Home, or drop a file anywhere: work out what it is and offer the tools that can use it.
+  const offerText = (text) => {
+    const found = detectText(text);
+    if (found) setOpenWith({ found, text });
+    return Boolean(found);
+  };
+  const offerDropped = async (files) => {
+    if (files.length === 1 && isTextFile(files[0]) && offerText(await files[0].text())) return;
+    setOpenWith({ found: detectFiles(files), files });
+  };
+  const openSuggestion = ({ id, seed, offer: payload }) => {
+    if (seed) seedToolState(id, seed);
+    if (payload) offer(id, payload);
+    if (openWith.files) offerFiles(id, openWith.files);
+    setOpenWith(null);
+    selectUtility(id);
+  };
+  const pasteFromClipboard = async () => {
+    let text = '';
+    try {
+      text = window.electron?.readClipboard ? await window.electron.readClipboard() : await navigator.clipboard.readText();
+    } catch (e) {
+      // Permission refused, or the browser has no clipboard reading: explained below.
+    }
+    if (typeof text !== 'string' || !text.trim()) {
+      setOpenWith({ found: { what: 'an empty clipboard', tools: [] }, text: `Nothing to read. Copy something first, or click the search box and press ${isMac ? '⌘V' : 'Ctrl+V'}.` });
+    } else setOpenWith({ found: detectText(text, { always: true }), text });
+  };
+
+  const inputHandlers = useRef({});
+  inputHandlers.current = { offerText, offerDropped, home: route.view === 'home', busy: Boolean(openWith) || paletteOpen };
+  useEffect(() => {
+    const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+    const onPaste = (e) => {
+      const h = inputHandlers.current;
+      const t = e.target;
+      const otherField = /^(INPUT|TEXTAREA|SELECT)$/.test(t?.tagName) && t.dataset.smartPaste === undefined;
+      if (!h.home || h.busy || otherField || !e.clipboardData) return;
+      const files = [...e.clipboardData.files];
+      if (files.length) {
+        e.preventDefault();
+        h.offerDropped(files);
+      } else if (h.offerText(e.clipboardData.getData('text/plain'))) e.preventDefault();
+    };
+    // Without these, dropping a file beside a drop zone makes the browser leave the app to show the file.
+    const onDragOver = (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      setDragging(true);
+    };
+    const onDragLeave = (e) => !e.relatedTarget && setDragging(false);
+    const onDrop = (e) => {
+      setDragging(false);
+      if (e.defaultPrevented || !hasFiles(e)) return; // a drop zone already took it
+      e.preventDefault();
+      const files = [...e.dataTransfer.files];
+      if (files.length && !dropOnZone(files)) inputHandlers.current.offerDropped(files);
+    };
+    window.addEventListener('paste', onPaste);
+    window.addEventListener('dragover', onDragOver);
+    window.addEventListener('dragleave', onDragLeave);
+    window.addEventListener('drop', onDrop);
+    return () => {
+      window.removeEventListener('paste', onPaste);
+      window.removeEventListener('dragover', onDragOver);
+      window.removeEventListener('dragleave', onDragLeave);
+      window.removeEventListener('drop', onDrop);
+    };
+  }, []);
 
   const current = AVAILABLE_UTILITIES.find((u) => u.id === currentUtilityId);
   const ActiveUtility = currentUtilityId ? UTILITY_COMPONENTS[currentUtilityId] : null;
@@ -383,7 +463,7 @@ function App() {
     content = (
       <>
         <BackupReminder onBackUp={() => selectUtility('backup-restore')} />
-        <Welcome onSelect={selectUtility} onHow={goHow} favorites={favorites} recents={recents} />
+        <Welcome onSelect={selectUtility} onHow={goHow} onPasteButton={pasteFromClipboard} onFiles={offerDropped} favorites={favorites} recents={recents} />
       </>
     );
   }
@@ -449,6 +529,8 @@ function App() {
         <HelpDrawer utility={current} onClose={() => setHelpOpen(false)} onOpenCenter={goHelp} />
       ) : null)}
       {paletteOpen && <CommandPalette onSelect={selectUtility} onClose={() => setPaletteOpen(false)} favorites={favorites} recents={recents} usage={usage} actions={paletteActions} />}
+      {openWith && <OpenWith {...openWith} onOpen={openSuggestion} onClose={() => setOpenWith(null)} />}
+      {dragging && <div className="drop-hint"><span>Drop it anywhere</span></div>}
       <SaveNotice />
     </div>
   );

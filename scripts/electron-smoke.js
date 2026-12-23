@@ -93,6 +93,22 @@ async function main() {
   if (/Ready/.test(logs)) pass('Code Playground runs user scripts in its sandbox');
   else fail(`Code Playground printed no output (console panel: ${JSON.stringify(logs)})`);
 
+  // Paste on Home: the content is recognised, and Enter (a click on the focused match) opens it filled in.
+  current = 'paste on Home';
+  await win.webContents.executeJavaScript(`document.querySelector('.brand').click(); true`);
+  await sleep(500);
+  const pasted = await win.webContents.executeJavaScript(`(async () => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '{"smoke": "pasted-value"}');
+    document.querySelector('.welcome-search').dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    await new Promise((r) => setTimeout(r, 300));
+    document.activeElement.click();
+    await new Promise((r) => setTimeout(r, 1000));
+    return location.hash + ' ' + document.querySelector('.app-main').innerText;
+  })()`);
+  if (/json-viewer/.test(pasted) && /pasted-value/.test(pasted)) pass('JSON pasted on Home opens in JSON Viewer');
+  else fail(`pasting on Home did not open JSON Viewer: ${JSON.stringify(pasted.slice(0, 120))}`);
+
   // Diagram Editor: Mermaid draws an SVG.
   await win.webContents.executeJavaScript(`location.hash = '#/diagram-editor'; true`);
   await sleep(2500);

@@ -11,8 +11,13 @@ const pending = new Map();
 const origins = new Map();
 const ORIGIN_TTL_MS = 5000;
 
-export function handoff(toolId, payload) {
+// Leave a payload for a tool without navigating to it.
+export function offer(toolId, payload) {
   pending.set(toolId, payload);
+}
+
+export function handoff(toolId, payload) {
+  offer(toolId, payload);
   const from = window.location.hash.replace(/^#\//, '') || (pathRouting() ? window.location.pathname.replace(/^\//, '') : '');
   if (from && from !== toolId) origins.set(toolId, { from, at: Date.now() });
   window.location.hash = `#/${toolId}`;

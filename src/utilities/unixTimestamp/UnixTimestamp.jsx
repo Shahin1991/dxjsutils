@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { COMMON_ZONES, formatInZone, toLocalInputValue, zonedToUtc } from '../../utils/timezone';
+import { useToolState } from '../../utils/toolState';
 import { CopyButton } from '../../components/CopyButton';
 
 const LOCAL_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const SHOW = ['UTC', 'Asia/Dubai', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Asia/Kolkata', 'Asia/Tokyo'];
 
 export function UnixTimestamp() {
-  const [epoch, setEpoch] = useState(() => String(Math.floor(Date.now() / 1000)));
+  const [epoch, setEpoch] = useToolState('epoch', () => String(Math.floor(Date.now() / 1000)));
   const [tz, setTz] = useState(LOCAL_TZ);
   const [dateVal, setDateVal] = useState(() => toLocalInputValue(new Date(), LOCAL_TZ));
 
@@ -32,7 +33,7 @@ export function UnixTimestamp() {
       <div className="ut-panel">
         <strong>Epoch → date</strong>
         <div className="ut-row ut-gap">
-          <input className="ut-input" value={epoch} onChange={(e) => setEpoch(e.target.value)} placeholder="Seconds or milliseconds" />
+          <input className="ut-input" aria-label="Epoch timestamp" value={epoch} onChange={(e) => setEpoch(e.target.value)} placeholder="Seconds or milliseconds" />
           <button type="button" className="ut-btn secondary" onClick={() => setEpoch(String(Math.floor(Date.now() / 1000)))}>Now (s)</button>
           <button type="button" className="ut-btn secondary" onClick={() => setEpoch(String(Date.now()))}>Now (ms)</button>
         </div>
@@ -51,8 +52,8 @@ export function UnixTimestamp() {
       <div className="ut-panel">
         <strong>Date → epoch</strong>
         <div className="ut-row ut-gap">
-          <input type="datetime-local" value={dateVal} onChange={(e) => setDateVal(e.target.value)} />
-          <select value={tz} onChange={(e) => setTz(e.target.value)}>{zones.map((z) => <option key={z.tz} value={z.tz}>{z.label}</option>)}</select>
+          <input type="datetime-local" aria-label="Date and time" value={dateVal} onChange={(e) => setDateVal(e.target.value)} />
+          <select aria-label="Timezone" value={tz} onChange={(e) => setTz(e.target.value)}>{zones.map((z) => <option key={z.tz} value={z.tz}>{z.label}</option>)}</select>
         </div>
         {fromDate && (
           <div className="ut-grid ut-gap">

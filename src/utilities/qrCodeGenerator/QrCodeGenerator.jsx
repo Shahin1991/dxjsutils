@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { useToolState } from '../../utils/toolState';
 import { downloadFile } from '../../utils/clipboard';
 
 const esc = (s) => s.replace(/([\\;,:"])/g, '\\$1');
 
 export function QrCodeGenerator() {
-  const [type, setType] = useState('url');
-  const [url, setUrl] = useState('https://example.com');
+  const [type, setType] = useToolState('type', 'url');
+  const [url, setUrl] = useToolState('url', 'https://example.com');
   const [text, setText] = useState('Hello from dxjsutils');
   const [ssid, setSsid] = useState('');
   const [wifiPass, setWifiPass] = useState('');

@@ -612,6 +612,7 @@ export const HELP = {
 export const GENERAL_HELP = {
   gettingStarted: [
     'Pick a tool from the sidebar, the Home screen or the command palette (Ctrl/Cmd+K).',
+    'Not sure which tool? Paste your text on Home, or drop a file anywhere. The app works out what it is on your device and offers the tools that can use it.',
     'Star tools you use often (☆ Favorite next to the tool title, or the star in the sidebar). They appear at the top of the sidebar, on Home and in the command palette.',
     'Press ? (or click the ? button in the header) for help on the tool you are using.',
     'What you type is kept while you switch between tools (in memory only, cleared when you reload). Use ✕ Clear on an input to empty it, or ↺ Reset in the header to start a tool fresh with its sample data.',
@@ -627,7 +628,8 @@ export const GENERAL_HELP = {
     'Expenses, due dates, calendar notes and bookmarks are saved in this browser only. Clearing browser data, a private window, or (on Safari) a week of not using the site can erase them, and the desktop app keeps its own copy. The app asks the browser to keep them, but the browser may refuse. Use Backup & Restore to keep a copy of your own.',
   ],
   shortcuts: [
-    ['Ctrl/Cmd + K', 'Open the command palette'],
+    ['Ctrl/Cmd + K  or  /', 'Open the command palette'],
+    ['Ctrl/Cmd + V (Home)', 'Recognise what you copied and open it in the right tool'],
     ['?  or  F1', 'Help for the current tool (or the Help page from Home)'],
     ['Esc', 'Close the palette, help drawer or mobile menu'],
     ['Enter (Home search)', 'Open the first matching tool'],

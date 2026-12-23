@@ -204,6 +204,7 @@
   border-radius: var(--radius);
   color: var(--text-secondary);
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .copy-btn:hover:not(:disabled) {
@@ -412,4 +413,84 @@
 .save-notice-close:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+/* "Open with" dialog for pasted text and dropped files; shares the palette's frame. */
+.openwith h2 {
+  margin: 0;
+  padding: 16px 16px 6px;
+  font-size: 18px;
+}
+
+.openwith-preview {
+  margin: 0 16px 8px;
+  padding: 8px 10px;
+  max-height: 5.2em;
+  overflow: hidden;
+  background: var(--bg-input);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.openwith-item {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+}
+
+.openwith-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.openwith-item:focus {
+  background: var(--color-primary);
+  color: var(--on-primary);
+  outline: none;
+}
+
+.openwith-why {
+  display: block;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.openwith-item:focus .openwith-why {
+  color: inherit;
+}
+
+.openwith-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-color);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Shown while a file is dragged over the window. */
+.drop-hint {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 24px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 4px var(--sign-yellow);
+}
+
+.drop-hint span {
+  padding: 10px 18px;
+  background: var(--sign-black);
+  color: var(--sign-yellow);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 3px var(--sign-yellow);
 }

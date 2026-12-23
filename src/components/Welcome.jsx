@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { AVAILABLE_UTILITIES, CATEGORIES } from '../config/utilities';
 import { searchUtilities } from '../utils/searchUtilities';
 import { WHY } from '../config/why';
@@ -15,9 +15,10 @@ function SignArrow({ dir }) {
 
 const STARTERS = ['document-reader', 'due-dates', 'unit-converter'];
 
-export function Welcome({ onSelect, onHow, favorites = [], recents = [] }) {
+export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [], recents = [] }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState(ALL);
+  const fileRef = useRef(null);
 
   // Same matching rules as the sidebar filter and command palette.
   const matches = useMemo(() => searchUtilities(query), [query]);
@@ -44,6 +45,27 @@ export function Welcome({ onSelect, onHow, favorites = [], recents = [] }) {
   const signs = [ALL, ...CATEGORIES.filter((c) => AVAILABLE_UTILITIES.some((u) => u.category === c))];
   const here = signs.indexOf(category);
 
+  // A first-time visitor reads this before the tools; someone coming back finds the tools first.
+  const why = !searching && category === ALL && (
+    <section className="welcome-why" aria-labelledby="welcome-why-title">
+      <h2 id="welcome-why-title">{WHY.title}</h2>
+      <p className="welcome-why-lead">{WHY.lead}</p>
+      <p>{WHY.body}</p>
+      <ul>
+        {WHY.points.map((p) => (
+          <li key={p.title}>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="sign sign-direction continue-sign" onClick={onHow}>
+        <span>See how it works without a server</span>
+        <SignArrow dir="right" />
+      </button>
+    </section>
+  );
+
   return (
     <div className="welcome">
       <header className="welcome-hero">
@@ -60,7 +82,24 @@ export function Welcome({ onSelect, onHow, favorites = [], recents = [] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && first && onSelect(first.id)}
+          data-smart-paste=""
         />
+        <p className="welcome-paste">
+          <button type="button" className="tl-btn secondary" onClick={onPasteButton}>📋 Paste</button>
+          <button type="button" className="tl-btn secondary" onClick={() => fileRef.current?.click()}>📂 Open a file…</button>
+          <input
+            ref={fileRef}
+            type="file"
+            multiple
+            hidden
+            onChange={(e) => {
+              const files = [...e.target.files];
+              e.target.value = ''; // allow choosing the same file again
+              if (files.length) onFiles(files);
+            }}
+          />
+          <span>Not sure which tool? The right one is picked for you, on this device.</span>
+        </p>
         <div className="sign-array" role="group" aria-label="Filter by category">
           {signs.map((c, i) => {
             const isHere = i === here;
@@ -130,25 +169,7 @@ export function Welcome({ onSelect, onHow, favorites = [], recents = [] }) {
         </section>
       )}
 
-      {!searching && category === ALL && (
-        <section className="welcome-why" aria-labelledby="welcome-why-title">
-          <h2 id="welcome-why-title">{WHY.title}</h2>
-          <p className="welcome-why-lead">{WHY.lead}</p>
-          <p>{WHY.body}</p>
-          <ul>
-            {WHY.points.map((p) => (
-              <li key={p.title}>
-                <h3>{p.title}</h3>
-                <p>{p.text}</p>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="sign sign-direction continue-sign" onClick={onHow}>
-            <span>See how it works without a server</span>
-            <SignArrow dir="right" />
-          </button>
-        </section>
-      )}
+      {firstRun && why}
 
       {grouped.length === 0 && (
         <p className="welcome-empty">
@@ -185,6 +206,7 @@ export function Welcome({ onSelect, onHow, favorites = [], recents = [] }) {
           </div>
         </section>
       ))}
+      {!firstRun && why}
     </div>
   );
 }

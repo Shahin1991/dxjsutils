@@ -1,9 +1,12 @@
 import React, { useMemo, useState } from 'react';
+import { peekHandoff, useClearHandoff } from '../../utils/handoff';
 import { brand, cardLengths, luhn, validateIban } from './utils/validate';
 
 export function CardValidator() {
-  const [card, setCard] = useState('4111 1111 1111 1111');
-  const [ibanText, setIbanText] = useState('AE07 0331 2345 6789 0123 456');
+  // Card and account numbers are not kept between tool switches; a pasted one arrives once.
+  const [card, setCard] = useState(() => peekHandoff('card-validator')?.card ?? '4111 1111 1111 1111');
+  const [ibanText, setIbanText] = useState(() => peekHandoff('card-validator')?.iban ?? 'AE07 0331 2345 6789 0123 456');
+  useClearHandoff('card-validator');
 
   const cardRes = useMemo(() => {
     const num = card.replace(/[\s-]/g, '');

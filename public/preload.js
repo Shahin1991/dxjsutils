@@ -42,6 +42,7 @@ window.addEventListener(
     if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v')) return;
     const el = document.activeElement;
     if (!el || !(el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) return;
+    if (el.dataset.smartPaste !== undefined) return; // Home handles the paste event itself (src/App.jsx)
     e.preventDefault();
     const text = await ipcRenderer.invoke('clipboard-read');
     if (typeof text !== 'string') return;

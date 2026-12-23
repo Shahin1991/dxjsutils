@@ -10,6 +10,11 @@ export function clearToolState(toolId) {
   [...drafts.keys()].filter((k) => k.startsWith(`${toolId}:`)).forEach((k) => drafts.delete(k));
 }
 
+// Fill in a tool's fields before it opens, e.g. with something pasted on Home.
+export function seedToolState(toolId, values) {
+  Object.entries(values).forEach(([name, value]) => drafts.set(`${toolId}:${name}`, value));
+}
+
 // Drop-in replacement for useState that survives navigation within the session.
 export function useToolState(name, initial) {
   const toolId = useContext(ToolIdContext);

@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
+import { useToolState } from '../../utils/toolState';
 import { CopyButton } from '../../components/CopyButton';
 
 const toIp = (n) => [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.');
@@ -49,7 +50,7 @@ function calc(input) {
 }
 
 export function CidrCalculator() {
-  const [input, setInput] = useState('10.0.0.0/24');
+  const [input, setInput] = useToolState('input', '10.0.0.0/24');
   const result = useMemo(() => {
     try {
       return { data: calc(input) };
@@ -62,7 +63,7 @@ export function CidrCalculator() {
     <div className="ci-container">
       <h2 className="ci-title">🌐 IP / CIDR Calculator</h2>
       <div className="ci-panel">
-        <input className="ci-input ci-wide" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} placeholder="10.0.0.0/24" />
+        <input className="ci-input ci-wide" aria-label="IP address and prefix" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false} placeholder="10.0.0.0/24" />
         {result.error && <div className="ci-err ci-gap">⚠ {result.error}</div>}
       </div>
       {result.data && (

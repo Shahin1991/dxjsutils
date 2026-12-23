@@ -1,8 +1,11 @@
-import React, { useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+import { ToolIdContext } from '../utils/toolState';
+import { claimFiles, registerZone } from '../utils/pendingFiles';
 
 // Drop zone + "Choose file" button in one. Calls onFiles with an array of File objects.
 export function FileDrop({ onFiles, accept, multiple = false, hint }) {
   const [over, setOver] = useState(false);
+  const [refused, setRefused] = useState(false);
   const inputRef = useRef(null);
 
   const take = (list) => {
@@ -16,8 +19,22 @@ export function FileDrop({ onFiles, accept, multiple = false, hint }) {
       );
     }
     if (!multiple) files = files.slice(0, 1);
-    if (files.length) onFiles(files);
+    if (files.length) {
+      setRefused(false);
+      onFiles(files);
+    }
+    return files.length > 0;
   };
+
+  // Also accept files dropped elsewhere on the page, or dropped on Home before this tool opened.
+  const toolId = useContext(ToolIdContext);
+  const latest = useRef(take);
+  latest.current = take;
+  useEffect(() => {
+    const zone = (files) => latest.current(files);
+    if (toolId) claimFiles(toolId, zone);
+    return registerZone(zone);
+  }, [toolId]);
 
   return (
     <div
@@ -30,13 +47,14 @@ export function FileDrop({ onFiles, accept, multiple = false, hint }) {
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        take(e.dataTransfer.files);
+        setRefused(!take(e.dataTransfer.files) && e.dataTransfer.files.length > 0);
       }}
     >
       <span>{hint || (multiple ? 'Drop files here or' : 'Drop a file here or')}</span>
       <button type="button" className="tl-btn secondary" onClick={() => inputRef.current?.click()}>
         Choose {multiple ? 'files' : 'file'}…
       </button>
+      {refused && <span className="tl-err file-drop-refused" role="alert">This tool can’t open that kind of file.</span>}
       <input
         ref={inputRef}
         type="file"
