@@ -14,4 +14,6 @@ export const WALKTHROUGHS = [
   'finance-calculator',
   'metar-decoder',
   'boarding-pass',
+  'text-encryption',
+  'file-encryption',
 ];

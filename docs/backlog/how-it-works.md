@@ -2,9 +2,9 @@
 
 Status: **in progress** (started 2026-12-23).
 
-**Done (12 tools):** Base64, Card / IBAN, CIDR, Number System, JWT Decoder, Cron, Hash, HMAC, UAE Gratuity, Finance (loan only), METAR / TAF, Boarding Pass.
+**Done (14 tools):** Base64, Card / IBAN, CIDR, Number System, JWT Decoder, Cron, Hash, HMAC, UAE Gratuity, Finance (loan only), METAR / TAF, Boarding Pass, Text Encryption, File Encryption.
 
-**Left:** Regex Tester, Text and File Encryption, JWT Encoder, Hijri dates and prayer times, Expense Manager statement import, the other Finance calculators.
+**Left:** Regex Tester, JWT Encoder, Hijri dates and prayer times, Expense Manager statement import, the other Finance calculators.
 
 **To add one:** write a pure function in the tool's `utils/walkthrough.js` that returns steps, render `<Walkthrough build={...} />` (`src/components/Walkthrough.jsx`), and add the id to `src/config/walkthroughs.js`. `src/config/walkthroughs.test.js` fails until the tool is covered there; also check that the last step matches the tool's own answer.
 

@@ -14,7 +14,8 @@
 .walk-rows table { border-collapse: collapse; font-size: 13px; }
 .walk-rows th, .walk-rows td { padding: 5px 14px 5px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-color-light); }
 .walk-rows th { font-weight: 600; white-space: nowrap; }
-.walk-rows code { overflow-wrap: anywhere; }
+/* Only the last column may break inside a word; otherwise a middle column shrinks to one letter per line. */
+.walk-rows td:last-child { overflow-wrap: anywhere; }
 .walk-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; }
 @media (max-width: 600px) {
   .walk-rows th { white-space: normal; }

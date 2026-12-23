@@ -17,7 +17,7 @@ const MAX_ITERATIONS = 10000000;
 const V1_HEADER = 1 + 16 + 12;
 const V2_HEADER = 1 + 4 + 16 + 12;
 const TAG = 16;
-const FILE_MAGIC = [0x44, 0x58, 0x45, 0x4e, 0x43]; // "DXENC"
+export const FILE_MAGIC = [0x44, 0x58, 0x45, 0x4e, 0x43]; // "DXENC"
 export const FILE_EXTENSION = '.dxenc';
 // The file, its plaintext copy and its ciphertext are all held in memory at once.
 export const MAX_FILE_BYTES = 512 * 1024 ** 2;
@@ -51,29 +51,25 @@ export async function encryptBytes(plain, passphrase, { iterations = ITERATIONS 
   return out;
 }
 
+// Takes a payload apart. Everything here is readable without the passphrase. Returns null if the data
+// was not made by this app, or asks for an absurd iteration count.
+export function readPayload(data) {
+  if (data[0] === 1 && data.length >= V1_HEADER + TAG) {
+    return { version: 1, iterations: V1_ITERATIONS, salt: data.subarray(1, 17), iv: data.subarray(17, 29), body: data.subarray(V1_HEADER) };
+  }
+  if (data[0] === 2 && data.length >= V2_HEADER + TAG) {
+    const iterations = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(1);
+    if (iterations < 1 || iterations > MAX_ITERATIONS) return null;
+    return { version: 2, iterations, salt: data.subarray(5, 21), iv: data.subarray(21, 33), body: data.subarray(V2_HEADER), additionalData: data.subarray(0, V2_HEADER) };
+  }
+  return null;
+}
+
 export async function decryptBytes(data, passphrase, what = 'data') {
   needPassphrase(passphrase);
-  const notOurs = new Error(`This does not look like ${what} encrypted by this app`);
-  let salt;
-  let iv;
-  let body;
-  let iterations;
-  let additionalData;
-  if (data[0] === 1 && data.length >= V1_HEADER + TAG) {
-    iterations = V1_ITERATIONS;
-    salt = data.subarray(1, 17);
-    iv = data.subarray(17, 29);
-    body = data.subarray(V1_HEADER);
-  } else if (data[0] === 2 && data.length >= V2_HEADER + TAG) {
-    iterations = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(1);
-    if (iterations < 1 || iterations > MAX_ITERATIONS) throw notOurs;
-    additionalData = data.subarray(0, V2_HEADER);
-    salt = data.subarray(5, 21);
-    iv = data.subarray(21, 33);
-    body = data.subarray(V2_HEADER);
-  } else {
-    throw notOurs;
-  }
+  const payload = readPayload(data);
+  if (!payload) throw new Error(`This does not look like ${what} encrypted by this app`);
+  const { salt, iv, body, iterations, additionalData } = payload;
   const key = await deriveKey(passphrase, salt, iterations, 'decrypt');
   try {
     const params = additionalData ? { name: 'AES-GCM', iv, additionalData } : { name: 'AES-GCM', iv };
@@ -92,7 +88,7 @@ function toB64(bytes) {
   return b64;
 }
 
-function fromB64(s) {
+export function fromB64(s) {
   const bin = atob(s.replace(/\s+/g, ''));
   return Uint8Array.from(bin, (c) => c.charCodeAt(0));
 }

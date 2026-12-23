@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 import { ClearableTextarea } from '../../components/ClearableTextarea';
-import { decryptText, encryptText } from './utils/aes';
+import { Walkthrough } from '../../components/Walkthrough';
+import { decryptText, encryptText, fromB64 } from './utils/aes';
+import { decryptSteps, describePayload, encryptSteps } from './utils/walkthrough';
 
 // Nothing here uses useToolState: plaintext and passphrases should not linger after you leave the tool.
 export function TextEncryption() {
@@ -29,6 +31,19 @@ export function TextEncryption() {
     setResult({});
   };
 
+  // A result belongs to the text and passphrase that made it, so it goes when either changes.
+  const edit = (set) => (e) => {
+    set(e.target.value);
+    setResult({});
+  };
+
+  // Built from the encrypted text only: the passphrase and the plain text are never part of the steps.
+  const walk = useCallback(() => {
+    if (mode === 'encrypt') return result.out ? encryptSteps(describePayload(fromB64(result.out))) : null;
+    const outcome = result.out !== undefined ? 'ok' : /^Wrong passphrase/.test(result.error || '') ? 'failed' : undefined;
+    return decryptSteps(describePayload(fromB64(input.trim())), outcome);
+  }, [mode, input, result]);
+
   return (
     <div className="tl-container">
       <h2 className="tl-title">🛡️ Text Encryption</h2>
@@ -40,11 +55,11 @@ export function TextEncryption() {
           ))}
         </div>
         <label className="tl-label" htmlFor="enc-in">{mode === 'encrypt' ? 'Text to encrypt' : 'Encrypted text (Base64)'}</label>
-        <ClearableTextarea id="enc-in" className="tl-textarea" value={input} onChange={(e) => setInput(e.target.value)} spellCheck={false}
+        <ClearableTextarea id="enc-in" className="tl-textarea" value={input} onChange={edit(setInput)} spellCheck={false}
           placeholder={mode === 'encrypt' ? 'Type the secret note…' : 'Paste text that was encrypted with this tool'} />
         <div className="tl-row tl-gap">
           <label className="tl-check">Passphrase
-            <input type={show ? 'text' : 'password'} value={pass} onChange={(e) => setPass(e.target.value)} autoComplete="new-password" style={{ width: 260 }}
+            <input type={show ? 'text' : 'password'} value={pass} onChange={edit(setPass)} autoComplete="new-password" style={{ width: 260 }}
               onKeyDown={(e) => { if (e.key === 'Enter' && input && pass) run(); }} />
           </label>
           <label className="tl-check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show</label>
@@ -60,6 +75,11 @@ export function TextEncryption() {
         )}
         <p className="tl-muted tl-gap">There is no way to recover the text if you forget the passphrase. Use a long, unique passphrase and share it separately from the encrypted text.</p>
       </div>
+      <Walkthrough
+        build={walk}
+        note={mode === 'encrypt' ? 'using your encrypted result' : 'using the encrypted text above'}
+        empty={mode === 'encrypt' ? 'Encrypt something first. The steps then follow what was made from it.' : 'Paste text that was encrypted with this tool and the steps will appear here.'}
+      />
     </div>
   );
 }

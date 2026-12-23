@@ -35,6 +35,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.TextDecoder = globalThis.TextDecoder || TextDecoder; // jsdom has neither
 globalThis.TextEncoder = globalThis.TextEncoder || TextEncoder;
 
+// These need an action first, so encryptionWalkthrough.test.js opens them.
+const AFTER_ACTION = ['text-encryption', 'file-encryption'];
 const TOOLS = {
   base64: Base64Tool, 'card-validator': CardValidator, 'cidr-calculator': CidrCalculator, 'number-system-converter': NumberSystemConverter,
   'jwt-decoder': JwtDecoder, 'cron-parser': CronParser, 'hash-generator': HashGenerator, 'hmac-generator': HmacGenerator,
@@ -45,10 +47,10 @@ const last = (steps) => steps[steps.length - 1];
 test('the tools marked as having a walkthrough are real tools, and all are covered here', () => {
   const ids = UTILITIES.map((u) => u.id);
   WALKTHROUGHS.forEach((id) => expect(ids).toContain(id));
-  expect(Object.keys(TOOLS).sort()).toEqual([...WALKTHROUGHS].sort());
+  expect([...Object.keys(TOOLS), ...AFTER_ACTION].sort()).toEqual([...WALKTHROUGHS].sort());
 });
 
-test.each(WALKTHROUGHS)('%s shows its steps on the sample input', (id) => {
+test.each(Object.keys(TOOLS))('%s shows its steps on the sample input', (id) => {
   const el = document.createElement('div');
   document.body.appendChild(el);
   act(() => createRoot(el).render(React.createElement(TOOLS[id])));
