@@ -125,12 +125,8 @@ const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 const isTool = (id) => AVAILABLE_UTILITIES.some((u) => u.id === id) && Boolean(UTILITY_COMPONENTS[id]);
 
-function initialRoute() {
-  const fromUrl = parseLocation(isTool);
-  if (fromUrl.view !== 'home' || window.location.hash) return fromUrl;
-  const last = readJSON('lastUtility', null);
-  return last && UTILITY_COMPONENTS[last] && AVAILABLE_UTILITIES.some((u) => u.id === last) ? { view: 'utility', id: last } : fromUrl;
-}
+// The app opens on Home, where "Continue" leads back to the last tool, unless the address names a view.
+const initialRoute = () => parseLocation(isTool);
 
 function App() {
   const [theme, setTheme] = useState(readTheme);
@@ -160,7 +156,7 @@ function App() {
   useEffect(() => writeJSON('recents', recents), [recents]);
   useEffect(() => writeJSON('usage', usage), [usage]);
 
-  // Keep the URL and remembered tool in sync with the current view.
+  // Keep the URL and recent tools in sync with the current view.
   useEffect(() => {
     const { pathname, hash } = window.location;
     const target = urlFor(route);
@@ -176,7 +172,6 @@ function App() {
     }
     if (route.view !== 'utility') setHandoffFrom(null);
     if (route.view === 'utility') {
-      writeJSON('lastUtility', route.id);
       setHandoffFrom(handoffOrigin(route.id));
       setUsage((u) => ({ ...u, [route.id]: (u[route.id] || 0) + 1 }));
       setRecents((r) => [route.id, ...r.filter((x) => x !== route.id)].slice(0, 8));
