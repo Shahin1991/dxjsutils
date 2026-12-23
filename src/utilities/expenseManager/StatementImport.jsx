@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { FileDrop } from '../../components/FileDrop';
+import { Walkthrough } from '../../components/Walkthrough';
 import { Field, Segmented } from './EntryForm';
 import { InlineError, formatDate } from './shared';
 import {
   csvRows, findHeaderRow, guessCategory, guessDateOrder, guessMapping, guessSpendingSign, importRows, learnedCategories, mappingFromNames, mappingToNames,
   markDuplicates, matchProfile, readStatement, statementTable,
 } from './utils/bankImport';
+import { followable, statementSteps } from './utils/importWalkthrough';
 import { CATEGORIES } from './utils/ledger';
 import { CURRENCIES, formatMoney } from './utils/money';
 import { loadProfiles, saveProfile } from './utils/store';
@@ -31,6 +33,19 @@ function ColumnSelect({ id, label, table, value, onChange, optional }) {
   );
 }
 
+// Rendered only while the walkthrough is open, because a statement can have thousands of rows.
+function FollowRow({ table, line, onChange }) {
+  const options = useMemo(() => followable(table), [table]);
+  return (
+    <div className="walk-follow">
+      <label htmlFor="imp-follow">Row to follow</label>
+      <select id="imp-follow" value={line} onChange={(e) => onChange(Number(e.target.value))}>
+        {options.map(([n, text]) => <option key={n} value={n}>{text}</option>)}
+      </select>
+    </div>
+  );
+}
+
 export function StatementImport({ state, onImport, onCancel }) {
   const [file, setFile] = useState(null); // { name, aoa, wb?, sheet?, utils? }
   const [headerRow, setHeaderRow] = useState(-1);
@@ -40,6 +55,7 @@ export function StatementImport({ state, onImport, onCancel }) {
   const [matched, setMatched] = useState('');
   const [choices, setChoices] = useState({}); // line -> { include, category }
   const [shown, setShown] = useState(SHOWN);
+  const [follow, setFollow] = useState(null); // the row the walkthrough follows, or null for the first expense
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -61,6 +77,7 @@ export function StatementImport({ state, onImport, onCancel }) {
     setBank(found?.name || '');
     setMatched(found?.name || '');
     setChoices({});
+    setFollow(null);
     setShown(SHOWN);
   };
 
@@ -107,6 +124,12 @@ export function StatementImport({ state, onImport, onCancel }) {
   const setLayout = (layout) => setMap((m) => (layout === 'split'
     ? { ...m, debit: m.amount, credit: -1, amount: -1 }
     : { ...m, amount: m.debit >= 0 ? m.debit : m.credit, debit: -1, credit: -1 }));
+
+  const line = follow ?? rows[0]?.line ?? table?.first;
+  const walk = useCallback(
+    () => statementSteps({ table, headerRow, map, opts, parsed, rows, learned, line, matched, choice: choices[line] }),
+    [table, headerRow, map, opts, parsed, rows, learned, line, matched, choices]
+  );
 
   const submit = () => {
     setError('');
@@ -185,6 +208,7 @@ export function StatementImport({ state, onImport, onCancel }) {
               <ul className="tl-muted em-small em-import-notes">
                 {duplicates > 0 && <li>{duplicates} {duplicates === 1 ? 'is' : 'are'} already in your records, so {duplicates === 1 ? 'it is' : 'they are'} unticked.</li>}
                 {parsed.incoming > 0 && <li>{parsed.incoming} incoming {parsed.incoming === 1 ? 'payment was' : 'payments were'} left out: the Expense Manager counts spending.</li>}
+                {parsed.zero > 0 && <li>{parsed.zero} {parsed.zero === 1 ? 'row has' : 'rows have'} a zero amount and {parsed.zero === 1 ? 'was' : 'were'} left out.</li>}
                 {parsed.problems.length > 0 && (
                   <li>
                     <details>
@@ -237,6 +261,11 @@ export function StatementImport({ state, onImport, onCancel }) {
             </>
           )}
         </div>
+      )}
+      {parsed && (
+        <Walkthrough build={walk} label="Show me how a row was read" note="using your statement">
+          <FollowRow table={table} line={line} onChange={setFollow} />
+        </Walkthrough>
       )}
     </div>
   );

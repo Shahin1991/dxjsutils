@@ -35,8 +35,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 globalThis.TextDecoder = globalThis.TextDecoder || TextDecoder; // jsdom has neither
 globalThis.TextEncoder = globalThis.TextEncoder || TextEncoder;
 
-// These need an action first, so encryptionWalkthrough.test.js opens them.
-const AFTER_ACTION = ['text-encryption', 'file-encryption'];
+// These need an action first, so encryptionWalkthrough.test.js and importWalkthrough.test.js open them.
+const AFTER_ACTION = ['text-encryption', 'file-encryption', 'expense-manager'];
 const TOOLS = {
   base64: Base64Tool, 'card-validator': CardValidator, 'cidr-calculator': CidrCalculator, 'number-system-converter': NumberSystemConverter,
   'jwt-decoder': JwtDecoder, 'cron-parser': CronParser, 'hash-generator': HashGenerator, 'hmac-generator': HmacGenerator,

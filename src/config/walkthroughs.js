@@ -16,4 +16,5 @@ export const WALKTHROUGHS = [
   'boarding-pass',
   'text-encryption',
   'file-encryption',
+  'expense-manager',
 ];

@@ -202,65 +202,58 @@ export function guessDateOrder(table, map) {
   return map.date >= 0 ? dateOrder(columnValues(table, map.date)) : 'dmy';
 }
 
-// Every row as an outgoing payment, an incoming one, or a problem.
+// One row of the table: { kind: 'spent' | 'incoming' | 'zero' | 'problem' | 'blank' } with, as far as it
+// could be read, the ISO date, the signed value as written, and the expense `row` or the reason `why`.
+// The import and its walkthrough both use this, so the explanation cannot differ from the result.
+export function readRow(table, map, { dateOrder: order = 'dmy', spending = 'negative', currency }, i) {
+  const r = table.rows[i];
+  if (!r || !r.some(filled)) return { kind: 'blank' };
+  const rawDate = r[map.date];
+  const t = rawDate instanceof Date ? toDate(rawDate) : toDate(String(rawDate ?? ''), order);
+  if (t == null) return { kind: 'problem', why: filled(rawDate) ? `“${String(rawDate).trim()}” is not a date` : 'no date' };
+  const date = isoDate(t);
+
+  let value;
+  let spent;
+  if (map.amount >= 0) {
+    value = parseAmount(r[map.amount]);
+    if (value == null) return { kind: 'problem', date, why: filled(r[map.amount]) ? `“${String(r[map.amount]).trim()}” is not an amount` : 'no amount' };
+    spent = spending === 'negative' ? value < 0 : value > 0;
+  } else {
+    const debit = filled(r[map.debit]) ? parseAmount(r[map.debit]) : 0;
+    const credit = map.credit >= 0 && filled(r[map.credit]) ? parseAmount(r[map.credit]) : 0;
+    if (debit == null || credit == null) return { kind: 'problem', date, why: 'the amount is not a number' };
+    value = debit || credit;
+    spent = Boolean(debit);
+  }
+  if (!value) return { kind: 'zero', date, value: 0 };
+  if (!spent) return { kind: 'incoming', date, value };
+
+  let cur = currency;
+  if (map.currency >= 0 && filled(r[map.currency])) {
+    cur = String(r[map.currency]).trim().toUpperCase();
+    if (!CURRENCIES.includes(cur)) return { kind: 'problem', date, value, why: `${cur} is not a currency the Expense Manager supports` };
+  }
+  const amount = toMinor(value, cur);
+  if (amount > MAX_MINOR) return { kind: 'problem', date, value, why: 'the amount is too large' };
+  if (!amount) return { kind: 'zero', date, value };
+  const description = (map.description >= 0 ? String(r[map.description] ?? '') : '').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Card or bank payment';
+  return { kind: 'spent', date, value, row: { line: table.first + i, date, description, amount, currency: cur } };
+}
+
+// Every row as an outgoing payment, an incoming one, a zero amount, or a problem.
 // options: { dateOrder: 'dmy' | 'mdy', spending: 'negative' | 'positive', currency }
-export function readStatement(table, map, { dateOrder: order = 'dmy', spending = 'negative', currency }) {
-  const out = { rows: [], incoming: 0, problems: [] };
+export function readStatement(table, map, options) {
+  const out = { rows: [], incoming: 0, zero: 0, problems: [] };
   if (map.date < 0) return { ...out, error: 'Pick the column that holds the date.' };
   if (map.amount < 0 && map.debit < 0) return { ...out, error: 'Pick the column that holds the amount.' };
   if (table.rows.length > MAX_ROWS) return { ...out, error: `This statement has more than ${MAX_ROWS} rows. Import it in parts.` };
   table.rows.forEach((r, i) => {
-    if (!r.some(filled)) return;
-    const line = table.first + i;
-    const problem = (why) => out.problems.push({ line, why, text: r.filter(filled).join(' · ').slice(0, 120) });
-    const rawDate = r[map.date];
-    const t = rawDate instanceof Date ? toDate(rawDate) : toDate(String(rawDate ?? ''), order);
-    if (t == null) {
-      problem(filled(rawDate) ? `“${String(rawDate).trim()}” is not a date` : 'no date');
-      return;
-    }
-
-    let value;
-    let spent;
-    if (map.amount >= 0) {
-      value = parseAmount(r[map.amount]);
-      if (value == null) {
-        problem(filled(r[map.amount]) ? `“${String(r[map.amount]).trim()}” is not an amount` : 'no amount');
-        return;
-      }
-      spent = spending === 'negative' ? value < 0 : value > 0;
-    } else {
-      const debit = filled(r[map.debit]) ? parseAmount(r[map.debit]) : 0;
-      const credit = map.credit >= 0 && filled(r[map.credit]) ? parseAmount(r[map.credit]) : 0;
-      if (debit == null || credit == null) {
-        problem('the amount is not a number');
-        return;
-      }
-      value = debit || credit;
-      spent = Boolean(debit);
-    }
-    if (!value) return;
-    if (!spent) {
-      out.incoming += 1;
-      return;
-    }
-
-    let cur = currency;
-    if (map.currency >= 0 && filled(r[map.currency])) {
-      cur = String(r[map.currency]).trim().toUpperCase();
-      if (!CURRENCIES.includes(cur)) {
-        problem(`${cur} is not a currency the Expense Manager supports`);
-        return;
-      }
-    }
-    const amount = toMinor(value, cur);
-    if (amount > MAX_MINOR) {
-      problem('the amount is too large');
-      return;
-    }
-    if (!amount) return;
-    const description = (map.description >= 0 ? String(r[map.description] ?? '') : '').replace(/\s+/g, ' ').trim().slice(0, 200) || 'Card or bank payment';
-    out.rows.push({ line, date: isoDate(t), description, amount, currency: cur });
+    const { kind, row, why } = readRow(table, map, options, i);
+    if (kind === 'spent') out.rows.push(row);
+    else if (kind === 'incoming') out.incoming += 1;
+    else if (kind === 'zero') out.zero += 1;
+    else if (kind === 'problem') out.problems.push({ line: table.first + i, why, text: r.filter(filled).join(' · ').slice(0, 120) });
   });
   return out;
 }
@@ -303,12 +296,19 @@ export function learnedCategories(entries) {
   return out;
 }
 
-export function guessCategory(description, learned = {}) {
+// { category, key, by, word? }: by 'yours' (an earlier choice), 'word' (the list above) or 'none'.
+export function explainCategory(description, learned = {}) {
   const key = merchantKey(description);
-  if (key && learned[key]) return learned[key];
+  if (key && learned[key]) return { category: learned[key], key, by: 'yours' };
   const text = String(description).toLowerCase().replace(/[^a-z&]+/g, ' ');
-  return KEYWORDS.find(([, re]) => re.test(text))?.[0] || 'Other';
+  for (const [category, re] of KEYWORDS) {
+    const m = re.exec(text);
+    if (m) return { category, key, by: 'word', word: m[0] };
+  }
+  return { category: 'Other', key, by: 'none' };
 }
+
+export const guessCategory = (description, learned) => explainCategory(description, learned).category;
 
 /* ---------- Duplicates and saving ---------- */
 

@@ -4,7 +4,8 @@ import '../styles/walkthrough.css';
 // Follows the user's own input through a tool, one step at a time. `build` returns
 //   [{ title, text, value?, rows?: [[label, value, note?]], tone?: 'ok' | 'err' }]
 // or null when the input is empty or invalid. It runs only while the panel is open.
-export function Walkthrough({ build, label = 'Show me how, step by step', note = 'using what you typed', empty = 'Enter something valid above and the steps will appear here.' }) {
+// Children go above the steps, for a control that picks what to follow.
+export function Walkthrough({ build, label = 'Show me how, step by step', note = 'using what you typed', empty = 'Enter something valid above and the steps will appear here.', children }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
   const [all, setAll] = useState(false);
@@ -54,6 +55,7 @@ export function Walkthrough({ build, label = 'Show me how, step by step', note =
         {count > 1 && <button type="button" className="tl-btn secondary" onClick={() => setAll(!all)}>{all ? 'One at a time' : 'Show all'}</button>}
         <button type="button" className="tl-btn secondary" aria-expanded="true" onClick={() => setOpen(false)}>Close</button>
       </div>
+      {children}
       {count === 0 && <p>{empty}</p>}
       {count > 0 && (all ? steps.map(step) : <div aria-live="polite">{step(steps[i], i)}</div>)}
       {count > 0 && !all && (
