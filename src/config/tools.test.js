@@ -109,7 +109,7 @@ test('InstructionBanner types word by word, loops through the steps and can be h
   jest.useRealTimers();
 });
 
-test('finance calculators match known financejs results and validate input', () => {
+test('finance calculators match known results and validate input', () => {
   const { CALCULATORS, defaultValues, runCalculator, parseDatedFlows } = require('../utilities/financeCalculator/utils/calculators');
   const calc = (id, over = {}) => {
     const c = CALCULATORS.find((x) => x.id === id);
@@ -130,8 +130,8 @@ test('finance calculators match known financejs results and validate input', () 
   expect(val(calc('roi', { cost: '55000', earnings: '60000' }), 'ROI')).toBe(9.09);
   expect(val(calc('cagr', { start: '10000', end: '19500', years: '3' }), 'CAGR')).toBe(24.93);
   expect(val(calc('rule72', { rate: '10' }), 'Years to double')).toBeCloseTo(7.2, 5);
-  expect(val(calc('wacc'), 'WACC')).toBe(4.9);
-  expect(val(calc('payback', { initial: '-50', flows: '10, 13, 16, 19, 22' }), 'Payback period')).toBeCloseTo(3.42, 2);
+  expect(val(calc('wacc'), 'WACC')).toBeCloseTo(4.9, 8);
+  expect(val(calc('payback', { initial: '-50', flows: '10, 13, 16, 19, 22' }), 'Payback period')).toBeCloseTo(3 + 11 / 19, 8); // 39 back after 3 years, then 11 of the next 19 (financejs says 3.42)
   expect(val(calc('inflation', { ret: '8', infl: '3' }), 'Real return')).toBeCloseTo(4.85, 2);
   expect(val(calc('xirr', { flows: '2015-12-01, -1000\n2016-08-01, -100\n2016-08-19, 1200' }), 'XIRR (annualised)')).toBeCloseTo(14.11, 1);
   expect(val(calc('xirr'), 'XIRR (annualised)')).toBeGreaterThan(0);
@@ -139,7 +139,7 @@ test('finance calculators match known financejs results and validate input', () 
   // Bad input gives a message, never a crash or a hang
   expect(calc('loan', { principal: 'abc' }).error).toMatch(/must be a number/);
   expect(calc('irr', { initial: '100', flows: '200' }).error).toMatch(/positive value and one negative/);
-  expect(calc('irr', { flows: '100, 200' }).error).toMatch(/No IRR found/);
+  expect(calc('irr', { initial: '-100', flows: '300, -250' }).error).toMatch(/No IRR found/);
   expect(calc('payback', { initial: '-50', flows: '0' }).error).toBeTruthy();
   expect(calc('cagr', { start: '0' }).error).toMatch(/greater than 0/);
   expect(() => parseDatedFlows('nonsense')).toThrow();

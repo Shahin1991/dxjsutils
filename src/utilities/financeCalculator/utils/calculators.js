@@ -26,7 +26,8 @@ export function parseDatedFlows(raw) {
     const m = line.match(/^(\d{4}-\d{2}-\d{2})\s*[,;\s]\s*(-?[\d,.]+)$/);
     if (!m) throw new Error(`Line ${i + 1} should look like "2024-01-01, -1000"`);
     const d = new Date(`${m[1]}T00:00:00`);
-    if (Number.isNaN(d.getTime())) throw new Error(`Line ${i + 1} has an invalid date`);
+    // 30 February would otherwise silently become 1 March.
+    if (Number.isNaN(d.getTime()) || d.getDate() !== Number(m[1].slice(8))) throw new Error(`Line ${i + 1} has an invalid date`);
     dates.push(d);
     amounts.push(parseNumber(m[2], `Line ${i + 1} amount`));
   });
@@ -66,6 +67,65 @@ function reducingRateFor(principal, monthlyPayment, payments) {
     else low = mid;
   }
   return ((low + high) / 2) * 12 * 100;
+}
+
+// ---- rates of return -------------------------------------------------------
+// What the flows are worth at the start, at a yearly rate given as a fraction. times[i] is in years.
+export const valueAt = (rate, amounts, times) => amounts.reduce((s, a, i) => s + a / (1 + rate) ** times[i], 0);
+
+// Years since the earliest date, counting 365 days to a year as Excel's XIRR does.
+export function yearsFromFirst(dates) {
+  const first = Math.min(...dates.map((d) => d.getTime()));
+  return dates.map((d) => Math.round((d.getTime() - first) / 86400000) / 365);
+}
+
+// Every rate at which the flows add up to zero, nearest to 0% first. financejs steps by 0.01 and overshoots,
+// and gives up on losses, so this looks for sign changes over a wide range and narrows each one down.
+export function ratesOfReturn(amounts, times) {
+  const longest = Math.max(...times);
+  // x is ln(1 + rate). Measuring from the far end when x < 0 keeps the powers from overflowing; the sign is the same.
+  const f = (x) => amounts.reduce((s, a, i) => s + a * Math.exp(-(times[i] - (x < 0 ? longest : 0)) * x), 0);
+  const STEPS = 1400;
+  const found = [];
+  let before = null;
+  for (let i = -STEPS; i <= STEPS; i += 1) {
+    const x = i / 100;
+    const y = f(x);
+    if (y === 0) found.push(x);
+    else if (before && before.y !== 0 && (before.y > 0) !== (y > 0)) {
+      let low = before.x;
+      let high = x;
+      for (let k = 0; k < 60; k += 1) {
+        const mid = (low + high) / 2;
+        if ((f(mid) > 0) === (before.y > 0)) low = mid;
+        else high = mid;
+      }
+      found.push((low + high) / 2);
+    }
+    before = { x, y };
+  }
+  return found.sort((a, b) => Math.abs(a) - Math.abs(b)).map((x) => Math.expm1(x));
+}
+
+function returnRows(name, label, amounts, times) {
+  if (!amounts.some((a) => a > 0) || !amounts.some((a) => a < 0)) throw new Error(`${name} needs at least one positive value and one negative value`);
+  if (Math.max(...times) === 0) throw new Error(`${name} needs cash flows on at least two different dates`);
+  const [rate, ...others] = ratesOfReturn(amounts, times);
+  if (rate === undefined) throw new Error(`No ${name} found. No rate makes these cash flows add up to zero`);
+  const rows = [{ label, value: rate * 100, unit: 'pct' }];
+  if (others.length) rows.push({ label: 'Also fits', value: `${others.map((o) => formatValue(o * 100, 'pct')).join(', ')}. The flows change direction more than once, so use NPV to decide.`, unit: 'text' });
+  return { rows };
+}
+
+// How many periods until the running total is back to zero, or null if it never is.
+export function paybackPeriod(initial, flows) {
+  if (flows.length === 1) return flows[0] > 0 ? -initial / flows[0] : null;
+  let total = initial;
+  for (let i = 0; i < flows.length; i += 1) {
+    if (total + flows[i] >= 0) return i - total / flows[i];
+    total += flows[i];
+  }
+  return null;
 }
 
 // ---- calculators ----------------------------------------------------------
@@ -217,13 +277,8 @@ export const CALCULATORS = [
       { key: 'flows', label: 'Cash flows per period', kind: 'list', def: '200000, 300000, 200000' },
     ],
     compute: (v) => {
-      const flows = parseList(v.flows, 'Cash flows');
-      try {
-        return { rows: [{ label: 'IRR', value: finance.IRR(N(v, 'initial', 'Initial investment'), ...flows), unit: 'pct' }] };
-      } catch (e) {
-        if (/can't find/.test(e.message)) throw new Error('No IRR found. These cash flows lose most of the investment (IRR below about -10%) or have no solution');
-        throw e;
-      }
+      const amounts = [N(v, 'initial', 'Initial investment'), ...parseList(v.flows, 'Cash flows')];
+      return returnRows('IRR', 'IRR', amounts, amounts.map((_, i) => i));
     },
   },
   {
@@ -235,12 +290,7 @@ export const CALCULATORS = [
     ],
     compute: (v) => {
       const { amounts, dates } = parseDatedFlows(v.flows);
-      const r = finance.XIRR(amounts, dates, 0);
-      // The library returns 0 when it fails to converge, so verify the answer actually zeroes the NPV.
-      const t0 = dates[0].getTime();
-      const npv = amounts.reduce((s, a, i) => s + a / (1 + r / 100) ** ((dates[i].getTime() - t0) / 31557600000), 0);
-      if (!Number.isFinite(r) || Math.abs(npv) > Math.max(1, Math.abs(amounts[0])) * 0.01) throw new Error('XIRR could not find a result for these cash flows');
-      return { rows: [{ label: 'XIRR (annualised)', value: r, unit: 'pct' }] };
+      return returnRows('XIRR', 'XIRR (annualised)', amounts, yearsFromFirst(dates));
     },
   },
   {
@@ -272,10 +322,8 @@ export const CALCULATORS = [
       const initial = N(v, 'initial', 'Initial investment');
       if (initial >= 0) throw new Error('Initial investment must be negative');
       const flows = parseList(v.flows, 'Cash flows');
-      const years = flows.length === 1
-        ? finance.PP(0, initial, flows[0])
-        : finance.PP(flows.length, initial, ...flows);
-      if (!Number.isFinite(years) || years <= 0) throw new Error('The investment is never paid back with these cash flows');
+      const years = paybackPeriod(initial, flows);
+      if (years === null) throw new Error('The investment is never paid back with these cash flows');
       return { rows: [{ label: 'Payback period', value: years, unit: 'years' }] };
     },
   },
@@ -326,7 +374,10 @@ export const CALCULATORS = [
       const e = N(v, 'equity', 'Equity');
       const d = N(v, 'debt', 'Debt');
       positive(e + d, 'Equity plus debt');
-      return { rows: [{ label: 'WACC', value: finance.WACC(e, d, N(v, 'ke', 'Cost of equity'), N(v, 'kd', 'Cost of debt'), N(v, 'tax', 'Tax rate')), unit: 'pct' }] };
+      const ke = N(v, 'ke', 'Cost of equity');
+      const kd = N(v, 'kd', 'Cost of debt');
+      const tax = N(v, 'tax', 'Tax rate');
+      return { rows: [{ label: 'WACC', value: (e * ke + d * kd * (1 - tax / 100)) / (e + d), unit: 'pct' }] };
     },
   },
   {
