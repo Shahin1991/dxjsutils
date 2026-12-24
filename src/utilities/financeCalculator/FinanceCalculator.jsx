@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { CopyButton } from '../../components/CopyButton';
 import { CALCULATORS, defaultValues, formatValue, runCalculator } from './utils/calculators';
-import { loanSteps } from './utils/walkthrough';
+import { financeSteps } from './utils/walkthrough';
 import { Walkthrough } from '../../components/Walkthrough';
 
 export function FinanceCalculator() {
@@ -18,7 +18,7 @@ export function FinanceCalculator() {
   const table = result.table;
   const tableRows = table ? (showAll ? table.rows : table.rows.slice(0, 12)) : [];
 
-  const walk = useCallback(() => loanSteps(values), [values]);
+  const walk = useCallback(() => financeSteps(id, values), [id, values]);
   return (
     <div className="tl-container">
       <h2 className="tl-title">💰 Finance Calculator</h2>
@@ -98,7 +98,7 @@ export function FinanceCalculator() {
           )}
         </div>
       )}
-      {id === 'loan' && <Walkthrough build={walk} />}
+      <Walkthrough key={id} build={walk} />
       <p className="tl-muted tl-gap">For information only, not financial advice. Results use the standard formulas and may differ slightly from a lender's figures.</p>
     </div>
   );
