@@ -340,12 +340,20 @@ button:focus-visible,
 }
 
 @media (max-width: 600px) {
+  /* One row to swipe: wrapped, the signs would fill the first screen. */
   .sign-array {
     display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sign-array::-webkit-scrollbar {
+    display: none;
   }
 
   .sign {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     justify-content: center;
     min-height: 40px;
     padding: 0 12px;

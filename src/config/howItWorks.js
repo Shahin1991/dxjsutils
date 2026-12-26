@@ -38,7 +38,6 @@ const SAVED = 'Saved in this browser’s storage on your device. There is no acc
 const e = (steps, data = STAYS) => ({ steps, data });
 
 export const HOW = {
-  // Productivity
   calculator: e(['Each button or key you press is added to the sum on screen.', 'When you press =, JavaScript in the page works out the answer, following the usual order (brackets, then × and ÷, then + and −).', 'Scientific functions like sin or log are maths routines that run on your processor, the same as in a pocket calculator.']),
   calendar: e(['Your device already knows today’s date.', 'The page works out which weekday each month starts on and draws the grid.', 'Holiday information ships with the app, so nothing is looked up online.', 'A note you write is stored against its date.'], `Your notes: ${SAVED}`),
   'useful-links': e(['You type a name and a web address.', 'The pair is added to a list kept by your browser.', 'The list is drawn as clickable links each time you open the tool.'], `${SAVED} Clicking a bookmark opens that website, as any link does.`),
@@ -67,7 +66,6 @@ export const HOW = {
   'backup-restore': e(['Backup gathers what the tools have saved in this browser into a single file.', 'Your browser downloads that file to your device.', 'Restore reads the file back and puts the records into the browser’s storage.'], 'The backup goes from your browser to your disk and back. It is never uploaded. Where you keep the file afterwards is up to you.'),
   'chart-maker': e(['Your table, CSV or JSON is read into rows and columns.', 'The page works out the scale of the axes and where each point or bar belongs.', 'It draws the chart as SVG, and can convert that drawing to a PNG for download.'], FILE),
 
-  // Developer Tools
   'regex-tester': e(['JavaScript has a regular-expression engine built in, and your browser includes it.', 'Your pattern is compiled by that engine and run over your sample text.', 'The positions it reports are used to highlight matches and groups.']),
   'string-tools': e(['Your text is a sequence of characters in memory.', 'Each button is a small function: change the case, trim spaces, reverse, count.', 'The function runs in the page and shows the new text.']),
   'uuid-generator': e(['A version 4 UUID is 122 random bits written in a standard format.', 'The randomness comes from your browser’s secure random number generator.', 'There is so much room that no central server is needed to keep them unique.']),
@@ -98,7 +96,6 @@ export const HOW = {
   'jsonpath-tester': e(['Your JSON or XML is parsed into a tree.', 'JSONPath and XPath are small languages for pointing at places in that tree.', 'A library in the page (or your browser’s built-in XPath) runs your query and shows what it points at.']),
   'code-playground': e(['You write HTML, CSS and JavaScript.', 'The three are combined into one page and loaded into a sandboxed frame, a walled-off box inside your browser that cannot read the rest of the app.', 'Console messages from the box are passed back and printed.'], 'Your code is not uploaded and runs on your device. But it is real code: if you write something that calls a website, your browser will make that call.'),
 
-  // Encoding & Security
   base64: e(['Computers store text as bytes, groups of 8 bits.', 'Base64 regroups the same bits into groups of 6 and writes each group as one of 64 safe characters.', 'Decoding does the reverse. It is a rewriting rule, not encryption.']),
   'hash-generator': e(['A hash function mixes your text through many rounds of arithmetic.', 'Out comes a short fingerprint: the same text always gives the same fingerprint, and one changed letter gives a completely different one.', 'MD5 and the SHA functions are standard recipes that run on your processor.']),
   'jwt-decoder': e(['A JWT is three parts separated by dots.', 'The first two are JSON written in Base64, so anyone holding the token can read them.', 'The tool splits and decodes them in your browser and compares the expiry time with your clock.'], 'The token is decoded in your browser and never sent. This matters: a live token can be as good as a password.'),
@@ -114,15 +111,12 @@ export const HOW = {
   'totp-generator': e(['An authenticator code is made from two things: a secret you share with the website, and the current time.', 'Every 30 seconds, the tool mixes the secret with the time using HMAC and shortens the result to six digits.', 'The website does the same sum, so no connection is needed. That is also why your phone’s authenticator works in airplane mode.'], 'The secret stays in your browser and is not sent anywhere. This tool is meant for testing login flows; keep real accounts in a proper authenticator app.'),
   'bcrypt-tool': e(['bcrypt is a deliberately slow fingerprint function made for passwords.', 'It adds a random salt to the password and repeats its work many times, set by the cost number.', 'To verify, it repeats the same work with the salt stored in the hash and compares.'], 'Hashing and checking happen on your processor. The password is not sent or saved.'),
 
-  // Aviation
   'metar-decoder': e(['A METAR or TAF is weather written in a standard shorthand, for example 24015KT means wind from 240° at 15 knots.', 'The tool splits the report into groups and matches each against the rules of the code.', 'It writes each group out as a plain sentence. It decodes what you paste and does not fetch live weather.']),
   'boarding-pass': e(['The barcode on a boarding pass contains one line of text in an IATA standard format.', 'Each piece of information sits at a known position: name, booking reference, route, flight, seat.', 'The tool cuts the line at those positions and labels the pieces.'], 'A boarding pass contains your name and booking reference, which is a good reason not to paste it into a random website. Here it is decoded in your browser and not sent.'),
 
-  // Reference
   cheatsheet: e(['The commands and explanations are part of the app’s own code.', 'Searching filters that list in your browser, so your search terms go nowhere.']),
   'http-status-codes': e(['The list of status codes and file types ships with the app.', 'Searching filters it in your browser, so your search terms go nowhere.']),
 
-  // Media
   'image-tools': e(['Your browser decodes the picture into pixels.', 'Resizing, cropping and rotating are done by redrawing those pixels on a canvas, an invisible drawing surface in the page.', 'The canvas is then saved as JPEG, PNG or WebP, or placed into a PDF.'], FILE),
   'qr-code-generator': e(['You type a link, some text or Wi-Fi details.', 'A library in the page encodes the characters, plus error-correction data, as a grid of black and white squares.', 'The grid is drawn as an image for you to download.'], 'The content, including a Wi-Fi password, is encoded in your browser and never sent. The code points directly at your content, with no tracking link in between.'),
   'pdf-tools': e(['A PDF is a file that lists pages and what to draw on each.', 'Two libraries bundled with the app, pdf-lib and PDF.js, read that list inside your browser.', 'Merging, splitting or rotating means writing a new list of pages. Exporting images means drawing a page and saving the picture.'], FILE),

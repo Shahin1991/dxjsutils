@@ -110,7 +110,11 @@ export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [
                 type="button"
                 className={`sign ${isHere ? 'sign-location' : 'sign-direction'}`}
                 aria-pressed={isHere}
-                onClick={() => setCategory(c)}
+                onClick={(e) => {
+                  setCategory(c);
+                  // On phones the signs are one swipeable row: keep the chosen one, and its neighbours, in view.
+                  e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+                }}
               >
                 {!isHere && dir === 'left' && <SignArrow dir="left" />}
                 <span>{c}</span>

@@ -6,7 +6,7 @@
 
 ## What it is
 
-A Productivity tool (id `due-dates`, "⏳ Due Dates") for bills, subscriptions, free trials and renewals. Tabs:
+A Dates & Time tool (id `due-dates`, "⏳ Due Dates") for bills, subscriptions, free trials and renewals. Tabs:
 
 - **Upcoming:** items grouped into Overdue, Due soon, Next 30 days and Later. Paid, Skip, Renewed, Cancelled and Kept it move an item on, with Undo.
 - **All items:** edit, archive, restore or delete.

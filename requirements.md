@@ -79,7 +79,7 @@ Persist the chosen theme in `localStorage` under key `theme`. Toggle via a check
 ## 7. Shared Components
 
 - **LeftNav**: reads `config/utilities.js`, filters out `electronOnly` utilities when not running inside Electron (`window.electron?.isElectron`), renders a Home item + "UTILITIES" section label + one button per utility (icon + name), highlights the active one, includes a mobile overlay + collapse toggle.
-- **Welcome**: search box (filters by name/description), category filter chips (categories: Productivity, Developer Tools, Encoding & Security, Reference, Media), grid of utility cards grouped by category, each card shows icon/name/description and is clickable to open the utility.
+- **Welcome**: search box (filters by name/description), category filter chips (categories: the `CATEGORIES` list in `src/config/utilities.js`), grid of utility cards grouped by category, each card shows icon/name/description and is clickable to open the utility.
 - **ErrorBoundary**: class component with `componentDidCatch`, renders a friendly fallback UI with the error message instead of crashing the whole app.
 
 ## 8. Electron Main Process (`public/electron.js`) & Preload (`public/preload.js`)

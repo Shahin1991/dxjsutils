@@ -1,5 +1,5 @@
 import { searchUtilities } from '../utils/searchUtilities';
-import { UTILITIES } from './utilities';
+import { CATEGORIES, UTILITIES } from './utilities';
 
 const names = (query, list) => searchUtilities(query, { isElectron: true, list }).map((u) => u.id);
 
@@ -13,6 +13,15 @@ describe('searching the tools', () => {
   test('finds a tool by a keyword that is not in its name or description', () => {
     expect(names('severance', list)).toEqual(['b', 'a']); // a name match comes first
     expect(names('severance pay', list)).toEqual(['a']);
+  });
+
+  test('a match on the category alone comes last', () => {
+    const cats = [
+      { id: 'sheet', name: 'Alpha', description: 'Rows.', category: 'Documents & PDF' },
+      { id: 'desc', name: 'Beta', description: 'Reads a pdf.', category: 'X' },
+      { id: 'name', name: 'PDF Tools', description: 'Merge.', category: 'Documents & PDF' },
+    ];
+    expect(names('pdf', cats)).toEqual(['name', 'desc', 'sheet']);
   });
 
   test('tools without keywords still search as before', () => {
@@ -49,5 +58,17 @@ describe('typo tolerance', () => {
     expect(names('calc', list)).toEqual(['calc']);
     expect(names('zzzz', list)).toEqual([]);
     expect(names('cal', list)).toEqual(['calc']);
+  });
+});
+
+describe('categories', () => {
+  test('every tool is in a known category', () => {
+    expect(UTILITIES.filter((u) => !CATEGORIES.includes(u.category)).map((u) => u.id)).toEqual([]);
+  });
+  // A group that outgrows this is a sign it needs splitting.
+  test.each(CATEGORIES)('%s has 2 to 12 tools', (c) => {
+    const n = UTILITIES.filter((u) => u.category === c).length;
+    expect(n).toBeGreaterThanOrEqual(2);
+    expect(n).toBeLessThanOrEqual(12);
   });
 });
