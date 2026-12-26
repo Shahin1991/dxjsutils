@@ -12,7 +12,7 @@
 
 .how-page h3 {
   margin: 22px 0 6px;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 
 .how-page p {
@@ -65,7 +65,7 @@
 .how-item-desc {
   display: block;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 400;
 }
 

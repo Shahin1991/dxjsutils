@@ -93,11 +93,20 @@ body,
   /* Sign legends: heavy, slightly tightened, like painted airfield sign lettering. */
   --font-sign-weight: 700;
   --radius: 3px;
+  /* Type scale. Every font-size uses one of these; 12px is the smallest size in the app. */
+  --text-xs: 0.75rem; /* 12: badges, chart ticks, calendar notes */
+  --text-sm: 0.8125rem; /* 13: labels, hints */
+  --text-base: 0.875rem; /* 14: body, controls, tables, code */
+  --text-md: 1rem; /* 16: prominent inputs, intro text */
+  --text-lg: 1.125rem; /* 18: section headings */
+  --text-xl: 1.375rem; /* 22: tool titles, stat values */
+  --text-2xl: 1.875rem; /* 30: large results */
+  --text-3xl: 2.5rem; /* 40: stopwatch, one-time codes */
 }
 
 body {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.5;
   /* Geist's capital I with serifs, so I, l and 1 differ. Don't add ss09: it removes the slash from Geist Mono's zero. */
   font-feature-settings: 'ss05' 1;
@@ -236,16 +245,17 @@ table,
   font-variant-numeric: tabular-nums;
 }
 
-/* Scale: 14 / 17 / 21 / 28 (roughly a major third), tight leading on headings. */
+/* Tight leading on headings. */
 h1 {
-  font-size: 1.5em;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-size: var(--text-xl);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
 }
 
 h2 {
-  font-size: 1.214em;
-  line-height: 1.2;
+  font-size: var(--text-lg);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
 
 /* Windows High Contrast drops shadows and backgrounds, which signs and panels rely on for their edges. */

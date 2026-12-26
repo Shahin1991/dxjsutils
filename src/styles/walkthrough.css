@@ -6,14 +6,14 @@
 .walk-follow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 14px; }
 .walk-follow select { flex: 1 1 240px; min-width: 0; max-width: 100%; }
 .walk-step { margin-top: 18px; }
-.walk-step h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 17px; }
-.walk-no { flex: none; min-width: 32px; padding: 3px 8px; text-align: center; font-size: 15px; background: var(--sign-black); color: var(--sign-yellow); box-shadow: inset 0 0 0 2px var(--sign-yellow); border-radius: 2px; }
+.walk-step h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: var(--text-lg); }
+.walk-no { flex: none; min-width: 32px; padding: 3px 8px; text-align: center; font-size: var(--text-md); background: var(--sign-black); color: var(--sign-yellow); box-shadow: inset 0 0 0 2px var(--sign-yellow); border-radius: 2px; }
 .walk-step p { max-width: 75ch; margin: 0 0 10px; line-height: 1.6; }
-.walk-value { margin: 0; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+.walk-value { margin: 0; padding: 10px; background: var(--bg-input); border: 1px solid var(--border-color); border-radius: var(--radius); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--text-base); }
 .walk-value.ok { color: var(--color-success); }
 .walk-value.err { color: var(--color-error); }
 .walk-rows { max-height: 340px; overflow: auto; }
-.walk-rows table { border-collapse: collapse; font-size: 13px; }
+.walk-rows table { border-collapse: collapse; font-size: var(--text-base); }
 .walk-rows th, .walk-rows td { padding: 5px 14px 5px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border-color-light); }
 .walk-rows th { font-weight: 600; white-space: nowrap; }
 /* Only the last column may break inside a word; otherwise a middle column shrinks to one letter per line. */

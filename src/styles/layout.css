@@ -30,7 +30,7 @@
 }
 
 .nav-toggle {
-  font-size: 20px;
+  font-size: var(--text-xl);
   padding: 4px 8px;
   border-radius: var(--radius);
 }
@@ -53,7 +53,7 @@
 
 .brand-name {
   font-weight: 800;
-  font-size: 17px;
+  font-size: var(--text-lg);
   letter-spacing: -0.01em;
 }
 
@@ -86,7 +86,7 @@
   background: var(--hdr-hover);
   border: 1px solid var(--hdr-line);
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: var(--text-base);
   cursor: pointer;
 }
 
@@ -190,7 +190,7 @@
 }
 
 .header-btn kbd {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--hdr-muted);
 }
 
@@ -235,7 +235,7 @@ button:focus-visible,
 
 .welcome-title {
   margin: 0 0 10px;
-  font-size: 2em;
+  font-size: var(--text-2xl);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -244,7 +244,7 @@ button:focus-visible,
 .welcome-sub {
   max-width: 62ch;
   margin: 0 0 20px;
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .welcome-sub,
@@ -258,7 +258,7 @@ button:focus-visible,
   max-width: 560px;
   margin: 12px 0;
   padding: 11px 14px;
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .welcome .welcome-search {
@@ -294,7 +294,7 @@ button:focus-visible,
   padding: 0 13px;
   border: none;
   border-radius: 2px;
-  font-size: 14.5px;
+  font-size: var(--text-base);
   font-weight: 800;
   letter-spacing: -0.005em;
   white-space: nowrap;
@@ -349,7 +349,7 @@ button:focus-visible,
     justify-content: center;
     min-height: 40px;
     padding: 0 12px;
-    font-size: 14px;
+    font-size: var(--text-base);
   }
 }
 
@@ -359,13 +359,13 @@ button:focus-visible,
   align-items: baseline;
   gap: 8px;
   margin: 32px 0 8px;
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 800;
   color: var(--text-primary);
 }
 
 .welcome-count {
-  font-size: 13px;
+  font-size: var(--text-base);
   font-weight: 400;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -380,7 +380,7 @@ button:focus-visible,
   align-items: center;
   gap: 10px;
   padding: 12px 20px;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 
 .welcome-fav-list {
@@ -449,7 +449,7 @@ button:focus-visible,
 .card-icon {
   flex-shrink: 0;
   width: 26px;
-  font-size: 20px;
+  font-size: var(--text-xl);
   line-height: 1.3;
   text-align: center;
 }
@@ -467,7 +467,7 @@ button:focus-visible,
 }
 
 .card-desc {
-  font-size: 13px;
+  font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
 }
@@ -475,7 +475,7 @@ button:focus-visible,
 .card-enter {
   margin-left: auto;
   padding: 1px 6px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
@@ -511,7 +511,7 @@ button:focus-visible,
 }
 
 .privacy-icon {
-  font-size: 20px;
+  font-size: var(--text-xl);
 }
 
 /* One title bar per tool, rendered by App (each tool's own <h2> title is hidden to avoid repeating it).
@@ -531,7 +531,7 @@ button:focus-visible,
   min-width: 0;
   margin: 0;
   padding: 8px 16px;
-  font-size: 1.43em;
+  font-size: var(--text-xl);
   font-weight: 800;
   letter-spacing: -0.01em;
   background: var(--sign-black);
@@ -566,7 +566,7 @@ button:focus-visible,
 
 @media (max-width: 600px) {
   .tool-head h1 {
-    font-size: 1.2em;
+    font-size: var(--text-lg);
     padding: 6px 12px;
   }
 }
@@ -612,7 +612,7 @@ button:focus-visible,
 
 .welcome-why h2 {
   margin: 0 0 8px;
-  font-size: 20px;
+  font-size: var(--text-xl);
   font-weight: 800;
 }
 
@@ -636,11 +636,23 @@ button:focus-visible,
 
 .welcome-why h3 {
   margin: 0 0 2px;
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .welcome-why li p {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: var(--text-base);
+}
+
+/* Phones: every header button has to fit beside the name, and long signs wrap instead of running off the edge. */
+@media (max-width: 480px) {
+  .app-header { gap: 6px; padding: 0 10px; }
+  .app-header .header-actions { gap: 6px; }
+  .app-header .header-btn { padding: 0 8px; }
+  .continue-sign { max-width: 100%; white-space: normal; text-align: left; }
+}
+
+@media (max-width: 350px) {
+  .app-header .brand-name { display: none; }
 }

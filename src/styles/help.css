@@ -33,7 +33,7 @@
 .help-close {
   background: none;
   border: none;
-  font-size: 18px;
+  font-size: var(--text-lg);
   color: var(--text-secondary);
 }
 
@@ -44,7 +44,7 @@
 .help-note,
 .help-item-desc {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .help-body h4 {
@@ -80,7 +80,7 @@
   word-break: break-word;
   background: var(--bg-tertiary);
   border-radius: var(--radius);
-  font-size: 13px;
+  font-size: var(--text-base);
 }
 
 .help-link {
@@ -153,7 +153,7 @@
   border: none;
   border-bottom: 1px solid var(--border-color);
   border-radius: 0;
-  font-size: 16px;
+  font-size: var(--text-md);
 }
 
 .palette-list {
@@ -184,7 +184,7 @@
 
 .palette-cat,
 .palette-empty {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -203,7 +203,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
   color: var(--text-secondary);
-  font-size: 13px;
+  font-size: var(--text-base);
   white-space: nowrap;
 }
 
@@ -242,7 +242,7 @@
 }
 
 .instr-icon {
-  font-size: 20px;
+  font-size: var(--text-xl);
   animation: instr-pulse 2.4s ease-in-out infinite;
 }
 
@@ -419,7 +419,7 @@
 .openwith h2 {
   margin: 0;
   padding: 16px 16px 6px;
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .openwith-preview {
@@ -430,7 +430,7 @@
   background: var(--bg-input);
   border-radius: var(--radius);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
   overflow-wrap: anywhere;
 }
@@ -454,7 +454,7 @@
 
 .openwith-why {
   display: block;
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--text-secondary);
 }
 
@@ -470,7 +470,7 @@
   gap: 8px;
   padding: 10px 16px;
   border-top: 1px solid var(--border-color);
-  font-size: 13px;
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
 

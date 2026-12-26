@@ -1,4 +1,4 @@
-.ci-wide { width: 100%; max-width: 360px; font-size: 18px; font-family: var(--font-mono); }
+.ci-wide { width: 100%; max-width: 360px; font-size: var(--text-lg); font-family: var(--font-mono); }
 .ci-gap { margin-top: 8px; }
 /* The copy button sits in the card's top-right corner so long values can use the width below. */
 .ci-grid .ci-stat { position: relative; min-width: 0; }

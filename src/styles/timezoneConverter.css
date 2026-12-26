@@ -1,4 +1,4 @@
 .tz-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.tz-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 10px; border: 1px solid var(--border-color); border-radius: 14px; cursor: pointer; color: var(--text-secondary); }
+.tz-chip { display: inline-flex; align-items: center; gap: 4px; font-size: var(--text-sm); padding: 3px 10px; border: 1px solid var(--border-color); border-radius: 14px; cursor: pointer; color: var(--text-secondary); }
 .tz-chip.on { border-color: var(--color-primary); color: var(--color-primary); }
 .tz-chip input { display: none; }

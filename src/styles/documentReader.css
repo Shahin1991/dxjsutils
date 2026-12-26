@@ -5,5 +5,5 @@
 .dr-pages { display: flex; gap: 8px; overflow-x: auto; }
 .dr-thumb { height: 96px; width: auto; border: 1px solid var(--border-color); border-radius: 4px; background: #fff; }
 .dr-group + .dr-group { margin-top: 14px; }
-.dr-group-title { font-size: 13px; margin: 0 0 4px; }
-.dr-text { width: 100%; font-family: var(--font-mono, monospace); font-size: 13px; resize: vertical; }
+.dr-group-title { font-size: var(--text-base); margin: 0 0 4px; }
+.dr-text { width: 100%; font-family: var(--font-mono, monospace); font-size: var(--text-base); resize: vertical; }

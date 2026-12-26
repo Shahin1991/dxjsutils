@@ -1,2 +1,2 @@
-.cp-expr { width: 100%; font-family: var(--font-mono); font-size: 18px; }
+.cp-expr { width: 100%; font-family: var(--font-mono); font-size: var(--text-lg); }
 .cp-gap { margin-top: 10px; }
