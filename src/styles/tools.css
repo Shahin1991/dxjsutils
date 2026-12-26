@@ -233,6 +233,8 @@
 .mm-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .mm-node { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 999px;
   background: var(--bg-secondary); border: 1.5px solid var(--branch); color: var(--text-primary); font-size: 13px; cursor: pointer; white-space: nowrap; }
+/* Labels are measured on a canvas, which can't apply font features, so nodes must not use them either. */
+.mm-node { font-feature-settings: normal; }
 .mm-node.d0 { background: var(--color-primary); border-color: var(--color-primary); color: var(--on-primary); font-size: 17px; font-weight: 600; }
 .mm-node.d1 { border-width: 2px; font-size: 14.5px; font-weight: 600; }
 .mm-node.sel { box-shadow: 0 0 0 3px var(--bg-card), 0 0 0 5px var(--color-accent, var(--color-primary)); }

@@ -27,8 +27,8 @@ export const THEMES = {
 
 export const seriesColor = (theme, slot) => (slot === 'other' ? theme.other : theme.series[slot % theme.series.length]);
 
-export const FONT = "'Atkinson Hyperlegible Next Variable', system-ui, -apple-system, 'Segoe UI', sans-serif";
-// Text is measured by estimate (12px Atkinson averages ~0.56em per character) so layout works without a canvas.
+export const FONT = "'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif";
+// Text is measured by estimate (12px Geist averages 0.44-0.53em per character; 0.56em leaves some slack) so layout works without a canvas.
 export const textWidth = (s, size = 12) => String(s).length * size * 0.56;
 export const truncate = (s, n) => (String(s).length > n ? `${String(s).slice(0, n - 1)}…` : String(s));
 

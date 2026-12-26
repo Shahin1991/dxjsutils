@@ -1,8 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/atkinson-hyperlegible-next';
-import '@fontsource/atkinson-hyperlegible-mono/400.css';
-import '@fontsource/atkinson-hyperlegible-mono/700.css';
+import 'geist/css/sans.css';
+import 'geist/css/mono.css';
 import './styles/index.css';
 import App from './App';
 import { pathRouting } from './utils/route';

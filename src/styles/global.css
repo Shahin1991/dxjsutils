@@ -88,8 +88,8 @@ body,
 }
 
 :root {
-  --font-ui: 'Atkinson Hyperlegible Next Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --font-ui: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   /* Sign legends: heavy, slightly tightened, like painted airfield sign lettering. */
   --font-sign-weight: 700;
   --radius: 3px;
@@ -99,6 +99,8 @@ body {
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
+  /* Geist's capital I with serifs, so I, l and 1 differ. Don't add ss09: it removes the slash from Geist Mono's zero. */
+  font-feature-settings: 'ss05' 1;
   background: var(--bg-primary);
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
