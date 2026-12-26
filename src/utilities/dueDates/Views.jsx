@@ -29,7 +29,7 @@ function CalendarNudge({ state, stale, actions }) {
   if (state.lastExport && !stale) return null;
   return (
     <p className="dd-banner" role="status">
-      {!state.lastExport && 'dxjsutils can only remind you while it is open. Send your items to your calendar to be reminded when it is closed.'}
+      {!state.lastExport && 'Tool Hangar can only remind you while it is open. Send your items to your calendar to be reminded when it is closed.'}
       {stale === 'changed' && 'You changed items since you last sent them to your calendar, so your calendar is out of date.'}
       {stale === 'runningOut' && 'Some reminders in your calendar end within 30 days. Export again to add the next two years.'}{' '}
       <button type="button" className="tl-btn secondary em-btn-sm" onClick={actions.exportCalendar}>{state.lastExport ? 'Export again' : 'Export to calendar'}</button>

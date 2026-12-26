@@ -23,7 +23,7 @@ function beep() {
 function notify(text) {
   beep();
   try {
-    if (window.Notification?.permission === 'granted') new Notification('dxjsutils timer', { body: text });
+    if (window.Notification?.permission === 'granted') new Notification('Tool Hangar timer', { body: text });
   } catch (e) {
     // notifications unavailable
   }

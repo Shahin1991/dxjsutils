@@ -1,6 +1,7 @@
 // Backup and restore of everything the app keeps in localStorage.
 // Functions take a Storage-like object (localStorage in the app, a fake in tests).
 //
+// `app` keeps the app's first name, so backups work across the rename to Tool Hangar.
 // A backup is JSON: { app: 'dxjsutils', kind: 'backup', format: 1, exportedAt, data: { key: rawValue } }.
 // Values are the exact stored strings, so nothing is lost or reformatted. Every key is included
 // except caches and this tool's own bookkeeping, so new tools are backed up without changes here.
@@ -77,7 +78,7 @@ export function collectBackup(storage, now = new Date()) {
 
 export function backupFileName(now = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
-  return `dxjsutils-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+  return `tool-hangar-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
 }
 
 // Returns the backup, or throws an Error whose message can be shown as is.
@@ -86,10 +87,10 @@ export function parseBackup(text) {
   try {
     b = JSON.parse(text);
   } catch (e) {
-    throw new Error('This file is not a dxjsutils backup (it is not JSON).');
+    throw new Error('This file is not a Tool Hangar backup (it is not JSON).');
   }
-  if (!b || b.app !== 'dxjsutils' || b.kind !== 'backup') throw new Error('This file is not a dxjsutils backup.');
-  if (b.format !== FORMAT) throw new Error('This backup was made by a newer version of dxjsutils. Update the app, then try again.');
+  if (!b || b.app !== 'dxjsutils' || b.kind !== 'backup') throw new Error('This file is not a Tool Hangar backup.');
+  if (b.format !== FORMAT) throw new Error('This backup was made by a newer version of Tool Hangar. Update the app, then try again.');
   if (!b.data || typeof b.data !== 'object' || Array.isArray(b.data) || !Object.values(b.data).every((v) => typeof v === 'string')) {
     throw new Error('This backup is damaged.');
   }

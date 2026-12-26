@@ -4,7 +4,7 @@ import { downloadFile } from '../../utils/clipboard';
 import { buildSrcdoc } from './utils/srcdoc';
 
 const SAMPLE = {
-  html: '<h1>Hello, dxjsutils 👋</h1>\n<button id="btn">Click me</button>\n<p id="out"></p>',
+  html: '<h1>Hello, Tool Hangar 👋</h1>\n<button id="btn">Click me</button>\n<p id="out"></p>',
   css: 'body { font-family: system-ui, sans-serif; padding: 16px; }\nh1 { color: #af0e20; }\nbutton { padding: 8px 14px; }',
   js: "let clicks = 0;\ndocument.getElementById('btn').addEventListener('click', () => {\n  clicks += 1;\n  document.getElementById('out').textContent = 'Clicked ' + clicks + ' time(s)';\n  console.log('click', { clicks });\n});\nconsole.log('Ready');",
 };

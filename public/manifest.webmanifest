@@ -1,6 +1,6 @@
 {
-  "name": "dxjsutils",
-  "short_name": "dxjsutils",
+  "name": "Tool Hangar",
+  "short_name": "Tool Hangar",
   "description": "Everyday and developer tools that run on your device. Nothing is uploaded.",
   "start_url": "/",
   "scope": "/",

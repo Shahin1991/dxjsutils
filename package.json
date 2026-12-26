@@ -1,7 +1,7 @@
 {
   "name": "dxjsutils",
   "version": "1.0.0",
-  "description": "dxjsutils - desktop productivity toolbox",
+  "description": "Tool Hangar - desktop productivity toolbox",
   "author": "dxjsutils",
   "private": true,
   "main": "public/electron.js",
@@ -85,7 +85,7 @@
   },
   "build": {
     "appId": "com.dxjsutils.app",
-    "productName": "dxjsutils",
+    "productName": "Tool Hangar",
     "files": [
       "build/**/*",
       "public/electron.js",

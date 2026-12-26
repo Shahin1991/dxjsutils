@@ -115,7 +115,7 @@ export function BackupRestore() {
     setLoaded(null);
     setPending(null);
     try {
-      if (f.size > MAX_BACKUP_BYTES) throw new Error('This file is too large to be a dxjsutils backup.');
+      if (f.size > MAX_BACKUP_BYTES) throw new Error('This file is too large to be a Tool Hangar backup.');
       const bytes = new Uint8Array(await f.arrayBuffer());
       if (isEncryptedFile(bytes)) setPending({ name: f.name, bytes });
       else show(f.name, new TextDecoder().decode(bytes));
@@ -160,7 +160,7 @@ export function BackupRestore() {
   return (
     <div className="tl-container">
       <h2 className="tl-title">💾 Backup &amp; Restore</h2>
-      <p className="tl-desc">Everything you save in dxjsutils (expenses, due dates, notes, links, mind maps and settings) lives only on this device. Save a backup file now and then, and use it to move to a new computer or recover after a reinstall.</p>
+      <p className="tl-desc">Everything you save in Tool Hangar (expenses, due dates, notes, links, mind maps and settings) lives only on this device. Save a backup file now and then, and use it to move to a new computer or recover after a reinstall.</p>
 
       {afterReload && (
         <div className="tl-panel">
@@ -201,7 +201,7 @@ export function BackupRestore() {
 
       <div className="tl-panel">
         <h3 className="br-heading">Restore</h3>
-        <FileDrop accept=".json,.dxenc" onFiles={pick} hint="Drop a dxjsutils backup (.json or .dxenc) here or" />
+        <FileDrop accept=".json,.dxenc" onFiles={pick} hint="Drop a Tool Hangar backup (.json or .dxenc) here or" />
         {pending && (
           <form className="tl-row tl-gap" onSubmit={(e) => { e.preventDefault(); if (restorePass) unlock(); }}>
             <span>{pending.name} is protected.</span>

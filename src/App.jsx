@@ -350,11 +350,11 @@ function App() {
   const viewTitle = route.view === 'help' ? 'Help' : route.view === 'how-it-works' ? 'How it works' : current ? current.name : 'Home';
   useEffect(() => {
     // On the website, titles and the canonical URL match the prerendered pages.
-    if (!pathRouting()) document.title = `${viewTitle} - dxjsutils`;
+    if (!pathRouting()) document.title = `${viewTitle} - Tool Hangar`;
     else {
-      if (current) document.title = `${current.name} - Free online tool | dxjsutils`;
-      else if (route.view === 'how-it-works') document.title = 'How it works without uploading your data | dxjsutils';
-      else document.title = route.view === 'help' ? 'Help - dxjsutils' : 'dxjsutils - Free online tools that run in your browser';
+      if (current) document.title = `${current.name} - Free online tool | Tool Hangar`;
+      else if (route.view === 'how-it-works') document.title = 'How it works without uploading your data | Tool Hangar';
+      else document.title = route.view === 'help' ? 'Help - Tool Hangar' : 'Tool Hangar - Free online tools that run in your browser';
       const slug = current ? current.id : route.view === 'how-it-works' ? 'how-it-works' : '';
       document.querySelector('link[rel="canonical"]')?.setAttribute('href', `${window.location.origin}/${slug}`);
     }
@@ -474,7 +474,7 @@ function App() {
         </button>
         <button type="button" className="brand" onClick={goHome}>
           <img src={`${process.env.PUBLIC_URL}/logo.svg`} alt="" className="brand-logo" />
-          <span className="brand-name">dxjsutils</span>
+          <span className="brand-name">Tool Hangar</span>
         </button>
         <div className="header-actions">
           <button type="button" className="header-btn" onClick={() => setPaletteOpen(true)} title="Search tools (Ctrl/Cmd+K)">

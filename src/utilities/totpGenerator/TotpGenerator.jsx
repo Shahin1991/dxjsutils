@@ -6,7 +6,7 @@ import { base32Decode, buildOtpauth, parseOtpauth, randomSecret, totp } from './
 // Nothing here is kept between tool switches: OTP secrets are as sensitive as passwords.
 export function TotpGenerator() {
   const [secret, setSecret] = useState('');
-  const [issuer, setIssuer] = useState('dxjsutils');
+  const [issuer, setIssuer] = useState('Tool Hangar');
   const [account, setAccount] = useState('test@example.com');
   const [digits, setDigits] = useState(6);
   const [period, setPeriod] = useState(30);

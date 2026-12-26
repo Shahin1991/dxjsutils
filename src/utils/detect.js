@@ -194,7 +194,7 @@ export function detectFiles(files) {
   else if (all(/\.(csv|tsv)$/i)) [what, list] = ['a table', [['csv-viewer', 'Sort and filter the rows'], ...SHEET]];
   else if (all(/\.(xlsx|xlsm|xls|ods)$/i)) [what, list] = ['a spreadsheet', SHEET];
   else if (all(/\.dxenc$/i)) return { what: 'an encrypted file', tools: [{ id: 'file-encryption', why: 'Unlock it' }, { id: 'backup-restore', why: 'Restore it, if it is a backup' }] };
-  else if (all(/^dxjsutils-backup.*\.json$/i)) [what, list] = ['a backup of this app', [['backup-restore', 'Restore it']]];
+  else if (all(/^(?:tool-hangar|dxjsutils)-backup.*\.json$/i)) [what, list] = ['a backup of this app', [['backup-restore', 'Restore it']]];
   const seeds = { 'chart-maker': { mode: 'file' } };
   const tools = [...list, ...ANY]
     .filter(([id]) => files.length === 1 || !SINGLE.has(id))
@@ -206,4 +206,4 @@ const TEXT_FILE = /\.(json|ya?ml|xml|html?|sql|md|txt|log|css|csr|eml|env|conf|i
 const MAX_TEXT_FILE = 5 * 1024 * 1024;
 
 // A small text file is best treated like pasted text, so a .json opens in the JSON tools.
-export const isTextFile = (f) => TEXT_FILE.test(f.name) && !/^dxjsutils-backup/i.test(f.name) && f.size <= MAX_TEXT_FILE;
+export const isTextFile = (f) => TEXT_FILE.test(f.name) && !/^(?:tool-hangar|dxjsutils)-backup/i.test(f.name) && f.size <= MAX_TEXT_FILE;

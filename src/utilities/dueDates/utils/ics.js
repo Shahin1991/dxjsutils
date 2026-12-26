@@ -1,7 +1,7 @@
 import { moneyToInput } from '../../expenseManager/utils/money';
 import { actionDate, indexAfter, occurrence, shiftDays } from './schedule';
 
-// iCalendar (RFC 5545) export, so the user's own calendar app does the reminding when dxjsutils is closed.
+// iCalendar (RFC 5545) export, so the user's own calendar app does the reminding when Tool Hangar is closed.
 
 const icsDate = (iso) => iso.replace(/-/g, '');
 
@@ -104,7 +104,7 @@ function event(item, stamp, date, uid, rule) {
     `DTSTART;VALUE=DATE:${icsDate(date)}`,
     `DTEND;VALUE=DATE:${icsDate(shiftDays(date, 1))}`,
     `SUMMARY:${escapeText(title)}`,
-    `DESCRIPTION:${escapeText([item.notes, 'Added from dxjsutils Due Dates.'].filter(Boolean).join('\n'))}`,
+    `DESCRIPTION:${escapeText([item.notes, 'Added from Tool Hangar Due Dates.'].filter(Boolean).join('\n'))}`,
     'TRANSP:TRANSPARENT',
   ];
   if (rule) lines.push(`RRULE:${rule}`);

@@ -2,7 +2,7 @@
 // (see onMenuCommand in preload.js); the page already knows how to do each one.
 // Shortcuts the page handles itself (Ctrl/Cmd+K, F1, the Edit keys) are shown with
 // registerAccelerator:false, so they appear in the menu without firing twice.
-function buildMenuTemplate({ isDev = false, isMac = false, appName = 'dxjsutils', send = () => {} } = {}) {
+function buildMenuTemplate({ isDev = false, isMac = false, appName = 'Tool Hangar', send = () => {} } = {}) {
   const cmd = (command) => () => send(command);
   const shown = (accelerator) => ({ accelerator, registerAccelerator: false });
 

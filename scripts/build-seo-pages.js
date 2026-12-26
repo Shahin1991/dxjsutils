@@ -9,7 +9,7 @@ const { pathToFileURL } = require('url');
 const SITE = (process.env.SITE_URL || 'https://tools.shahinnazer.com').replace(/\/+$/, '');
 const ROOT = path.join(__dirname, '..');
 const BUILD = path.join(ROOT, 'build');
-const HOME_TITLE = 'dxjsutils - Free online tools that run in your browser';
+const HOME_TITLE = 'Tool Hangar - Free online tools that run in your browser';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
@@ -33,7 +33,7 @@ function page(template, { url, title, description, data, body }) {
     `<meta name="description" content="${esc(description)}"/>`,
     `<link rel="canonical" href="${url}"/>`,
     '<meta property="og:type" content="website"/>',
-    '<meta property="og:site_name" content="dxjsutils"/>',
+    '<meta property="og:site_name" content="Tool Hangar"/>',
     `<meta property="og:title" content="${esc(title)}"/>`,
     `<meta property="og:description" content="${esc(description)}"/>`,
     `<meta property="og:url" content="${url}"/>`,
@@ -78,7 +78,7 @@ async function main() {
     ].join('');
     fs.writeFileSync(path.join(BUILD, `${u.id}.html`), page(template, {
       url,
-      title: `${u.name} - Free online tool | dxjsutils`,
+      title: `${u.name} - Free online tool | Tool Hangar`,
       description: u.description,
       body,
       data: {
@@ -99,13 +99,13 @@ async function main() {
       const group = tools.filter((u) => u.category === c);
       return group.length ? `<h2>${esc(c)}</h2>${links(group)}` : '';
     }).join('')}`,
-    data: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'dxjsutils', url: `${SITE}/`, description },
+    data: { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Tool Hangar', url: `${SITE}/`, description },
   }));
 
   const howDescription = 'A plain-language explanation of how each tool works in your browser, why your files and text are not uploaded, and how to check that yourself.';
   fs.writeFileSync(path.join(BUILD, 'how-it-works.html'), page(template, {
     url: `${SITE}/how-it-works`,
-    title: 'How it works without uploading your data | dxjsutils',
+    title: 'How it works without uploading your data | Tool Hangar',
     description: howDescription,
     body: [
       `<nav><a href="/">All tools</a></nav><h1>How it works</h1><h2>${esc(G.title)}</h2><p>${esc(G.intro)}</p>`,

@@ -58,7 +58,7 @@ describe('recognising files', () => {
   const file = (name, type = '') => new File(['x'], name, { type });
   test.each([
     ['a.pdf', 'pdf-tools'], ['a.JPG', 'image-tools'], ['a.csv', 'csv-viewer'], ['a.xlsx', 'spreadsheet-viewer'],
-    ['a.dxenc', 'file-encryption'], ['dxjsutils-backup-2026-01-01.json', 'backup-restore'], ['a.bin', 'file-encryption'],
+    ['a.dxenc', 'file-encryption'], ['tool-hangar-backup-2026-01-01.json', 'backup-restore'], ['dxjsutils-backup-2026-01-01.json', 'backup-restore'], ['a.bin', 'file-encryption'],
   ])('%s', (name, id) => expect(detectFiles([file(name)]).tools[0].id).toBe(id));
 
   test('several files never go to a tool that takes one', () => {
@@ -69,6 +69,7 @@ describe('recognising files', () => {
 
   test('a backup is not mistaken for ordinary JSON', () => {
     expect(isTextFile(file('data.json'))).toBe(true);
+    expect(isTextFile(file('tool-hangar-backup-2026-01-01.json'))).toBe(false);
     expect(isTextFile(file('dxjsutils-backup-2026-01-01.json'))).toBe(false);
   });
 });

@@ -10,6 +10,10 @@ const { registerFileSave } = require('./fileSave');
 const { hardenApp, handleTrusted } = require('./security');
 const { buildMenuTemplate } = require('./appMenu');
 
+// Saved data stays in the folder named after the app's first name (dxjsutils), so renaming loses nothing.
+app.setName('Tool Hangar');
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', path.join(app.getPath('appData'), 'dxjsutils'));
+
 const APP_ROOT = appRootFor({ isDev, buildDir: path.join(__dirname, '../build') });
 const handle = (channel, handler) => handleTrusted(APP_ROOT, channel, handler);
 hardenApp({ appRoot: APP_ROOT });

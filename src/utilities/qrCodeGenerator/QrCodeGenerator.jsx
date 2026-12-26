@@ -8,7 +8,7 @@ const esc = (s) => s.replace(/([\\;,:"])/g, '\\$1');
 export function QrCodeGenerator() {
   const [type, setType] = useToolState('type', 'url');
   const [url, setUrl] = useToolState('url', 'https://example.com');
-  const [text, setText] = useState('Hello from dxjsutils');
+  const [text, setText] = useState('Hello from Tool Hangar');
   const [ssid, setSsid] = useState('');
   const [wifiPass, setWifiPass] = useState('');
   const [security, setSecurity] = useState('WPA');

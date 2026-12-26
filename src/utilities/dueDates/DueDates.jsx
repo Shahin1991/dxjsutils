@@ -70,7 +70,7 @@ export function DueDates() {
     const due = state.items.filter((i) => ['overdue', 'dueSoon'].includes(status(i, now)) && i.lastNotified !== now);
     if (!due.length) return;
     try {
-      new window.Notification('dxjsutils due dates', { body: reminderText(due, now, state.settings) });
+      new window.Notification('Tool Hangar due dates', { body: reminderText(due, now, state.settings) });
     } catch (e) {
       return; // some mobile browsers only allow notifications from a service worker
     }

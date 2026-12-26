@@ -14,7 +14,7 @@ function CalendarPanel({ state, stale, exportCalendar }) {
     <div className="tl-panel">
       <h3 className="em-heading">Reminders in your calendar</h3>
       <p className="tl-muted">
-        dxjsutils can't remind you while it is closed. Download a calendar file and open it in your calendar app: each item becomes an all-day event
+        Tool Hangar can't remind you while it is closed. Download a calendar file and open it in your calendar app: each item becomes an all-day event
         with a 9 am reminder on the day and another one when its warning starts. Monthly items due on the 29th or 30th get their next 24 dates,
         and this page tells you when to export again.
       </p>
@@ -59,7 +59,7 @@ function NotifyPanel({ state, commit }) {
   };
   return (
     <div className="tl-panel">
-      <h3 className="em-heading">While dxjsutils is open</h3>
+      <h3 className="em-heading">While Tool Hangar is open</h3>
       {canNotify() ? (
         <label className="tl-check">
           <input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} />

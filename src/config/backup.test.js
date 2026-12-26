@@ -40,18 +40,18 @@ test('a backup holds every stored value exactly, except caches and backup bookke
     app: 'dxjsutils', kind: 'backup', format: 1, exportedAt: '2026-11-28T10:00:00.000Z',
     data: { expenseManager: ledger, favorites: '["calculator"]', 'some-future-tool': 'x', theme: 'light' },
   });
-  expect(b.backupFileName(new Date(2026, 0, 5))).toBe('dxjsutils-backup-2026-01-05.json');
+  expect(b.backupFileName(new Date(2026, 0, 5))).toBe('tool-hangar-backup-2026-01-05.json');
 });
 
-test('parseBackup accepts only dxjsutils backups of a known format', () => {
+test('parseBackup accepts only Tool Hangar backups of a known format', () => {
   const good = JSON.stringify(b.collectBackup(fakeStorage({ theme: 'dark' }), NOW));
   expect(b.parseBackup(good).data).toEqual({ theme: 'dark' });
   expect(() => b.parseBackup('nope')).toThrow(/not JSON/);
-  expect(() => b.parseBackup('{"app":"other"}')).toThrow(/not a dxjsutils backup/);
+  expect(() => b.parseBackup('{"app":"other"}')).toThrow(/not a Tool Hangar backup/);
   expect(() => b.parseBackup(JSON.stringify({ app: 'dxjsutils', kind: 'backup', format: 2, data: {} }))).toThrow(/newer version/);
   expect(() => b.parseBackup(JSON.stringify({ app: 'dxjsutils', kind: 'backup', format: 1, data: { theme: 1 } }))).toThrow(/damaged/);
   // An Expense Manager backup file (the tool's own format) is not an app backup.
-  expect(() => b.parseBackup(ledger)).toThrow(/not a dxjsutils backup/);
+  expect(() => b.parseBackup(ledger)).toThrow(/not a Tool Hangar backup/);
 });
 
 test('planRestore compares with this device and flags entries that fail their tool check', () => {
@@ -155,7 +155,7 @@ test('Backup & Restore screen: back up, restore into a fresh device, then undo',
   expect(el.textContent).toContain('Expense Manager records');
   await act(async () => { button(el, /Save backup/).click(); });
   await until(() => el.textContent.includes('Backed up 2 items'));
-  expect(saved[0].name).toMatch(/^dxjsutils-backup-\d{4}-\d\d-\d\d\.json$/);
+  expect(saved[0].name).toMatch(/^tool-hangar-backup-\d{4}-\d\d-\d\d\.json$/);
   expect(localStorage.getItem('backup:lastAt')).not.toBeNull();
 
   // "New device": different theme, no expenses. Drop the backup in.
