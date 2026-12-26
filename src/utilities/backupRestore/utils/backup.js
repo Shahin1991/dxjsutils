@@ -46,6 +46,7 @@ const LABELS = {
   usage: 'How often you open each tool',
   lastUtility: 'Last tool opened',
   theme: 'Light or dark theme',
+  contrast: 'High contrast setting',
   hideInstructions: 'Hidden tool instructions',
 };
 

@@ -61,59 +61,90 @@
   color: var(--hdr-muted);
 }
 
-.theme-switch {
-  margin-left: auto;
+.display-menu {
   position: relative;
-  display: inline-block;
-  width: 60px;
-  height: 30px;
 }
 
-.theme-switch input {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
+.display-icon {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
 }
 
-.theme-slider {
+.display-icon path {
+  fill: currentColor;
+  stroke: none;
+}
+
+.display-panel {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 7px;
-  background: var(--hdr-hover);
-  border: 1px solid var(--hdr-line);
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 200;
+  width: 264px;
+  padding: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius);
-  font-size: var(--text-base);
+  box-shadow: var(--shadow-box);
+  color: var(--text-primary);
+}
+
+.display-panel p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.display-choice {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: none;
+}
+
+.display-choice legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.display-options {
+  display: flex;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+}
+
+.display-options label {
+  position: relative;
+  flex: 1;
+  padding: 8px 4px;
+  border-radius: 2px;
+  text-align: center;
   cursor: pointer;
 }
 
-.theme-slider::before {
-  content: '';
+.display-options label + label {
+  border-left: 1px solid var(--border-color);
+}
+
+.display-options label.on {
+  background: var(--color-primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.display-options input {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 22px;
-  height: 22px;
-  border-radius: 2px;
-  background: var(--sign-yellow);
-  transition: transform 0.2s;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.theme-switch input:checked + .theme-slider::before {
-  transform: translateX(30px);
-}
-
-.theme-switch input:focus-visible + .theme-slider {
-  outline: 2px solid var(--sign-yellow);
+.display-options label:focus-within {
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-
-.theme-icon {
-  position: relative;
-  z-index: 1;
 }
 
 .app-body {
@@ -166,10 +197,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.header-actions .theme-switch {
-  margin-left: 0;
 }
 
 .header-btn {

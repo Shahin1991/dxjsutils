@@ -73,6 +73,86 @@
   --shadow-box: 0 16px 48px rgba(22, 25, 26, 0.22);
 }
 
+/* High contrast: plain black or white surfaces, visible borders, and every text color at 7:1 or better
+   (checked in display.test.js). */
+.app-shell.dark.high-contrast {
+  --bg-primary: #000000;
+  --bg-secondary: #000000;
+  --bg-tertiary: #1c1c1c;
+  --bg-card: #000000;
+  --bg-input: #000000;
+  --bg-input-focus: #000000;
+  --bg-stat: #000000;
+  --bg-stat-hover: #242424;
+  --bg-progress: #4a4a4a;
+  --bg-header: #000000;
+  --bg-table: #000000;
+  --bg-table-hover: #242424;
+  --bg-ongoing: #06250f;
+  --bg-ongoing-hover: #0a3517;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-muted: #dcdcdc;
+  --border-color: #d0d0d0;
+  --border-color-light: #9a9a9a;
+  --color-secondary: #9cc2ff;
+  --color-success: #6be59b;
+  --color-error: #ffa3a6;
+  --color-warning: #ffb577;
+}
+
+.app-shell.light.high-contrast {
+  --bg-primary: #ffffff;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #ededed;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-stat: #ffffff;
+  --bg-stat-hover: #e6e6e6;
+  --bg-progress: #b0b0b0;
+  --bg-table: #ffffff;
+  --bg-table-hover: #e6e6e6;
+  --bg-ongoing: #e2f7e8;
+  --bg-ongoing-hover: #d3f0dc;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --text-muted: #2e2e2e;
+  --border-color: #333333;
+  --border-color-light: #666666;
+  --color-secondary: #0b3f9e;
+  --color-success: #0a4a24;
+  --color-error: #930a20;
+  --color-warning: #6e3500;
+  --focus-ring: #0b3f9e;
+}
+
+.app-shell.high-contrast .app-header {
+  --hdr-text: #ffffff;
+  --hdr-muted: #ffffff;
+  --hdr-line: #d0d0d0;
+  --hdr-hover: #242424;
+}
+
+.app-shell.high-contrast .nav-star,
+.app-shell.high-contrast .fc2-grades small {
+  opacity: 1;
+}
+
+.app-shell.high-contrast ::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* The current step is a filled dot, the others are rings, so color is not the only difference. */
+.app-shell.high-contrast .instr-dot:not(.on) {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--border-color);
+}
+
+.app-shell.high-contrast .app-main a {
+  text-decoration: underline;
+}
+
 *,
 *::before,
 *::after {

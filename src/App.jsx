@@ -10,6 +10,8 @@ import { OpenWith } from './components/OpenWith';
 import { SaveNotice } from './components/SaveNotice';
 import { BackupReminder } from './components/BackupReminder';
 import { askToPersist, readJSON, writeJSON } from './utils/storage';
+import { useDisplaySetting } from './utils/display';
+import { DisplayMenu } from './components/DisplayMenu';
 import { collectBackup } from './utilities/backupRestore/utils/backup';
 import { handoffOrigin, offer } from './utils/handoff';
 import { detectFiles, detectText, isTextFile } from './utils/detect';
@@ -110,16 +112,6 @@ const UTILITY_COMPONENTS = {
   "image-metadata": lz("image-metadata", () => import('./utilities/imageMetadata/ImageMetadata').then((m) => ({ default: m.ImageMetadata }))),
 };
 
-function readTheme() {
-  try {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  } catch (e) {
-    return 'dark';
-  }
-}
-
 const isDesktopWidth = () => window.innerWidth > 768;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -129,7 +121,10 @@ const isTool = (id) => AVAILABLE_UTILITIES.some((u) => u.id === id) && Boolean(U
 const initialRoute = () => parseLocation(isTool);
 
 function App() {
-  const [theme, setTheme] = useState(readTheme);
+  const themeSetting = useDisplaySetting('theme');
+  const contrastSetting = useDisplaySetting('contrast');
+  const theme = themeSetting.value;
+  const highContrast = contrastSetting.value === 'high';
   const [route, setRoute] = useState(initialRoute);
   const [navOpen, setNavOpen] = useState(isDesktopWidth);
   const [utilityKey, setUtilityKey] = useState(0);
@@ -221,33 +216,8 @@ function App() {
   useEffect(() => {
     document.documentElement.classList.remove('dark', 'light');
     document.documentElement.classList.add(theme);
-  }, [theme]);
-
-  // Follow the OS light/dark setting live, until the user makes an explicit choice.
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-color-scheme: light)');
-    if (!mq) return undefined;
-    const onChange = (e) => {
-      let saved = null;
-      try {
-        saved = localStorage.getItem('theme');
-      } catch (err) {
-        // ignore storage errors
-      }
-      if (!saved) setTheme(e.matches ? 'light' : 'dark');
-    };
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
-  const changeTheme = (next) => {
-    setTheme(next);
-    try {
-      localStorage.setItem('theme', next); // only persisted on an explicit choice
-    } catch (e) {
-      // ignore storage errors
-    }
-  };
+    document.documentElement.classList.toggle('high-contrast', highContrast);
+  }, [theme, highContrast]);
 
   const navigate = (next) => {
     // In a transition, the current tool stays on screen until the next lazy chunk is
@@ -368,7 +338,9 @@ function App() {
   const fromTool = handoffFrom && current ? AVAILABLE_UTILITIES.find((u) => u.id === handoffFrom) : null;
   const isFav = current ? favorites.includes(current.id) : false;
   const paletteActions = [
-    { id: 'theme', icon: theme === 'dark' ? '☀️' : '🌙', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, run: () => changeTheme(theme === 'dark' ? 'light' : 'dark') },
+    { id: 'theme', icon: theme === 'dark' ? '☀️' : '🌙', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, run: () => themeSetting.set(theme === 'dark' ? 'light' : 'dark') },
+    { id: 'contrast', icon: '◐', label: `Turn ${highContrast ? 'off' : 'on'} high contrast`, run: () => contrastSetting.set(highContrast ? 'normal' : 'high') },
+    ...(themeSetting.choice !== 'system' ? [{ id: 'theme-system', icon: '🖥️', label: 'Follow the device light/dark theme', run: () => themeSetting.set('system') }] : []),
     ...(current
       ? [
           { id: 'reset', icon: '↺', label: `Reset ${current.name}`, run: resetTool },
@@ -464,7 +436,7 @@ function App() {
   }
 
   return (
-    <div className={`app-shell ${theme}`}>
+    <div className={`app-shell ${theme}${highContrast ? ' high-contrast' : ''}`}>
       <a className="skip-link" href="#app-main" onClick={(e) => { e.preventDefault(); if (mainRef.current) mainRef.current.focus(); }}>
         Skip to content
       </a>
@@ -490,18 +462,7 @@ function App() {
               ?
             </button>
           )}
-          <label className="theme-switch" title="Toggle theme">
-            <input
-              type="checkbox"
-              aria-label="Light theme"
-              checked={theme === 'light'}
-              onChange={(e) => changeTheme(e.target.checked ? 'light' : 'dark')}
-            />
-            <span className="theme-slider">
-              <span className="theme-icon sun">☀️</span>
-              <span className="theme-icon moon">🌙</span>
-            </span>
-          </label>
+          <DisplayMenu theme={themeSetting} contrast={contrastSetting} />
         </div>
       </header>
       <div className="app-body">
