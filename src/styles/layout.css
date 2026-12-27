@@ -635,6 +635,16 @@ button:focus-visible,
 }
 
 /* Home: why the app exists, between the shortcuts and the tool directory. */
+.welcome-how {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-secondary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .welcome-why {
   margin: 32px 0 8px;
   padding: 20px 22px 22px;

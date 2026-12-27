@@ -22,14 +22,15 @@ export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [
 
   // Same matching rules as the sidebar filter and command palette.
   const matches = useMemo(() => searchUtilities(query), [query]);
-  const grouped = useMemo(
-    () =>
-      CATEGORIES.map((cat) => ({
-        category: cat,
-        items: matches.filter((u) => u.category === cat && (category === ALL || category === cat)),
-      })).filter((g) => g.items.length > 0),
-    [matches, category]
-  );
+  const searching = query.trim().length > 0;
+  // Search results are one list, best match first, so Enter opens the best match. Browsing is by category.
+  const grouped = useMemo(() => {
+    const shown = matches.filter((u) => category === ALL || u.category === category);
+    const groups = searching
+      ? [{ category: 'Best matches', items: shown }]
+      : CATEGORIES.map((cat) => ({ category: cat, items: shown.filter((u) => u.category === cat) }));
+    return groups.filter((g) => g.items.length > 0);
+  }, [matches, category, searching]);
   const favs = favorites.map((id) => AVAILABLE_UTILITIES.find((u) => u.id === id)).filter(Boolean);
   const byId = (id) => AVAILABLE_UTILITIES.find((u) => u.id === id);
   const recentTools = recents.map(byId).filter(Boolean);
@@ -38,14 +39,13 @@ export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [
   const starters = STARTERS.map(byId).filter(Boolean);
   const firstRun = favs.length === 0 && recentTools.length === 0;
   const first = grouped[0]?.items[0];
-  const searching = query.trim().length > 0;
 
   // Like an airfield sign array: the current category is the location sign,
   // the others are direction signs pointing the way they sit along the row.
   const signs = [ALL, ...CATEGORIES.filter((c) => AVAILABLE_UTILITIES.some((u) => u.category === c))];
   const here = signs.indexOf(category);
 
-  // A first-time visitor reads this before the tools; someone coming back finds the tools first.
+  // Below the tools: the intro already makes the promise, and links to the explanation.
   const why = !searching && category === ALL && (
     <section className="welcome-why" aria-labelledby="welcome-why-title">
       <h2 id="welcome-why-title">{WHY.title}</h2>
@@ -72,7 +72,7 @@ export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [
         <h1 className="welcome-title">{AVAILABLE_UTILITIES.length} tools, all running on this device</h1>
         <p className="welcome-sub">
           Text, tokens, files and passwords you work with here are processed locally and never uploaded. No sign-up, no
-          tracking, no ads.
+          tracking, no ads. <button type="button" className="welcome-how" onClick={onHow}>See how that works</button>
         </p>
         <input
           className="welcome-search"
@@ -173,8 +173,6 @@ export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [
         </section>
       )}
 
-      {firstRun && why}
-
       {grouped.length === 0 && (
         <p className="welcome-empty">
           No tools match “{query.trim()}”. Try a shorter word{category !== ALL ? `, or switch to ${ALL}` : ''}.
@@ -210,7 +208,7 @@ export function Welcome({ onSelect, onHow, onPasteButton, onFiles, favorites = [
           </div>
         </section>
       ))}
-      {!firstRun && why}
+      {why}
     </div>
   );
 }
