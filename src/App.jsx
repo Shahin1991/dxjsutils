@@ -67,6 +67,7 @@ const UTILITY_COMPONENTS = {
   "json-converter": lz("json-converter", () => import('./utilities/jsonConverter/JsonConverter').then((m) => ({ default: m.JsonConverter }))),
   "password-generator": lz("password-generator", () => import('./utilities/passwordGenerator/PasswordGenerator').then((m) => ({ default: m.PasswordGenerator }))),
   "expense-manager": lz("expense-manager", () => import('./utilities/expenseManager/ExpenseManager').then((m) => ({ default: m.ExpenseManager }))),
+  "my-records": lz("my-records", () => import('./utilities/myRecords/MyRecords').then((m) => ({ default: m.MyRecords }))),
   "due-dates": lz("due-dates", () => import('./utilities/dueDates/DueDates').then((m) => ({ default: m.DueDates }))),
   "finance-calculator": lz("finance-calculator", () => import('./utilities/financeCalculator/FinanceCalculator').then((m) => ({ default: m.FinanceCalculator }))),
   "text-stats": lz("text-stats", () => import('./utilities/textStats/TextStats').then((m) => ({ default: m.TextStats }))),

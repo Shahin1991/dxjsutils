@@ -25,7 +25,7 @@ export function ItemRow({ item, now, settings, actions, manage }) {
         <div className="em-entry-title">{item.name}</div>
         <div className={`em-small ${TONE[s] || 'tl-muted'}`}>{describeWhen(item, now, settings)}</div>
         <div className="tl-muted em-small">
-          {KINDS[item.kind].label} · {item.category} · {repeatText(item.schedule)}
+          {item.source ? 'From My Records' : `${KINDS[item.kind].label} · ${item.category} · ${repeatText(item.schedule)}`}
           {manage && last ? ` · last ${HOW[last.how] || last.how} ${formatDate(last.on)}` : ''}
         </div>
         {item.notes && <div className="tl-muted em-small">{item.notes}</div>}
@@ -33,6 +33,11 @@ export function ItemRow({ item, now, settings, actions, manage }) {
       <div className="em-entry-side">
         <div className="em-amount">{amountText(item)}</div>
       </div>
+      {item.source ? (
+        <div className="em-entry-actions">
+          <button type="button" className="tl-btn secondary em-btn-sm" aria-label={`Open record: ${item.name}`} onClick={() => actions.openRecord(item)}>Open record</button>
+        </div>
+      ) : (
       <div className="em-entry-actions">
         {active && !manage && <DoneButtons item={item} actions={actions} />}
         <button type="button" className="tl-btn secondary em-btn-sm" aria-label={`Edit ${item.name}`} onClick={() => actions.edit(item)}>Edit</button>
@@ -43,6 +48,7 @@ export function ItemRow({ item, now, settings, actions, manage }) {
         )}
         {manage && <button type="button" className="tl-btn secondary em-btn-sm" aria-label={`Delete ${item.name}`} onClick={() => actions.remove(item)}>Delete</button>}
       </div>
+      )}
     </li>
   );
 }

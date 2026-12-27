@@ -88,6 +88,7 @@ function summary(item) {
   if (item.kind === 'bill') return `Pay ${item.name}${amount}`;
   if (item.kind === 'subscription') return `${item.name} renews${amount}`;
   if (item.kind === 'trial') return `Last day to cancel ${item.name}${amount ? ` before it charges${amount}` : ''}`;
+  if (item.source) return `${item.name}: ${item.label}`;
   return `${item.name} expires`;
 }
 
@@ -135,7 +136,7 @@ export function buildIcs(state, now, at = new Date()) {
 // Changes when an item is added, edited, archived or deleted, but not when one is paid, so the app can
 // say "your calendar is out of date" only when it really is.
 export function fingerprint(state) {
-  const text = JSON.stringify(state.items.filter((i) => !i.archived).map((i) => [i.id, i.name, i.kind, i.amount, i.currency, i.schedule, i.leadDays, i.notes]));
+  const text = JSON.stringify(state.items.filter((i) => !i.archived).map((i) => [i.id, i.name, i.kind, i.amount, i.currency, i.schedule, i.leadDays, i.notes, ...(i.source ? [i.label] : [])]));
   let h = 5381;
   for (let i = 0; i < text.length; i += 1) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
   return h.toString(36);

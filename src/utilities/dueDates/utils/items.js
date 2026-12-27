@@ -168,6 +168,9 @@ export function describeWhen(item, now, settings) {
   const overdue = act < now;
   const when = (d) => `${formatDay(d, now)} (${dayPhrase(now, d)})`;
 
+  // Dates from My Records can mean anything, so they use the name the user gave the field.
+  if (item.source) return `${item.label}: ${overdue ? 'was ' : ''}${when(due)}`;
+
   if (item.kind === 'trial') {
     return overdue ? `Trial ended ${formatDate(due)}. Did you cancel it?` : `Cancel by ${when(act)}. First charge ${formatDate(due)}.`;
   }

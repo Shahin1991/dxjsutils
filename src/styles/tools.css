@@ -452,3 +452,28 @@
 .pdf-org-label { text-align: center; font-size: var(--text-xs); }
 .pdf-org-btns { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; }
 .pdf-org-btns .tl-btn { padding: 2px 7px; min-width: 0; }
+
+/* My Records (also reuses the Expense Manager and Due Dates styles) */
+.mr-record { border-bottom: 1px solid var(--border-color-light); }
+.mr-record-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; background: none; border: none; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.mr-record-head .em-entry-main { flex: 1; display: flex; flex-direction: column; }
+.mr-icon { font-size: var(--text-xl); }
+.mr-details { padding: 0 0 12px 38px; }
+.mr-details dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.mr-details dt { color: var(--text-muted); font-size: var(--text-sm); }
+.mr-details dd { margin: 2px 0 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.mr-value { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mr-notes { white-space: pre-wrap; }
+.mr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mr-search { width: 100%; margin-bottom: 8px; }
+.mr-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.mr-field { padding: 14px 0; border-bottom: 1px solid var(--border-color-light); }
+.mr-field-options { margin: 10px 0 0; }
+.mr-field-actions { display: flex; gap: 6px; margin-left: auto; }
+.mr-container textarea { width: 100%; resize: vertical; }
+.mr-lock-now { margin-left: auto; }
+.mr-wrap { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .mr-details { padding-left: 0; }
+  .mr-field-actions, .mr-lock-now { margin-left: 0; }
+}

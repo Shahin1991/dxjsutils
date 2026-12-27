@@ -140,10 +140,11 @@ function BackupPanel({ state, commit }) {
   );
 }
 
-export function Settings({ state, commit, stale, exportCalendar }) {
+// `view` also holds the dates from My Records; `state` is only what Due Dates itself stores.
+export function Settings({ state, view, commit, stale, exportCalendar }) {
   return (
     <>
-      <CalendarPanel state={state} stale={stale} exportCalendar={exportCalendar} />
+      <CalendarPanel state={view} stale={stale} exportCalendar={exportCalendar} />
       <NotifyPanel state={state} commit={commit} />
       <DatesPanel state={state} commit={commit} />
       <BackupPanel state={state} commit={commit} />
